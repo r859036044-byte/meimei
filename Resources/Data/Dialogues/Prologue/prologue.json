@@ -26,15 +26,12 @@
     {
       "speaker": "",
       "text": "地點：男主公寓浴室 (晚)",
-      "bgName": "bg_Bathroom, fade"
+      "bgName": "bg_Bathroom, fade",
+      "steam": "1"
     },
     {
       "speaker": "男主",
       "text": "呼，爽啊，這就是活著的感覺！",
-      "showCG1": "player_bath, fade",
-      "cgScale1": "0.6, 0",
-      "cgX1": "-10, 0",
-      "cgY1": "120, 0",
       "se": "Water1"
     },
     {
@@ -1445,11 +1442,12 @@
       "branchEnd": true
     },
     {
-      "bgName": "bg_Kitchen",
+      "bgName": "bg_Kitchen_empty",
       "text": "在莉奈洗腳時，男主做好了一桌菜"
     },
     {
       "fadein": "60",
+      "food": "1",
       "speaker": "男主",
       "text": "莉奈，飯做好了，出來吃吧"
     },
@@ -1519,6 +1517,7 @@
       "branchStart": "allAges"
     },
     {
+      "food": "0",
       "speaker": "莉奈",
       "text": "少在那邊擺架子了。一個雜魚哥哥有什麼資格跟我談什麼『應該不應該』？",
       "chFace": "shengqi2"
@@ -1610,6 +1609,7 @@
       "branchStart": "r18"
     },
     {
+      "food": "0",
       "speaker": "莉奈",
       "text": "少在那邊擺架子了。對著親妹妹的腳都能發情的變態，有什麼資格跟我談什麼『應該不應該』？我看你腦子裡除了那點噁心的處男幻想，也裝不下別的東西了吧",
       "chFace": "shengqi2"

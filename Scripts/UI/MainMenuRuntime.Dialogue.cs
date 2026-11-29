@@ -639,6 +639,51 @@ void fragment() {
                 }
             }
 
+            // 浴室霧氣：steam "1" 開（淡入）／"0" 關（淡出）；換背景時沒有再要求 steam 就自動清掉
+            {
+                var _stPar = _bgImage.GetParent();
+                var _stEx  = _stPar.GetNodeOrNull<BathSteamFx>("BathSteamFx");
+                string _stV = line.steam?.Trim();
+                if (_stV == "1")
+                {
+                    if (_stEx == null)
+                    {
+                        var _fx = new BathSteamFx { Name = "BathSteamFx" };
+                        _stPar.AddChild(_fx);
+                        _stPar.MoveChild(_fx, _bgImage2.GetIndex() + 1);
+                        _fx.FadeIn();
+                    }
+                }
+                else if (_stEx != null)
+                {
+                    if (_stV == "0") _stEx.FadeOutAndFree();
+                    else if (!string.IsNullOrEmpty(line.bgName)) _stEx.QueueFree();
+                }
+            }
+
+            // 餐桌食物層：food "1" 浮現／"0" 拍桌消失／"2" 淡出；換背景時自動清掉
+            {
+                var _fdPar = _bgImage.GetParent();
+                var _fdEx  = _fdPar.GetNodeOrNull<KitchenFoodFx>("KitchenFoodFx");
+                string _fdV = line.food?.Trim();
+                if (_fdV == "1")
+                {
+                    if (_fdEx == null)
+                    {
+                        var _ff = new KitchenFoodFx();
+                        _fdPar.AddChild(_ff);
+                        _fdPar.MoveChild(_ff, _bgImage2.GetIndex() + 1);
+                        _ff.Appear();
+                    }
+                }
+                else if (_fdEx != null)
+                {
+                    if (_fdV == "0") _fdEx.SlamAndFree();
+                    else if (_fdV == "2") _fdEx.FadeOutAndFree();
+                    else if (!string.IsNullOrEmpty(line.bgName)) _fdEx.QueueFree();
+                }
+            }
+
             // 背景切換（支援 "bg_name, fade" 格式淡入）
             if (!string.IsNullOrEmpty(line.bgName))
             {

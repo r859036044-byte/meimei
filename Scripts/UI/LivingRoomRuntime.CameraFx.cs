@@ -68,9 +68,10 @@ public partial class LivingRoomRuntime
         if (!string.IsNullOrWhiteSpace(line.camZoom)) zoom = CamZoomAsync(line.camZoom);
         if (!string.IsNullOrWhiteSpace(line.impact))  hit  = ImpactAsync(line.impact);
         Task pan = string.IsNullOrWhiteSpace(line.camPan) ? Task.CompletedTask : CamPanAsync(line.camPan);
+        Task split = string.IsNullOrWhiteSpace(line.cgSplit) ? Task.CompletedTask : CGSplitAsync(line.cgSplit);
         Task vig = string.IsNullOrWhiteSpace(line.vignette) ? Task.CompletedTask : VignetteAsync(line.vignette);
         Task mem = string.IsNullOrWhiteSpace(line.memoryFilter) ? Task.CompletedTask : MemoryFilterAsync(line.memoryFilter);
-        await Task.WhenAll(zoom, hit, pan, vig, mem);
+        await Task.WhenAll(zoom, hit, pan, split, vig, mem);
     }
 
     async Task CamZoomAsync(string raw)
@@ -94,6 +95,158 @@ public partial class LivingRoomRuntime
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         _camZoom = target; ApplyCamera();
+    }
+
+    // ─────────────────────────────────────────────────────────────
+    // 照片裂開：把某一層 CG 的圖從中間裂成兩片（鋸齒裂縫），往兩側歪斜、掉落
+    // ─────────────────────────────────────────────────────────────
+    Control _splitRoot;
+    int     _splitLayer = -1;
+
+    void FreeSplit()
+    {
+        if (_splitRoot != null && IsInstanceValid(_splitRoot)) _splitRoot.QueueFree();
+        _splitRoot = null; _splitLayer = -1;
+    }
+
+    /// <summary>cgSplit："層,幀數"（層預設 1，幀數預設 100）。裂縫沿全家福「男主+爸爸 | 莉奈+媽媽」之間蔓延、撕開。</summary>
+    async Task CGSplitAsync(string raw)
+    {
+        var p = raw.Split(',');
+        int layer = (int)ParseF(p[0], 1f);
+        float frames = p.Length > 1 ? ParseF(p[1], 100f) : 100f;
+        if (layer < 0 || layer >= _cgImages.Length || _cgImages[layer] == null || _cgImages[layer].Texture == null) return;
+
+        var tex = _cgImages[layer].Texture;
+        FreeSplit();
+
+        Vector2 sz = _panel.Size, ts = tex.GetSize();
+        float W = sz.X, H = sz.Y;
+        // 裂縫（歸一化 x,y）：頂端切在爸爸與媽媽之間，向下繞過男主頭、再穿過莉奈抱著哥哥手臂的地方
+        float[,] cr = {
+            {0.500f,0.00f},{0.514f,0.09f},{0.503f,0.18f},{0.521f,0.30f},{0.509f,0.40f},{0.486f,0.47f},
+            {0.499f,0.54f},{0.469f,0.62f},{0.481f,0.72f},{0.460f,0.82f},{0.473f,0.91f},{0.464f,1.00f} };
+        int n = cr.GetLength(0);
+        var crack = new Vector2[n];
+        for (int i = 0; i < n; i++) crack[i] = new Vector2(cr[i, 0] * W, cr[i, 1] * H);
+
+        Vector2 UVOf(Vector2 pt) => new Vector2(pt.X / W * ts.X, pt.Y / H * ts.Y);
+
+        var left = new System.Collections.Generic.List<Vector2> { new Vector2(0, 0) };
+        left.AddRange(crack); left.Add(new Vector2(0, H));
+        var right = new System.Collections.Generic.List<Vector2> { crack[0], new Vector2(W, 0), new Vector2(W, H) };
+        for (int i = n - 1; i >= 1; i--) right.Add(crack[i]);
+
+        _splitRoot = new Control { MouseFilter = Control.MouseFilterEnum.Ignore };
+        _splitRoot.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        _panel.AddChild(_splitRoot);
+        _panel.MoveChild(_splitRoot, _cgImages[layer].GetIndex() + 1);
+        _splitLayer = layer;
+
+        Vector2 pivot = crack[n - 1];
+        Node2D MakePiece(System.Collections.Generic.List<Vector2> pts)
+        {
+            var holder = new Node2D { Position = pivot };
+            var poly = new Polygon2D { Texture = tex };
+            var arr = new Vector2[pts.Count]; var uv = new Vector2[pts.Count];
+            for (int i = 0; i < pts.Count; i++) { arr[i] = pts[i] - pivot; uv[i] = UVOf(pts[i]); }
+            poly.Polygon = arr; poly.UV = uv;
+            holder.AddChild(poly);
+            _splitRoot.AddChild(holder);
+            return holder;
+        }
+        var pl = MakePiece(left);
+        var pr = MakePiece(right);
+
+        // 裂痕：白線（會由上往下蔓延）＋ 兩條小分岔
+        var line = new Line2D { Width = 7f, DefaultColor = new Color(1f, 1f, 1f, 0.95f), Points = new Vector2[] { crack[0], crack[0] } };
+        var br1  = new Line2D { Width = 4f, DefaultColor = new Color(1f, 1f, 1f, 0.9f) };
+        var br2  = new Line2D { Width = 4f, DefaultColor = new Color(1f, 1f, 1f, 0.9f) };
+        Vector2[] b1 = { crack[4], crack[4] + new Vector2(-0.030f * W, 0.045f * H), crack[4] + new Vector2(-0.052f * W, 0.040f * H) };
+        Vector2[] b2 = { crack[7], crack[7] + new Vector2( 0.028f * W, 0.040f * H), crack[7] + new Vector2( 0.045f * W, 0.075f * H) };
+        _splitRoot.AddChild(line); _splitRoot.AddChild(br1); _splitRoot.AddChild(br2);
+
+        _cgImages[layer].Texture = null;
+
+        // 碎片：沿裂縫迸出的小三角
+        var rng = new RandomNumberGenerator(); rng.Randomize();
+        const int shardN = 9;
+        var sh = new Node2D[shardN]; var sv = new Vector2[shardN]; var sw = new float[shardN];
+        for (int i = 0; i < shardN; i++)
+        {
+            float u = rng.RandfRange(0.06f, 0.94f) * (n - 1);
+            int i0 = Mathf.Min((int)u, n - 2);
+            Vector2 c = crack[i0].Lerp(crack[i0 + 1], u - i0);
+            float r = rng.RandfRange(22f, 55f);
+            var a = new Vector2(rng.RandfRange(-r, r), rng.RandfRange(-r, r));
+            var b = new Vector2(rng.RandfRange(-r, r), rng.RandfRange(-r, r));
+            var d = new Vector2(rng.RandfRange(-r, r), rng.RandfRange(-r, r));
+            var poly = new Polygon2D { Texture = tex, Polygon = new[] { a, b, d }, UV = new[] { UVOf(c + a), UVOf(c + b), UVOf(c + d) } };
+            var h = new Node2D { Position = c, Visible = false };
+            h.AddChild(poly); _splitRoot.AddChild(h);
+            sh[i] = h; sv[i] = new Vector2(rng.RandfRange(-380f, 380f), rng.RandfRange(-420f, -60f)); sw[i] = rng.RandfRange(-6f, 6f);
+        }
+
+        float dur = Mathf.Max(0.4f, frames / 60f), t = 0f;
+        const float growEnd = 0.26f;                    // 前 26%：裂縫由上蔓延到底（照片微顫、越來越劇烈）
+        const float snapEnd = 0.34f;                    // 之後：猛然撕開
+        bool shardsOn = false; float shardT = 0f;
+        while (t < dur)
+        {
+            float dt = (float)GetProcessDeltaTime();
+            t += dt;
+            float k = Mathf.Clamp(t / dur, 0f, 1f);
+            if (k < growEnd)
+            {
+                float g = k / growEnd;
+                float reveal = g * g * (3f - 2f * g) * (n - 1);          // 先慢後快的蔓延
+                int full = Mathf.Min((int)reveal, n - 2);
+                var pts = new System.Collections.Generic.List<Vector2>();
+                for (int i = 0; i <= full; i++) pts.Add(crack[i]);
+                pts.Add(crack[full].Lerp(crack[full + 1], reveal - full));
+                line.Points = pts.ToArray();
+                if (reveal > 4f)  br1.Points = b1;
+                if (reveal > 7f)  br2.Points = b2;
+                float shake = 1.5f + 4.5f * g;
+                pl.Position = pivot + new Vector2(rng.RandfRange(-shake, shake), rng.RandfRange(-shake, shake));
+                pr.Position = pivot + new Vector2(rng.RandfRange(-shake, shake), rng.RandfRange(-shake, shake));
+            }
+            else
+            {
+                if (!shardsOn)
+                {
+                    shardsOn = true; line.Points = crack;
+                    foreach (var s in sh) s.Visible = true;
+                }
+                float m = (k - growEnd) / (1f - growEnd);                 // 0→1
+                float sn = Mathf.Clamp(m / ((snapEnd - growEnd) / (1f - growEnd) * 1.6f), 0f, 1f);
+                float snap = 1f - Mathf.Pow(1f - sn, 3f);                  // 猛然撕開（快速 ease-out）
+                float slow = m * m;                                        // 之後越掉越快
+                float rotL = Mathf.DegToRad(9f * snap + 7f * m);
+                float rotR = Mathf.DegToRad(5f * snap + 4f * m);
+                pl.Rotation = -rotL; pr.Rotation = rotR;
+                // 男主＋爸爸（左）較重：下墜更多；莉奈＋媽媽（右）被甩開、掉得較少
+                pl.Position = pivot + new Vector2(-95f * snap - 40f * m, 26f * snap + 190f * slow);
+                pr.Position = pivot + new Vector2( 95f * snap + 40f * m, -8f * snap +  80f * slow);
+                float shade = Mathf.Lerp(1f, 0.68f, m);
+                var tint = new Color(shade, shade, shade * 1.03f, 1f);
+                pl.Modulate = tint; pr.Modulate = tint;
+                line.Width = Mathf.Lerp(14f, 0f, Mathf.Clamp(m * 4f, 0f, 1f));
+                line.Modulate = new Color(1, 1, 1, Mathf.Clamp(1f - m * 3f, 0f, 1f));
+                br1.Modulate = line.Modulate; br2.Modulate = line.Modulate;
+                shardT += dt;
+                for (int i = 0; i < shardN; i++)
+                {
+                    sv[i] += new Vector2(0f, 1500f * dt);
+                    sh[i].Position += sv[i] * dt;
+                    sh[i].Rotation += sw[i] * dt;
+                    sh[i].Modulate = new Color(1, 1, 1, Mathf.Clamp(1f - shardT / 1.1f, 0f, 1f));
+                }
+            }
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        line.QueueFree(); br1.QueueFree(); br2.QueueFree();
+        foreach (var s in sh) if (IsInstanceValid(s)) s.QueueFree();
     }
 
     /// <summary>camPan："X,幀數,倍率"。X：-1 最左 ~ 1 最右；倍率省略＝目前倍率（還沒放大就用 1.35）。"0" ＝ 回正並復原倍率。</summary>

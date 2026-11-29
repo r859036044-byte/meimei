@@ -107,30 +107,35 @@ public partial class DevToolPanel : Control
 
         content.AddChild(MakeSep());
 
-        // ── R18 / 全年齡（原主選單按鈕搬過來，邏輯不變）──────────────
-        _r18ToggleBtn = MakeButton("", () =>
+        // Steam 全年齡版：不建立 R18 切換與「進入房間（訓練室）」，只留一般功能
+        if (!AllAgesBuild.Enabled)
         {
-            var pdm = PlayerDataManager.Instance;
-            if (pdm == null) { SetMsg("找不到 PlayerDataManager", false); return; }
-            pdm.ToggleR18();
-            SettingsManager.Instance?.Save();
-            RefreshR18Display();
-        });
-        content.AddChild(_r18ToggleBtn);
+            // ── R18 / 全年齡（原主選單按鈕搬過來，邏輯不變）──────────────
+            _r18ToggleBtn = MakeButton("", () =>
+            {
+                var pdm = PlayerDataManager.Instance;
+                if (pdm == null) { SetMsg("找不到 PlayerDataManager", false); return; }
+                pdm.ToggleR18();
+                SettingsManager.Instance?.Save();
+                RefreshR18Display();
+            });
+            content.AddChild(_r18ToggleBtn);
 
-        _r18StatusLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-        _r18StatusLabel.AddThemeFontSizeOverride("font_size", 14);
-        content.AddChild(_r18StatusLabel);
+            _r18StatusLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+            _r18StatusLabel.AddThemeFontSizeOverride("font_size", 14);
+            content.AddChild(_r18StatusLabel);
 
-        // ── 進入房間指令（略過正常流程，直接切到訓練室場景，並自動打開 F1 表情測試面板，
-        //    對應 Unity 版「進去房間就能立刻用 DEV 工具」的除錯體驗）────────────────────
-        content.AddChild(MakeButton("進入房間（切到訓練室＋自動開DEV）", () =>
-        {
-            if (DevModeManager.Instance != null)
-                DevModeManager.Instance.PendingAutoOpenExpressionTester = true;
-            ClosePanel();
-            GetTree().ChangeSceneToFile("res://Scenes/TrainingRoom.tscn");
-        }, "e8f6ee", "a8d8b8"));
+            // ── 進入房間指令（略過正常流程，直接切到訓練室場景，並自動打開 F1 表情測試面板，
+            //    對應 Unity 版「進去房間就能立刻用 DEV 工具」的除錯體驗）────────────────────
+            content.AddChild(MakeButton("進入房間（切到訓練室＋自動開DEV）", () =>
+            {
+                if (DevModeManager.Instance != null)
+                    DevModeManager.Instance.PendingAutoOpenExpressionTester = true;
+                ClosePanel();
+                GetTree().ChangeSceneToFile("res://Scenes/TrainingRoom.tscn");
+            }, "e8f6ee", "a8d8b8"));
+
+        }
 
         content.AddChild(MakeSep());
 
@@ -246,6 +251,7 @@ public partial class DevToolPanel : Control
 
     void RefreshR18Display()
     {
+        if (_r18ToggleBtn == null || _r18StatusLabel == null) return;   // 全年齡版沒建立這兩個控制項
         bool on = PlayerDataManager.Instance?.R18ContentEnabled ?? false;
         _r18ToggleBtn.Text = on ? "R18：開啟中（點擊切換為全年齡）" : "全年齡：開啟中（點擊切換為 R18）";
         StyleToggle(_r18ToggleBtn, on);

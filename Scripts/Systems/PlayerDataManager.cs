@@ -367,6 +367,7 @@ public partial class PlayerDataManager : Node
         var _cfg = new ConfigFile();
         if (_cfg.Load("user://settings.cfg") == Error.Ok)
             R18ContentEnabled = (bool)_cfg.GetValue("game", "r18", DemoMode.Enabled);
+        if (AllAgesBuild.Enabled) R18ContentEnabled = false;   // Steam 全年齡版：強制全年齡
 
         _rng.Randomize();
 
@@ -740,6 +741,7 @@ public partial class PlayerDataManager : Node
     // ═══════════════════════════════════════════════════════════
     public void SetR18(bool enabled)
     {
+        if (AllAgesBuild.Enabled) enabled = false;   // Steam 全年齡版：不可切 R18
         R18ContentEnabled = enabled;
         OnR18Toggled?.Invoke(enabled);
     }

@@ -146,6 +146,7 @@ public partial class ExpressionTester : Control
 
         if (key.Keycode == Key.F1)
         {
+            if (AllAgesBuild.Enabled && !(DevModeManager.Instance?.Unlocked ?? false)) return;   // Steam 全年齡版：F9 解鎖開發者模式後 F1 才有用
             // 原本 F1 只是「顯示/隱藏那顆小 DEV 按鈕」，面板本身還要再點一次按鈕才會打開——
             // 這個二段式設計讓人誤以為「按 F1 關掉」之後 F1 就沒反應了（其實只是按鈕被藏起來，
             // 面板真的關掉了，要嘛再按一次 F1 讓按鈕出現、要嘛就已經達到「關閉」的目的）。
@@ -409,6 +410,7 @@ public partial class ExpressionTester : Control
         _devBtn.Position = new Vector2(-58, -14);
         StyleFlatButton(_devBtn, "26262a", "555555");
         _devBtn.Pressed += () => SetPanelOpen(true);
+        _devBtn.Visible = !AllAgesBuild.Enabled;   // Steam 全年齡版：不顯示右側 DEV 小按鈕
         AddChild(_devBtn);
     }
 

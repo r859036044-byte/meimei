@@ -94,7 +94,10 @@ public partial class DialogueSystem : Node
         [JsonPropertyName("camZoom")]  public string camZoom  { get; set; }   // 鏡頭縮放 "倍率,幀數,焦點X,焦點Y"（"1" 復原）— 目前 LivingRoom 支援
         [JsonPropertyName("impact")]   public string impact   { get; set; }   // 衝擊特效 "強度,幀數"（白閃＋震動＋衝撞）— 目前 LivingRoom 支援
         [JsonPropertyName("camPan")]   public string camPan   { get; set; }   // 鏡頭平移 "X(-1左~1右),幀數,倍率"（走廊走動／向右看；"0" 復原）— 目前 LivingRoom 支援
+        [JsonPropertyName("cgSplit")]  public string cgSplit  { get; set; }   // CG 裂開 "層,幀數"（把該層的圖從中間裂成兩片掉落）— 目前 LivingRoom 支援
         [JsonPropertyName("memoryFilter")] public string memoryFilter { get; set; }   // 回憶濾鏡 "強度,幀數"（0 關掉）— 目前 LivingRoom 支援
+        [JsonPropertyName("steam")]    public string steam    { get; set; }   // 浴室霧氣＋水面（BathSteamFx）"1" 開 / "0" 關 — 目前序章（MainMenu）支援
+        [JsonPropertyName("food")]     public string food     { get; set; }   // 餐桌食物層（KitchenFoodFx）"1" 浮現 / "0" 拍桌消失 / "2" 淡出 — 目前序章（MainMenu）支援
         [JsonPropertyName("vignette")] public string vignette { get; set; }   // 視角黑霧 "強度,幀數"（0 關掉）— 目前 LivingRoom 支援
 
         [JsonPropertyName("fadeout")]      public string fadeout      { get; set; }

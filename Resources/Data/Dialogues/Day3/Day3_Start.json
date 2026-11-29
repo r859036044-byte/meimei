@@ -1074,7 +1074,7 @@
     {
       "speaker": "小莉奈",
       "text": "嘿嘿……莉奈最喜歡哥哥了！",
-      "showCH": "linai_child"
+      "showCH": "linai_child_squint"
     },
     {
       "speaker": "男主",
@@ -1082,7 +1082,8 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "唔……可是人家想多抱哥哥一下嘛！"
+      "text": "唔……可是人家想多抱哥哥一下嘛！",
+      "showCH": "linai_child"
     },
     {
       "speaker": "男主",
@@ -1096,7 +1097,8 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "哥哥，今天我也要吃很多很多！"
+      "text": "哥哥，今天我也要吃很多很多！",
+      "showCG1": "linai_mem_plate2,swap"
     },
     {
       "speaker": "男主",
@@ -1146,11 +1148,13 @@
     },
     {
       "speaker": "男主",
-      "text": "是是是，所以妳自己也要乖乖看路啊。鞋子穿好了嗎？出發吧。"
+      "text": "是是是，所以妳自己也要乖乖看路啊。鞋子穿好了嗎？出發吧。",
+      "showCG1": "linai_mem_school2,swap"
     },
     {
       "speaker": "小莉奈",
-      "text": "嗯！出發——！"
+      "text": "嗯！出發——！",
+      "showCG1": "linai_mem_school3,swap"
     },
     {
       "text": "我笑著揉了揉她的頭髮，替她整理好書包，牽著她出了門。"
@@ -1199,7 +1203,7 @@
     {
       "speaker": "小莉奈",
       "text": "哥哥——你在幹嘛？",
-      "showCH": "linai_child"
+      "showCH": "linai_child_open"
     },
     {
       "text": "莉奈突然推門進來，嚇了我一跳。"
@@ -1218,7 +1222,8 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "不要嘛！莉奈就想要哥哥親手做的這個！"
+      "text": "不要嘛！莉奈就想要哥哥親手做的這個！",
+      "showCH": "linai_child_open"
     },
     {
       "speaker": "男主",
@@ -1226,7 +1231,8 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "唔……哥哥小氣鬼……莉奈只是想要一個哥哥做的東西陪著睡覺而已……"
+      "text": "唔……哥哥小氣鬼……莉奈只是想要一個哥哥做的東西陪著睡覺而已……",
+      "showCH": "linai_child"
     },
     {
       "text": "看著她低著頭、眼眶有點紅紅的委屈模樣，我心裡頓時一軟，終究還是捨不得讓她難過，只好嘆了口氣把娃娃遞給她。"
@@ -1240,7 +1246,8 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "耶——！謝謝哥哥！莉奈會一直好好珍惜它的！"
+      "text": "耶——！謝謝哥哥！莉奈會一直好好珍惜它的！",
+      "showCH": "linai_child_happy"
     },
     {
       "speaker": "男主",
@@ -1248,7 +1255,8 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "欸？有嗎？我聞聞看……"
+      "text": "欸？有嗎？我聞聞看……",
+      "showCH": "linai_child_open"
     },
     {
       "speaker": "男主",
@@ -1256,7 +1264,8 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "唔……才沒有臭臭的呢！"
+      "text": "唔……才沒有臭臭的呢！",
+      "showCH": "linai_child"
     },
     {
       "speaker": "男主",
@@ -1292,23 +1301,28 @@
     },
     {
       "speaker": "男主",
-      "text": "莉奈的頭髮好蓬鬆，摸起來軟綿綿的。"
+      "text": "莉奈的頭髮好蓬鬆，摸起來軟綿綿的。",
+      "showCG1": "linai_mem_hair2,swap"
     },
     {
       "speaker": "小莉奈",
-      "text": "嘿嘿，哥哥的手好溫暖喔！莉奈喜歡！"
+      "text": "嘿嘿，哥哥的手好溫暖喔！莉奈喜歡！",
+      "showCG1": "linai_mem_hair3,swap"
     },
     {
       "speaker": "男主",
-      "text": "不行啦，等一下頭髮又要全部揉亂了。來，頭抬起來一點，我幫妳把這個髮夾別上去。"
+      "text": "不行啦，等一下頭髮又要全部揉亂了。來，頭抬起來一點，我幫妳把這個髮夾別上去。",
+      "showCG1": "linai_mem_hair4,swap"
     },
     {
       "speaker": "小莉奈",
-      "text": "嗯！"
+      "text": "嗯！",
+      "showCG1": "linai_mem_hair6,swap"
     },
     {
       "speaker": "男主",
-      "text": "好了。"
+      "text": "好了。",
+      "showCG1": "linai_mem_hair5,swap"
     },
     {
       "speaker": "小莉奈",
@@ -1316,7 +1330,8 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "等我長大以後，我也要給哥哥當新娘子！這樣就能一直跟哥哥在一起了！"
+      "text": "等我長大以後，我也要給哥哥當新娘子！這樣就能一直跟哥哥在一起了！",
+      "showCG1": "linai_mem_hair6,swap"
     },
     {
       "speaker": "男主",
@@ -1324,7 +1339,8 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "為什麼不行？！我不管，我就是要嫁給哥哥！如果不能嫁給哥哥，我誰都不嫁！"
+      "text": "為什麼不行？！我不管，我就是要嫁給哥哥！如果不能嫁給哥哥，我誰都不嫁！",
+      "showCG1": "linai_mem_hair4,swap"
     },
     {
       "speaker": "男主",
@@ -1353,6 +1369,17 @@
     },
     {
       "text": "那時候的我，不懂什麼是『股票』，什麼是『外匯』。"
+    },
+    {
+      "speaker": "",
+      "text": "那個時候，我們還是幸福的一家四口。",
+      "showCG1": "linai_mem_family",
+      "fadein": "30"
+    },
+    {
+      "speaker": "",
+      "text": "……直到那一天，一切都變了。",
+      "fadeoutBlack": "25"
     },
     {
       "text": "只知道那天，老爸和老媽爆發了最激烈的爭吵。",
@@ -1447,9 +1474,23 @@
       "cgY1": "0,30"
     },
     {
+      "speaker": "",
+      "text": "……客廳櫃子上，那張我們一家四口的合照，被這一震震得掉了下來。",
+      "hideCG1": "1",
+      "showCG2": "linai_mem_family"
+    },
+    {
+      "speaker": "",
+      "text": "喀嚓——相片裡笑著的我們，從中間裂成了兩半。就像這個家一樣。",
+      "se": "maoudamashii_impact09",
+      "impact": "0.6,20",
+      "cgSplit": "2,110"
+    },
+    {
       "text": "在那之後，我不知道大人們是怎麼決定的，我只知道……我們兩個必須分開了。",
       "fadeoutBlack": "45,1",
-      "hideCG1": "1"
+      "hideCG1": "1",
+      "hideCG2": "1"
     },
     {
       "speaker": "小莉奈",
@@ -1635,15 +1676,16 @@
     },
     {
       "text": "高中的小巷子。幾名穿著制服的學生被逼到牆角，瑟瑟發抖。",
-      "showCG1": "linai_mem_phoenix_kick"
+      "showCH2": "xiaofeng_school",
+      "chScale2": "1.3",
+      "chX2": "0"
     },
     {
       "speaker": "小鳳學姊",
       "text": "『喂！看什麼看？再看把你眼珠子挖出來！一群沒用的雜魚！』"
     },
     {
-      "text": "那幾個學生嚇得連滾帶爬地跑了，小鳳得意地大笑起來。",
-      "showCG1": "linai_mem_phoenix_laugh"
+      "text": "那幾個學生嚇得連滾帶爬地跑了，小鳳得意地大笑起來。"
     },
     {
       "text": "我看著那些落荒而逃的人，突然明白了一件事。"
@@ -1652,11 +1694,15 @@
       "text": "只要裝得夠囂張、夠壞，就能讓那些欺軟怕硬的爛人不敢靠近。"
     },
     {
-      "text": "我刻意走到小鳳面前，學著大人的語氣，開始吹捧她。"
+      "text": "我刻意走到小鳳面前，學著大人的語氣，開始吹捧她。",
+      "showCH": "linai_past_bag_smile",
+      "chX": "-430",
+      "chX2": "430"
     },
     {
       "speaker": "小莉奈",
-      "text": "小鳳學姊好厲害！剛剛那樣子真的超帥的！"
+      "text": "小鳳學姊好厲害！剛剛那樣子真的超帥的！",
+      "showCH": "linai_past_bag_smile"
     },
     {
       "speaker": "小鳳學姊",
@@ -1664,26 +1710,30 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "謝謝大姊！"
+      "text": "謝謝大姊！",
+      "showCH": "linai_past_bag_surprised"
     },
     {
       "text": "雖然我一口答應了，但我從來沒有跟著她去做那些欺負人的事。我需要的，只是一個能讓我狐假虎威的『保護傘』。"
     },
     {
       "text": "為了讓這層偽裝更逼真，我開始改變自己的樣子。",
-      "hideCG1": "1"
+      "hideCH2": "1"
     },
     {
       "text": "剪刀喀嚓喀嚓的聲音，伴隨著染髮劑刺鼻的氣味。"
     },
     {
       "text": "我坐在鏡子前，看著自己原本烏黑的頭髮一點一點被漂白。鏡子的角落，靜靜地擺著那個洗乾淨的娃娃。",
-      "showCG1": "linai_mem_mirror_black",
-      "fadein": "30"
+      "showCH": "linai_past_bag_sulk",
+      "chX": "0"
     },
     {
       "text": "我把頭髮漂成搶眼的顏色，穿上不合規定的衣服，練習用滿嘴的髒話來武裝自己。",
-      "showCG2": "linai_mem_mirror_white"
+      "chOutfit": "school2",
+      "chHair": "twin",
+      "chSocks": "black",
+      "chFace": "xieyanmiaoshi"
     },
     {
       "text": "我每天看著鏡子裡的自己，看著那個越來越像『不良少女』的模樣……"
@@ -1703,8 +1753,7 @@
     {
       "text": "為了以防萬一，我還在床底下藏了一個裝滿必需品、隨時可以跑路的行李箱，裡面有各種生活用品和哥哥送我的娃娃。",
       "fadeoutBlack": "30,1",
-      "hideCG1": "1",
-      "hideCG2": "1"
+      "hideCH": "1"
     },
     {
       "text": "幾個月後，回到那個瀰漫著霉味的旅館房間。"

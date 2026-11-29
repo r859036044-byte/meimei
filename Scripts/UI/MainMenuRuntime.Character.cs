@@ -884,6 +884,8 @@ public partial class MainMenuRuntime : Control
 		public string bgm;      // 播放BGM（Resources/Audio/bgm/<name>），"stop"=停止
 		public string se;       // 播放SE（Resources/Audio/se/<name>）
 		public string me;       // 播放ME（Resources/Audio/me/<name>）
+		public string steam;    // 浴室霧氣＋水面（BathSteamFx）"1" 開 / "0" 關
+		public string food;     // 餐桌食物層（KitchenFoodFx）"1" 浮現 / "0" 拍桌消失 / "2" 淡出
 		public string bgAnim;   // 背景動畫（"approach"=靠近效果，"stop"=停止）
 		public string breath;   // 第一人稱呼吸晃動（"on" / "on, 強度" / "off"），套用在全部 CG 圖層
 		public float autoNext;  // 自動跳下一行（幀數，60=1秒，0或不填=需要點擊）

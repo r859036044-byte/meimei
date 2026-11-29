@@ -10,7 +10,7 @@ public partial class TrainingRoomRuntime
 {
     public static bool TutorialPending { get; set; }
 
-    bool  _tutActive, _tutWaiting;
+    bool  _tutActive, _tutWaiting, _tutDone;   // _tutDone＝這一步的操作已完成，等玩家按「下一步」
     float _tutPatT, _tutAdvanceT = -1f;
     int   _tutStep;
     float _tutMood, _tutBrat;
@@ -73,11 +73,12 @@ public partial class TrainingRoomRuntime
         if (_tutStep == 5 && step != 5) _menuReader?.CloseSettingsForTutorial();   // 離開設定那一步：自動關掉設定
         if (_patOn) CancelPat();   // 摸頭是一次性的：換下一步就自動放手
         _patDragOwner = false;
-        _tutStep = step; _tutPatT = 0f; _tutAdvanceT = -1f;
+        _tutStep = step; _tutPatT = 0f; _tutAdvanceT = -1f; _tutDone = false;
         if (step >= 7) { TutorialEnd(); return; }
         HideBubble(_bubbleGirl); HideBubble(_bubblePlayer);
         bool info = step == 0 || step == 6;   // 只讀步驟：要按按鈕才往下
-        _tutNext.Visible = info || step == 5;
+        _tutNext.Visible = info || step == 5;   // 步驟 1~4：操作完成後才會出現「下一步」（見 TutorialStepDone）
+        _tutNext.Text = "下一步";
         _tutSkip.Visible = step != 6;
         switch (step)
         {
@@ -100,6 +101,16 @@ public partial class TrainingRoomRuntime
         }
     }
 
+    /// <summary>步驟 1~4 的操作做完了：不自動跳下一步，改成顯示完成提示和「下一步」按鈕，讓玩家自己按。</summary>
+    void TutorialStepDone()
+    {
+        if (_tutDone || _tutStep < 1 || _tutStep > 4) return;
+        _tutDone = true;
+        if (_patOn) CancelPat();   // 摸頭做完就放手
+        _tutMsg.Text += "\n\n✔ 做得很好！準備好了就按「下一步」。";
+        _tutNext.Visible = true;
+    }
+
     void TutorialGirlSay(string text, bool brat)
     {
         ShowBubble(ref _bubbleGirl, ref _bubbleGirlLbl, text, false);
@@ -110,7 +121,7 @@ public partial class TrainingRoomRuntime
     /// <summary>捏臉放手時 Brat.cs 呼叫（教學中）。</summary>
     void TutorialPinched()
     {
-        if (_tutStep == 2 || _tutStep == 4) _tutAdvanceT = 0.6f;
+        if (_tutStep == 2 || _tutStep == 4) TutorialStepDone();
     }
 
     void TutorialEnd()
@@ -164,10 +175,10 @@ public partial class TrainingRoomRuntime
 
         // 進度判定
         if (_tutAdvanceT >= 0f) { _tutAdvanceT -= dt; if (_tutAdvanceT < 0f) TutorialGoto(_tutStep + 1); }
-        else if (_tutStep == 1 || _tutStep == 3)
+        else if ((_tutStep == 1 || _tutStep == 3) && !_tutDone)
         {
             if (_patOn) _tutPatT += dt;
-            if (_tutPatT >= 1.2f) _tutAdvanceT = 0.6f;
+            if (_tutPatT >= 1.2f) TutorialStepDone();
         }
 
         // 遮罩：亮區每幀跟著人物（鏡頭可能在動）。教學步驟 1~4、6 用圓形，5（設定）用方形
@@ -181,20 +192,10 @@ public partial class TrainingRoomRuntime
         }
         else { _tutHole = null; _tutDim.SetHole(new Rect2(), 0, false, vp); }
 
-        // 說明面板：不能擋住莉奈的頭，也不能蓋到亮區——四個角落挑第一個不重疊的
+        // 說明面板：固定在左下角，不跟著鏡頭／人物移動
         _tutBox.ResetSize();
         var bsz = _tutBox.Size;
-        var head = TutorialLayerRect("前髮", HeadPatZone).Grow(30f);
-        var hole2 = _tutHole is Rect2 hr ? hr.Grow(24f) : new Rect2();
-        Vector2[] cands = {
-            new(30f, vp.Y - bsz.Y - 30f), new(vp.X - bsz.X - 30f, vp.Y - bsz.Y - 30f),
-            new(30f, 30f), new(vp.X - bsz.X - 30f, 30f), new(30f, (vp.Y - bsz.Y) * 0.5f) };
-        Vector2 pos = cands[0];
-        foreach (var c in cands)
-        {
-            var r = new Rect2(c, bsz);
-            if (!r.Intersects(head) && !(hole2.Size.X > 0f && r.Intersects(hole2))) { pos = c; break; }
-        }
+        Vector2 pos = new(30f, vp.Y - bsz.Y - 30f);
         _tutBox.Position = pos;
     }
 

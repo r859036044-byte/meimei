@@ -1074,8 +1074,14 @@ public partial class LivingRoomRuntime : Node
     // ─────────────────────────────────────────────────────────────
     async Task FadeCGAsync(int layer, string cgName, bool fadeIn, float duration = 0.6f)
     {
+        bool swapOnly = false;
+        if (fadeIn && cgName != null && cgName.TrimEnd().EndsWith(",swap", StringComparison.OrdinalIgnoreCase))
+        {   // "名稱,swap"：這層 CG 已經在畫面上時直接換圖（不淡出淡入），用來切換表情差分
+            swapOnly = true; cgName = cgName.Substring(0, cgName.LastIndexOf(',')).Trim();
+        }
         if (fadeIn)
         {
+            if (_splitLayer == layer) FreeSplit();   // 同一層重新顯示別張圖時，把裂開的碎片收掉
             if (_cgImages[layer] == null)
             {
                 var cg = new TextureRect();
@@ -1093,6 +1099,8 @@ public partial class LivingRoomRuntime : Node
             }
             var tex = ResourceLoader.Load<Texture2D>("res://Resources/CG/" + cgName.Trim() + ".png");
             if (tex == null) { GD.PushWarning("[LivingRoom] 找不到 CG：" + cgName); return; }
+            if (swapOnly && _cgImages[layer].Visible && _cgImages[layer].Texture != null && _cgImages[layer].Modulate.A > 0.5f)
+            { _cgImages[layer].Texture = tex; return; }
             _cgImages[layer].Texture = tex; _cgImages[layer].Visible = true;
             UpdatePortraitForCG();
             _cgScale[layer] = 1f; _cgOffset[layer] = Vector2.Zero; ApplyCGTransform(layer);
@@ -1109,13 +1117,17 @@ public partial class LivingRoomRuntime : Node
         else
         {
             if (_cgImages[layer] == null || !_cgImages[layer].Visible) return;
+            Control splitRoot = (_splitLayer == layer && _splitRoot != null && IsInstanceValid(_splitRoot)) ? _splitRoot : null;
             float t = 0f;
             while (t < duration)
             {
                 t += (float)GetProcessDeltaTime();
-                _cgImages[layer].Modulate = new Color(1, 1, 1, 1f - Mathf.Clamp(t / duration, 0, 1));
+                float fa = 1f - Mathf.Clamp(t / duration, 0, 1);
+                _cgImages[layer].Modulate = new Color(1, 1, 1, fa);
+                if (splitRoot != null && IsInstanceValid(splitRoot)) splitRoot.Modulate = new Color(1, 1, 1, fa);
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
+            if (splitRoot != null) FreeSplit();
             _cgImages[layer].Modulate = new Color(1, 1, 1, 0);
             _cgImages[layer].Texture  = null;
             _cgScale[layer] = 1f; _cgOffset[layer] = Vector2.Zero; ApplyCGTransform(layer);
