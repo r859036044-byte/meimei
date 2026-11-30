@@ -52,8 +52,6 @@ port_override=6550
 
 [gui]
 
-theme/custom_font="res://Resources/Fonts/NotoSansCJKtc-Regular.otf"
-
 [input]
 
 ui_accept={

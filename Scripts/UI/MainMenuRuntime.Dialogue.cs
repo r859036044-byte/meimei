@@ -175,10 +175,9 @@ public partial class MainMenuRuntime : Control
         // ── 字體 ──────────────────────────────────────────────────
         // Godot 使用專案 Theme 的預設字體即可支援中日韓字元，
         // 若 Resources/Fonts 下有自訂字體則優先套用
-        Font cjkFont = new SystemFont { FontNames = new[] { "Microsoft JhengHei", "Microsoft JhengHei UI" } };
-        var fallbackCjk = GD.Load<Font>("res://Resources/Fonts/NotoSansCJKtc-Regular.otf");
-        if (fallbackCjk != null)
-            cjkFont.Fallbacks = new Godot.Collections.Array<Font> { fallbackCjk };
+        Font cjkFont = ResourceLoader.Exists("res://Resources/Fonts/NotoSansTC-Regular.ttf")
+            ? ResourceLoader.Load<Font>("res://Resources/Fonts/NotoSansTC-Regular.ttf")
+            : null;
 
         // ── 1. 場景背景（全螢幕，雙圖層用於交叉淡入）────────────
         _bgImage = new TextureRect

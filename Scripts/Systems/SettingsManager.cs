@@ -120,24 +120,6 @@ public partial class SettingsManager : Node
     {
         LanguageIndex = Mathf.Clamp(i, 0, Languages.Length - 1);
         string loc = Locales[LanguageIndex];
-        // Keep the original theme metrics; use NotoSansCJKtc-Regular.otf first for CJK glyphs so exported builds never fall back to PMingLiU.
-        var otherCjk = GD.Load<Font>("res://Resources/Fonts/NotoSansCJKtc-Regular.otf");
-        var jhengHei = new SystemFont { FontNames = new[] { "Microsoft JhengHei", "Microsoft JhengHei UI" } };
-        if (otherCjk != null)
-            jhengHei.Fallbacks = new Godot.Collections.Array<Font> { otherCjk };
-
-        var defaultTheme = ThemeDB.GetDefaultTheme();
-        if (defaultTheme != null) defaultTheme.DefaultFont = jhengHei;
-        var projectTheme = ThemeDB.GetProjectTheme();
-        if (projectTheme != null) projectTheme.DefaultFont = jhengHei;
-
-        var themeFont = ThemeDB.FallbackFont;
-        if (themeFont != null && themeFont != jhengHei && themeFont != otherCjk)
-        {
-            var fallbacks = new Godot.Collections.Array<Font> { jhengHei };
-            if (otherCjk != null) fallbacks.Add(otherCjk);
-            themeFont.Fallbacks = fallbacks;
-        }
         TranslationServer.SetLocale(loc);
         I18n.CurrentLocale = loc;
         OnLanguageChanged?.Invoke();
