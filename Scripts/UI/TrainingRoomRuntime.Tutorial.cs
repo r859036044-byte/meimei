@@ -195,10 +195,33 @@ public partial class TrainingRoomRuntime
         }
         else { _tutHole = null; _tutDim.SetHole(new Rect2(), 0, false, vp); }
 
-        // 說明面板：固定在左下角，不跟著鏡頭／人物移動
+        // 說明面板：跟著目前亮區上方或下方顯示，且避開角色臉部
         _tutBox.ResetSize();
         var bsz = _tutBox.Size;
-        Vector2 pos = new(30f, vp.Y - bsz.Y - 30f);
+        Vector2 pos;
+        if (_tutHole is Rect2 hole && hole.Size.X > 4f)
+        {
+            float cx = Mathf.Clamp(hole.Position.X + (hole.Size.X - bsz.X) * 0.5f, 20f, Mathf.Max(20f, vp.X - bsz.X - 20f));
+            float belowY = hole.End.Y + 20f;
+            float aboveY = hole.Position.Y - bsz.Y - 20f;
+            Rect2 face = TutorialFaceRect();
+            bool belowFits = belowY + bsz.Y <= vp.Y - 20f;
+            bool aboveFits = aboveY >= 20f;
+            bool belowHitsFace = face.Size.X > 4f && new Rect2(cx, belowY, bsz.X, bsz.Y).Intersects(face);
+            bool aboveHitsFace = face.Size.X > 4f && new Rect2(cx, aboveY, bsz.X, bsz.Y).Intersects(face);
+
+            float y;
+            if (belowFits && !belowHitsFace) y = belowY;
+            else if (aboveFits && !aboveHitsFace) y = aboveY;
+            else if (belowFits) y = belowY;
+            else if (aboveFits) y = aboveY;
+            else y = Mathf.Clamp(vp.Y - bsz.Y - 30f, 20f, vp.Y - bsz.Y - 20f);
+            pos = new Vector2(cx, y);
+        }
+        else
+        {
+            pos = new Vector2(Mathf.Clamp((vp.X - bsz.X) * 0.5f, 20f, vp.X - bsz.X - 20f), vp.Y - bsz.Y - 40f);
+        }
         _tutBox.Position = pos;
     }
 

@@ -24,8 +24,17 @@ public partial class TrainingRoomRuntime
         float k = BubbleK(player);
         int fontSize = label.GetThemeFontSize("font_size");
         float width = label.GetThemeFont("font").GetStringSize(label.Text, HorizontalAlignment.Left, -1, fontSize).X;
-        label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        label.CustomMinimumSize = new Vector2(Mathf.Clamp(width, 20f * k, 500f * k), 0);
+        float maxW = 500f * k;
+        if (width > maxW)
+        {
+            label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+            label.CustomMinimumSize = new Vector2(maxW, 0);
+        }
+        else
+        {
+            label.AutowrapMode = TextServer.AutowrapMode.Off;
+            label.CustomMinimumSize = Vector2.Zero;
+        }
     }
 
     void RefreshLocalizedTutorialDone()
