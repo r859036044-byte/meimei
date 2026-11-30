@@ -20,6 +20,7 @@ SKIP_SPINE_GLOB = ["linai", "linai_newhair", "linai_backup*", "linai_newhair_bac
 SKIP_TR_VOICE = {"climax", "insert", "moan", "moan_breath", "pain", "thrust", "touch_body", "touch_breast", "touch_mouth", "touch_pussy", "wet"}
 KEEP_DIALOGUES = {
     "Prologue/prologue.json",
+    "Prologue/PrologueLast.json",
     "Day2/Day2_Start2.json",
     "Day3/Day3_Start.json",
     "Endings/Day2_Start(bad end).json",
