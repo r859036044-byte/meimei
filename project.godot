@@ -50,6 +50,10 @@ custom_bind_ip=""
 port_override_enabled=false
 port_override=6550
 
+[gui]
+
+theme/custom_font="res://Resources/Fonts/NotoSansCJKtc-Regular.otf"
+
 [input]
 
 ui_accept={
@@ -62,6 +66,3 @@ ui_accept={
 
 locale/test="zh_TW"
 locale/fallback="zh_TW"
-
-[gui]
-

@@ -253,7 +253,7 @@ public partial class GalleryScreen : Control
         closeBtn.Pressed += Close;
 
         // 右下角：一鍵解鎖（只在「結局」頁籤顯示；解鎖目前模式的全部結局，否則得一個一個實際玩到才會解鎖）
-        _unlockAllBtn = new Button { Name = "UnlockAllBtn", Text = "🔓 一鍵解鎖" };
+        _unlockAllBtn = new Button { Name = "UnlockAllBtn", Text = "🔓 一鍵解鎖", Visible = CanShowUnlockAll() };
         card.AddChild(_unlockAllBtn);
         _unlockAllBtn.AddThemeFontSizeOverride("font_size", 18);
         _unlockAllBtn.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomRight);
