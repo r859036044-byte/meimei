@@ -80,7 +80,7 @@ public partial class GalleryScreen : Control
     // ─── 節點引用 ────────────────────────────────────────────────
 
     private Control _endingPage, _cgPage, _branchPage, _treePage;
-    private Button[] _tabBtns = new Button[4];
+    private Button[] _tabBtns = new Button[3];
     private int _activeTab = 0;
 
     // ─── 生命週期 ────────────────────────────────────────────────
@@ -216,7 +216,7 @@ public partial class GalleryScreen : Control
         tabRow.OffsetRight  = -24;
         tabRow.AddThemeConstantOverride("separation", 8);
 
-        string[] tabLabels = { "結局", "CG圖鑒", "分支劇情", "樹狀圖" };
+        string[] tabLabels = { "結局", "CG圖鑒", "分支劇情" };
         for (int i = 0; i < tabLabels.Length; i++)
         {
             int idx = i;
@@ -272,7 +272,6 @@ public partial class GalleryScreen : Control
         _endingPage = BuildEndingPage(parent);
         _cgPage     = BuildCGPage(parent);
         _branchPage = BuildBranchPage(parent);
-        _treePage   = BuildTreePage(parent);
     }
 
     // ─── 頁籤切換 ────────────────────────────────────────────────
@@ -290,7 +289,7 @@ public partial class GalleryScreen : Control
     {
         _activeTab = idx;
         if (_unlockAllBtn != null) _unlockAllBtn.Visible = (idx == 0) && CanShowUnlockAll();
-        Control[] pages = { _endingPage, _cgPage, _branchPage, _treePage };
+        Control[] pages = { _endingPage, _cgPage, _branchPage };
         for (int i = 0; i < pages.Length; i++)
         {
             if (pages[i] != null) pages[i].Visible = (i == idx);
@@ -498,6 +497,23 @@ public partial class GalleryScreen : Control
         foreach (var (id, _) in CgDefs)
             if (gdm?.IsCGUnlocked(id) ?? false) unlockedIds.Add(id);
         staticGrid.AddChild(BuildKnockCGCard(unlockedIds));
+
+        // 其他全年齡靜態 CG（日常／回憶篇／真結局）
+        staticGrid.AddChild(BuildStaticGroupCard("日常", new[] {
+            "linai sofa phone 1", "linai sofa phone 2"
+        }, gdm, unlockWithTrueEnd: true));
+        staticGrid.AddChild(BuildStaticGroupCard("回憶篇", new[] {
+            "linai_mem_a1", "linai_mem_a2", "linai_mem_a5", "linai_mem_family",
+            "linai_mem_hair", "linai_mem_hair2", "linai_mem_hair3", "linai_mem_hair4",
+            "linai_mem_hair5", "linai_mem_hair6", "linai_mem_hair7",
+            "linai_mem_mirror_black", "linai_mem_mirror_white", "linai_mem_parents",
+            "linai_mem_phoenix_kick", "linai_mem_phoenix_laugh",
+            "linai_mem_plate", "linai_mem_plate2",
+            "linai_mem_school", "linai_mem_school2", "linai_mem_school3"
+        }, gdm, unlockWithTrueEnd: true));
+        staticGrid.AddChild(BuildStaticGroupCard("真結局", new[] {
+            "linai_trueend_01"
+        }, gdm, unlockWithTrueEnd: true));
         vb.AddChild(st);
         _cgStaticSection = st;
 
@@ -540,8 +556,64 @@ public partial class GalleryScreen : Control
 
     static Texture2D LoadCgTexture(string id)
     {
+        var exactPath = $"res://Resources/CG/{id}.png";
+        if (ResourceLoader.Exists(exactPath)) return ResourceLoader.Load<Texture2D>(exactPath);
         var texPath = $"res://Resources/CG/{id.Replace('_', ' ')}.png";
         return ResourceLoader.Exists(texPath) ? ResourceLoader.Load<Texture2D>(texPath) : null;
+    }
+
+    /// <summary>靜態 CG 分組卡片：支援以個別 CG 解鎖或通關真結局解鎖。</summary>
+    Control BuildStaticGroupCard(string title, string[] allIds, GalleryDataManager gdm, bool unlockWithTrueEnd)
+    {
+        bool trueEndDone = unlockWithTrueEnd && gdm != null && (gdm.IsAAEndingUnlocked(1) || gdm.IsCGUnlocked(SpineCgId));
+        var unlocked = new System.Collections.Generic.List<string>();
+        foreach (var id in allIds)
+        {
+            if (trueEndDone || (gdm?.IsCGUnlocked(id) ?? false))
+                unlocked.Add(id);
+        }
+
+        var panel = new Panel { CustomMinimumSize = CgCardSize };
+        if (unlocked.Count == 0)
+        {
+            panel.AddThemeStyleboxOverride("panel", LockedCardSty());
+            var qMark = new Label { Text = "？", HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+            qMark.AddThemeFontSizeOverride("font_size", 72);
+            qMark.AddThemeColorOverride("font_color", new Color("bd98aa"));
+            panel.AddChild(qMark);
+            qMark.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            return panel;
+        }
+
+        panel.AddThemeStyleboxOverride("panel", UnlockedCardSty());
+        var tex = LoadCgTexture(unlocked[0]);
+        if (tex != null)
+        {
+            var img = new TextureRect { Texture = tex, ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+                StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered, MouseFilter = MouseFilterEnum.Ignore };
+            panel.AddChild(img);
+            img.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
+            img.OffsetBottom = -36;
+        }
+        var lbl = new Label { Text = $"{I18n.T(title)}　{unlocked.Count} / {allIds.Length}", HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+        lbl.AddThemeFontSizeOverride("font_size", 20);
+        lbl.AddThemeColorOverride("font_color", new Color("79475f"));
+        panel.AddChild(lbl);
+        lbl.SetAnchorsAndOffsetsPreset(LayoutPreset.BottomWide);
+        lbl.OffsetTop = -34; lbl.OffsetBottom = 0;
+
+        panel.MouseFilter = MouseFilterEnum.Stop;
+        panel.MouseDefaultCursorShape = CursorShape.PointingHand;
+        var ids = unlocked.ToArray();
+        panel.GuiInput += ev =>
+        {
+            if (ev is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true })
+            {
+                panel.AcceptEvent();
+                OpenCgViewer(ids);
+            }
+        };
+        return panel;
     }
 
     /// <summary>「敲門」CG 卡片：至少解鎖一張就能點開；沒有任何解鎖時顯示 ？。</summary>
