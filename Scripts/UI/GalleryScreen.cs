@@ -277,10 +277,19 @@ public partial class GalleryScreen : Control
 
     // ─── 頁籤切換 ────────────────────────────────────────────────
 
+    static bool CanShowUnlockAll()
+    {
+        var gdm = GalleryDataManager.Instance;
+        if (gdm == null) return false;
+        return AllAgesBuild.Enabled
+            ? (gdm.IsAAEndingUnlocked(1) || gdm.IsCGUnlocked(SpineCgId))
+            : (gdm.IsEndingUnlocked(1) || gdm.IsCGUnlocked(SpineCgId));
+    }
+
     void SwitchTab(int idx)
     {
         _activeTab = idx;
-        if (_unlockAllBtn != null) _unlockAllBtn.Visible = (idx == 0);
+        if (_unlockAllBtn != null) _unlockAllBtn.Visible = (idx == 0) && CanShowUnlockAll();
         Control[] pages = { _endingPage, _cgPage, _branchPage, _treePage };
         for (int i = 0; i < pages.Length; i++)
         {
