@@ -685,7 +685,7 @@
       "text": "這種破爛公寓真的能住人喔？",
       "chOutfit": "shirt",
       "chHair": "twin",
-      "chSocks": "white",
+      "chSocks": "none",
       "chFace": "xieyanmiaoshi",
       "chX": 0,
       "chY": -100
@@ -875,7 +875,7 @@
       "bgName": "bg_LivingRoom",
       "chOutfit": "shirt",
       "chHair": "twin",
-      "chSocks": "white",
+      "chSocks": "none",
       "chFace": "biaoqing1",
       "chX": 0,
       "chY": -100,
@@ -1389,7 +1389,7 @@
       "text": "把腦子裡的髒精蟲都吐乾淨後，現在總算能清醒一點了吧？雜魚♥蘿莉控哥哥",
       "chOutfit": "shirt",
       "chHair": "twin",
-      "chSocks": "white",
+      "chSocks": "none",
       "chFace": "cixiaoguixiao",
       "fadein": "60"
     },
