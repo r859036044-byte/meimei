@@ -17,13 +17,24 @@ SKIP_TOP = {".git", ".godot", "_AllAgesStubs", "Backups", "ArtDrafts", "Marketin
 SKIP_TOP_GLOB = ["_backup*", "backup_*"]
 # R18 Spine：SpineChar 找不到時會自動改讀 linai_allages
 SKIP_SPINE_GLOB = ["linai", "linai_newhair", "linai_backup*", "linai_newhair_backup*", "linai_allages_backup*"]
+KEEP_DIALOGUES = {
+    "Prologue/prologue.json",
+    "Day2/Day2_Start2.json",
+    "Day3/Day3_Start.json",
+    "Endings/Day2_Start(bad end).json",
+}
 
 def skip(rel):
-    parts = rel.replace("\\", "/").split("/")
+    rel_posix = rel.replace("\\", "/")
+    parts = rel_posix.split("/")
     if parts[0] in SKIP_TOP or any(fnmatch.fnmatch(parts[0], g) for g in SKIP_TOP_GLOB):
         return True
     if len(parts) >= 3 and parts[0] == "Resources" and parts[1] == "Spine" and any(fnmatch.fnmatch(parts[2], g) for g in SKIP_SPINE_GLOB):
         return True
+    if rel_posix.startswith("Resources/Data/Dialogues/") and rel_posix.endswith(".json"):
+        sub = rel_posix[len("Resources/Data/Dialogues/"):]
+        if sub not in KEEP_DIALOGUES:
+            return True
     return False
 
 if os.path.exists(DST):
