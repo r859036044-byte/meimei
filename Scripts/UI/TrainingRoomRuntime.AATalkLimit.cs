@@ -41,16 +41,28 @@ public partial class TrainingRoomRuntime
     void LeaveByPlayer()
     {
         if (_endingDay || _aaAutoLeaving || _timingChallengeActive || _tutActive) return;
-        if (!BratR18 && BratEnabled && _aaTalkCount > 0 && _aaTalkCount < AAMaxTalks && TissueAllowLeave())
+        if (!BratR18 && BratEnabled && TissueAllowLeave())
         {
-            float loss = AAEarlyLeaveMoodDown * (1f - (float)_aaTalkCount / AAMaxTalks);
-            Mood = Mathf.Max(1f, Mood - loss);   // 不會因為離開直接觸發心情 0 結局
-            BratSave();
-            GD.Print($"[Brat] 主動離開（只互動 {_aaTalkCount}/{AAMaxTalks} 次）→ 心情 -{loss:F0}");
-            AAShowNotice(AAEarlyLeaveNotice, 2.5f);
-            _aaAutoLeaving = true;
-            TaskLogger.Run(AALeaveDelayed(2.5f), "TrainingRoom.AALeaveDelayed");
-            return;
+            if (Mood >= 100f)
+            {
+                BratSave();
+                GD.Print("[Brat] 心情已滿主動離開 → 不扣心情");
+                AAShowNotice(AATalkEndNotice, 2.5f);
+                _aaAutoLeaving = true;
+                TaskLogger.Run(AALeaveDelayed(2.5f), "TrainingRoom.AALeaveDelayed");
+                return;
+            }
+            if (_aaTalkCount > 0 && _aaTalkCount < AAMaxTalks)
+            {
+                float loss = AAEarlyLeaveMoodDown * (1f - (float)_aaTalkCount / AAMaxTalks);
+                Mood = Mathf.Max(1f, Mood - loss);   // 不會因為離開直接觸發心情 0 結局
+                BratSave();
+                GD.Print($"[Brat] 主動離開（只互動 {_aaTalkCount}/{AAMaxTalks} 次）→ 心情 -{loss:F0}");
+                AAShowNotice(AAEarlyLeaveNotice, 2.5f);
+                _aaAutoLeaving = true;
+                TaskLogger.Run(AALeaveDelayed(2.5f), "TrainingRoom.AALeaveDelayed");
+                return;
+            }
         }
         EndToday();
     }

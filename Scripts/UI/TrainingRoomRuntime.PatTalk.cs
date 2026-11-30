@@ -108,7 +108,7 @@ public partial class TrainingRoomRuntime
     /// <summary>氣泡每幀的排版／自動收起（摸頭台詞和點擊反應共用）。</summary>
     void LayoutBubbles(float dt)
     {
-        UpdatePlayerFit(dt);   // 男主氣泡太大就自動縮小（PlayerChoice.cs）
+        if (!_aaAutoLeaving) UpdatePlayerFit(dt);   // 男主氣泡太大就自動縮小（PlayerChoice.cs）；離開提示時鎖定避免忽大忽小
         RescaleBubble(_bubblePlayer, _bubblePlayerLbl, true);
         RescaleBubble(_bubbleGirl, _bubbleGirlLbl, false);
         PlaceTail(_bubblePlayer, true);
@@ -141,7 +141,7 @@ public partial class TrainingRoomRuntime
             Vector2 sz = _bubblePlayer.Size;
             Vector2 pos;
             float bottomY = vpG.Y - sz.Y - BubbleTailLen * BubbleK(true) - PlayerBubbleBottomPx;   // 畫面最下方（尾巴在氣泡下面，要留出尾巴的高度）
-            if (_canvas != null && Layers.TryGetValue("雞雞", out var jj) && jj != null && IsInstanceValid(jj))
+            if (!_aaAutoLeaving && _canvas != null && Layers.TryGetValue("雞雞", out var jj) && jj != null && IsInstanceValid(jj))
             {
                 Vector2 tip = CanvasToScreen(jj, new Vector2(JijiCenterX, JijiBottomY));   // 只有 X 跟著雞雞（雞雞的 Y 不管），Y 固定在畫面最下方
                 pos = new Vector2(tip.X - sz.X * 0.5f, bottomY);
