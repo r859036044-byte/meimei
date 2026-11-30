@@ -130,7 +130,7 @@ public partial class SettingsManager : Node
             if (projectTheme != null) projectTheme.DefaultFont = otherCjk;
         }
         var themeFont = ThemeDB.FallbackFont;
-        if (themeFont != null)
+        if (themeFont != null && themeFont != otherCjk)
         {
             var chinese = new SystemFont { FontNames = new[] { "Microsoft JhengHei UI", "Microsoft JhengHei" } };
             var fallbacks = new Godot.Collections.Array<Font>();
