@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 /// </summary>
 public partial class MainMenuRuntime : Control
 {
+    string _curBgmName;   // 目前播放的 BGM 名稱（斷點續播用）
     NovelReader _reader;
     float _cuteMenuTime;
     // 建立面板時先套用新版介面，不等待第一句文字。
@@ -661,27 +662,27 @@ void fragment() {
                 }
             }
 
-            // 餐桌食物層：food "1" 浮現／"0" 拍桌消失／"2" 淡出；換背景時自動清掉
+            // 餐桌菜：food "1" 浮現／"0" 拍桌菜消失／"2" 菜淡出；桌面前景（莉奈坐桌子對面）由換背景時 KitchenFoodFx.Sync 自動管理
             {
-                var _fdPar = _bgImage.GetParent();
+                var _fdPar = (Control)_bgImage.GetParent();
+                var _fdAbove = _fdPar.GetNodeOrNull<Control>("CharRoot");
                 var _fdEx  = _fdPar.GetNodeOrNull<KitchenFoodFx>("KitchenFoodFx");
                 string _fdV = line.food?.Trim();
                 if (_fdV == "1")
                 {
-                    if (_fdEx == null)
-                    {
-                        var _ff = new KitchenFoodFx();
-                        _fdPar.AddChild(_ff);
-                        _fdPar.MoveChild(_ff, _bgImage2.GetIndex() + 1);
-                        _ff.Appear();
-                    }
+                    _fdEx ??= KitchenFoodFx.Sync(_fdPar, _fdAbove, "bg_Kitchen_empty", null);
+                    _fdEx?.Appear();
                 }
                 else if (_fdEx != null)
                 {
                     if (_fdV == "0") _fdEx.SlamAndFree();
-                    else if (_fdV == "2") _fdEx.FadeOutAndFree();
-                    else if (!string.IsNullOrEmpty(line.bgName)) _fdEx.QueueFree();
+                    else if (_fdV == "2") _fdEx.FadeFood();
                 }
+                // 換背景：廚房背景 → 桌面蓋在立繪前面；其他背景 → 桌面淡掉（序章背景沒有縮放時才套用，避免和鏡頭對不上）
+                if (!string.IsNullOrEmpty(line.bgName) && line.bgScale <= 0f && _bgImage.Scale.IsEqualApprox(Vector2.One))
+                    KitchenFoodFx.Sync(_fdPar, _fdAbove, line.bgName, null);
+                else if (!string.IsNullOrEmpty(line.bgName))
+                    KitchenFoodFx.Sync(_fdPar, _fdAbove, "", null);
             }
 
             // 背景切換（支援 "bg_name, fade" 格式淡入）
@@ -860,12 +861,14 @@ void fragment() {
             {
                 if (line.bgm.Trim().ToLower() == "stop")
                 {
+                    BgmResume.Save(_curBgmName, _bgmSource); _curBgmName = null;   // 記住播到哪裡，下次同一首從這裡接
                     _ = FadeOutAudio(_bgmSource, 0.8f, ct);
                 }
                 else
                 {
-                    var clip = LoadBgm("Audio/bgm/" + line.bgm.Trim());
-                    if (clip != null) { _bgmSource.Stream = clip; SetVol(_bgmSource, BgmVolume * (SettingsManager.Instance?.MusicVolume ?? 1f)); _bgmSource.Play(); }
+                    string _nb = line.bgm.Trim();
+                    var clip = (_nb == _curBgmName && _bgmSource.Playing) ? null : LoadBgm("Audio/bgm/" + _nb);
+                    if (clip != null) { if (_curBgmName != null && _curBgmName != _nb) BgmResume.Save(_curBgmName, _bgmSource); float _ra = BgmResume.Take(_nb, clip); _curBgmName = _nb; _bgmSource.Stream = clip; SetVol(_bgmSource, BgmVolume * (SettingsManager.Instance?.MusicVolume ?? 1f)); _bgmSource.Play(_ra); }
                 }
             }
             // 語音：台詞一開始就播，不等鏡頭／淡入動畫跑完
@@ -1566,6 +1569,8 @@ void fragment() {
     {
         if (Replaying) return;   // 讀檔快轉：不顯示打字
         BeginReadingLine(text);
+        string sourceText = text;
+        text = I18n.TLine(sourceText) ?? "";
         if (_contentText == null) return;
         _contentText.Text = text ?? "";
         _contentText.VisibleCharacters = 0;
@@ -1576,7 +1581,7 @@ void fragment() {
         for (int i = 0; i < full.Length; i++)
         {
             while (_reader.Paused) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            if (_skipTyping) { _contentText.VisibleCharacters = -1; break; }
+            if (_skipTyping) { _contentText.Text = I18n.TLine(sourceText); _contentText.VisibleCharacters = -1; break; }
             _contentText.VisibleCharacters = i + 1;
             float speed = _fastForward ? 0.005f : 0.03f;
             await Wait(speed, ct);

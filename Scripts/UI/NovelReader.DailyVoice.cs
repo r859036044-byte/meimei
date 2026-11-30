@@ -16,6 +16,10 @@ public partial class NovelReader
         ["哈？草莓千層？你以為用一塊破蛋糕就能討好我嗎？雜魚哥哥的腦迴路還真是可悲。。"] = "120,196",
         ["這種破爛公寓真的能住人喔？"] = "120",
         ["哈？你是老年癡呆喔？"] = "121",
+        // 公寓門口練習「雜魚」（旁白行，音量調小，見 VoiceTextScale）
+        ["「……雜、雜魚。」"] = "197",
+        ["「太小聲了啦，再來一次。……雜魚！雜魚哥哥！」"] = "196",
+        ["「哈？你是老年癡呆喔？……嗯，這句好像不錯。」"] = "121",
         ["喔，你說那個喔？那是最近一直纏著我的追求者啊。"] = "120",
         ["我的父母不就是你的父母嗎？笨～蛋雜魚哥哥。"] = "109",
         ["吵死了，雜魚哥哥閉嘴啦。要不是看在爸爸的面子上，誰想來這種貧民窟啊。"] = "79,196",
@@ -148,6 +152,9 @@ public partial class NovelReader
         ["告訴你們有什麼用？我有得選嗎？而且你也只是一個剛剛出社會的雜魚，把你們一起拉進來地獄嗎？別太自以為是了。"] = "80",
         ["哈……雜魚哥哥，你說得可真輕鬆啊。你以為，我是因為覺得好玩才去跟他們混的嗎？"] = "52,196",
         ["……變回去？你那什麼眼神？？同情我喔？少噁心了！！如果不想要我這個麻煩的妹妹，現在就把我趕出去啊。"] = "108,hit_front",   // hit_front：低沉的「いい加減に……」，之後停住等玩家按下一行
+        // 劇本把這句拆成兩行了：前半句播低沉的 hit_front，後半句播 108（2026-11-30 對調）
+        ["……變回去？你那什麼眼神？？同情我喔？少噁心了！！"] = "hit_front",
+        ["如果不想要我這個麻煩的妹妹，現在就把我趕出去啊。"] = "108",
         ["少在那邊裝模作樣了！哥哥？在乎我？你以為你有多高尚啊？！"] = "80",
         // 「那你當初為什麼不來找我？！……」原本的 204 哭聲像撒嬌，不配語音
         // 莉奈打男主那段（CG linai_trueend_01）刻意不配語音：「說話啊！你反駁啊！……」
@@ -282,7 +289,10 @@ public partial class NovelReader
     // 沒有說話者的旁白行也要配語音的例外（只限這幾句）
     static readonly HashSet<string> NarrationVoiceTexts = new()
     {
-        "「砰」的一聲巨響！莉奈猛地站起身，雙手用力掀翻了面前的飯桌。"
+        "「砰」的一聲巨響！莉奈猛地站起身，雙手用力掀翻了面前的飯桌。",
+        "「……雜、雜魚。」",
+        "「太小聲了啦，再來一次。……雜魚！雜魚哥哥！」",
+        "「哈？你是老年癡呆喔？……嗯，這句好像不錯。」"
     };
     // 小時候回憶裡語音太頻繁，這些台詞不配音（梳頭髮、日常瑣碎句）
     static readonly HashSet<string> ChildVoiceMuted = new()
@@ -307,6 +317,7 @@ public partial class NovelReader
     // 回憶結束後到 True End 之間，語音太頻繁：只留幾句重點，其餘不配音
     static readonly HashSet<string> AfterMemoryVoiceMuted = new()
     {
+        "太好了……聽到哥哥這麼說，我真的好開心。",   // 「太好了」「謝謝」語音聽起來彆扭，改不配音
         "騙子！雜魚！",
         "你根本什麼都不懂……你以為現在裝出這副關心的樣子，就能彌補什麼嗎？！",
         "你知道我這些年是怎麼過的嗎？！",
@@ -338,9 +349,7 @@ public partial class NovelReader
         "怎麼啦？",
         "喔，你說他啊？我早就沒跟他聯絡了，聯絡方式也都刪掉了。",
         "噗，不至於啦！",
-        "別看他平常染個頭髮、整天裝出一副很兇的樣子，其實骨子裡也是個沒膽的雜魚而已，根本沒哥哥想的那麼糟糕。",
         "放心啦，莉奈可比你想像的還要堅強喔。",
-        "而且……現在有你這個愛操心的哥哥在身邊當保鏢，我才不怕那些小雜魚呢。",
         "對了，反正爸都出門了，現在時間還早……喂，哥哥，快點再幫我梳一下頭髮！",
         "後面有一撮翹起來了嘛，我手搆不到啊！難道你要放任這麼可愛的妹妹頂著一頭亂髮嗎？",
         "哼哼，這還差不多！算你識相。",
@@ -369,8 +378,20 @@ public partial class NovelReader
         return null;
     }
 
+    // 個別台詞的語音音量倍率（1 = 原音量）。哭喊的「やだ」類語音太大聲時在這裡調小
+    static readonly Dictionary<string, float> VoiceTextScale = new()
+    {
+        ["不要！我不要跟哥哥分開！"] = 0.45f,
+        ["放開我！哥哥……你不是說好要一直在一起的嗎？！"] = 0.45f,
+        ["不要丟下我……哥哥！我不要走……！"] = 0.45f,
+        ["「……雜、雜魚。」"] = 0.30f,
+        ["「太小聲了啦，再來一次。……雜魚！雜魚哥哥！」"] = 0.35f,
+        ["「哈？你是老年癡呆喔？……嗯，這句好像不錯。」"] = 0.35f,
+    };
+    float _voiceScale = 1f;
     void PlayDailyVoice(string speaker, string text)
     {
+        _voiceScale = (text != null && VoiceTextScale.TryGetValue(text, out var vs)) ? vs : 1f;
         StopDailyVoice();
         _voiceQueue.Clear();
         if (IsFast || (speaker != "莉奈" && speaker != "小莉奈" && !(string.IsNullOrEmpty(speaker) && text != null && NarrationVoiceTexts.Contains(text))) || text == null || !DailyVoiceLines.TryGetValue(text, out var clips)) return;
@@ -395,7 +416,7 @@ public partial class NovelReader
     void PlayNextVoice()
     {
         if (_dailyVoice == null || _voiceQueue.Count == 0) return;
-        _dailyVoice.VolumeLinear = SettingsManager.Instance?.VoiceVolume ?? 1f;
+        _dailyVoice.VolumeLinear = (SettingsManager.Instance?.VoiceVolume ?? 1f) * _voiceScale;
         _dailyVoice.StreamPaused = false;
         _dailyVoice.Stream = _voiceQueue.Dequeue();
         _dailyVoice.Play();
@@ -414,7 +435,7 @@ public partial class NovelReader
         if (_dailyVoice == null) return;
         // 提前播放期間對話框可能還沒顯示，不能因此把語音停掉
         if (IsFast || !IsInstanceValid(_box) || (!_voicePre && !_box.IsVisibleInTree())) { StopDailyVoice(); _voicePre = false; return; }
-        _dailyVoice.VolumeLinear = SettingsManager.Instance?.VoiceVolume ?? 1f;
+        _dailyVoice.VolumeLinear = (SettingsManager.Instance?.VoiceVolume ?? 1f) * _voiceScale;
         _dailyVoice.StreamPaused = Paused;
     }
 }

@@ -674,13 +674,15 @@ public partial class ApartmentRuntime : Node
     async Task TypeLineAsync(string text)
     {
         BeginReadingLine(text);
+        string sourceText = text;
+        text = I18n.TLine(sourceText) ?? "";
         if (_contentLabel == null) return;
         _contentLabel.Text = "";
         _isTyping = true; _skipTyping = false;
         foreach (char c in text)
         {
             while (_reader.Paused) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            if (_skipTyping) { _contentLabel.Text = text; break; }
+            if (_skipTyping) { _contentLabel.Text = I18n.TLine(sourceText); break; }
             _contentLabel.Text += c;
             await ToSignal(GetTree().CreateTimer(_fastForward ? 0.005f : 0.03f / NovelReader.AutoTypeMul, false),
                 SceneTreeTimer.SignalName.Timeout);

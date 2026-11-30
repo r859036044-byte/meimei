@@ -62,3 +62,6 @@ ui_accept={
 
 locale/test="zh_TW"
 locale/fallback="zh_TW"
+
+[gui]
+

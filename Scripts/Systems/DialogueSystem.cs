@@ -98,6 +98,11 @@ public partial class DialogueSystem : Node
         [JsonPropertyName("memoryFilter")] public string memoryFilter { get; set; }   // 回憶濾鏡 "強度,幀數"（0 關掉）— 目前 LivingRoom 支援
         [JsonPropertyName("steam")]    public string steam    { get; set; }   // 浴室霧氣＋水面（BathSteamFx）"1" 開 / "0" 關 — 目前序章（MainMenu）支援
         [JsonPropertyName("food")]     public string food     { get; set; }   // 餐桌食物層（KitchenFoodFx）"1" 浮現 / "0" 拍桌消失 / "2" 淡出 — 目前序章（MainMenu）支援
+        [JsonPropertyName("street")]   public string street   { get; set; }   // 深夜街頭（StreetWalkFx）"1" 開始 / "2" 藍紅警示燈 / "0" 結束 — LivingRoom 支援
+        [JsonPropertyName("noSkip")]   public string noSkip   { get; set; }   // "1"＝這一句不能快進（語音／演出照常播完，搭配 autoNext 鎖住點擊）
+        [JsonPropertyName("cgAsync")]  public bool cgAsync   { get; set; }   // CG 縮放／位移動畫不擋住台詞（邊演邊顯示文字）— LivingRoom 支援
+        [JsonPropertyName("camTilt")]  public string camTilt  { get; set; }   // 鏡頭上下平移 "Y(-1上~1下),幀數"（正值＝往下看；需先 camZoom 放大）— LivingRoom 支援
+        [JsonPropertyName("bgBlur")]   public string bgBlur   { get; set; }   // 背景模糊 "半徑px,幀數"（0 清晰）— LivingRoom 支援
         [JsonPropertyName("vignette")] public string vignette { get; set; }   // 視角黑霧 "強度,幀數"（0 關掉）— 目前 LivingRoom 支援
 
         [JsonPropertyName("fadeout")]      public string fadeout      { get; set; }
@@ -416,6 +421,7 @@ public partial class DialogueSystem : Node
 
     private async Task TypeTextAsync(string text)
     {
+        text = I18n.TLine(text) ?? "";
         if (_contentLabel != null) _contentLabel.Text = "";
         _isTyping = true;
         _skip = false;

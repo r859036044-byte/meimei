@@ -75,6 +75,7 @@ public partial class LivingRoomRuntime : Node
 
     // ── 音訊 ─────────────────────────────────────────────────────
     AudioStreamPlayer _bgmPlayer;
+    string _curBgm;   // 目前播放的 BGM 名稱（斷點續播用）
     AudioStreamPlayer _sePlayer;
     AudioStreamPlayer _mePlayer;
     float _bgmLinearVol = 1f;
@@ -305,6 +306,8 @@ public partial class LivingRoomRuntime : Node
 
     async Task ShowEndTitleAsync(string title, string subtitle)
     {
+        title = I18n.T(title ?? "");
+        subtitle = I18n.T(subtitle ?? "");
         if (_endTitleContainer != null) { _endTitleContainer.QueueFree(); _endTitleContainer = null; }
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 
@@ -319,6 +322,11 @@ public partial class LivingRoomRuntime : Node
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         int fontSize = 90;
         var font = tmpLabel.GetThemeFont("font");
+        float translatedWidth = font.GetStringSize(title, HorizontalAlignment.Left, -1, fontSize).X;
+        float titleLimit = GetViewport().GetVisibleRect().Size.X * 0.88f;
+        if (translatedWidth > titleLimit && titleLimit > 0)
+            fontSize = Mathf.Max(26, Mathf.FloorToInt(fontSize * titleLimit / translatedWidth));
+
         tmpLabel.QueueFree();
 
         title ??= "";
@@ -346,6 +354,8 @@ public partial class LivingRoomRuntime : Node
             };
             lbl.AddThemeFontSizeOverride("font_size", fontSize);
             lbl.AddThemeColorOverride("font_color", new Color(1, 1, 1, 0));
+            lbl.AddThemeConstantOverride("outline_size", 8);   // 深莓紅描邊：淺色背景（粉紅）上也看得清楚
+            lbl.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0));
             lbl.AnchorLeft = lbl.AnchorRight = 0.5f;
             lbl.AnchorTop  = lbl.AnchorBottom = 0.5f;
             float hw = (widths[i] + 10f) / 2f;
@@ -365,10 +375,11 @@ public partial class LivingRoomRuntime : Node
             {
                 float a = Mathf.Clamp((elapsed - stagger * i) / perCharDur, 0f, 1f);
                 chars[i].AddThemeColorOverride("font_color", new Color(1, 1, 1, a));
+                chars[i].AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, a));
             }
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
-        foreach (var c in chars) c.AddThemeColorOverride("font_color", Colors.White);
+        foreach (var c in chars) { c.AddThemeColorOverride("font_color", Colors.White); c.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 1f)); }
 
         if (!string.IsNullOrEmpty(subtitle))
         {
@@ -381,7 +392,9 @@ public partial class LivingRoomRuntime : Node
                 MouseFilter         = Control.MouseFilterEnum.Ignore,
             };
             sub.AddThemeFontSizeOverride("font_size", 42);
-            sub.AddThemeColorOverride("font_color", new Color(0.85f, 0.85f, 0.85f, 0));
+            sub.AddThemeColorOverride("font_color", new Color(0.98f, 0.98f, 0.98f, 0));
+            sub.AddThemeConstantOverride("outline_size", 7);   // 同標題的深莓紅描邊
+            sub.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0));
             sub.AnchorLeft = sub.AnchorRight = 0.5f;
             sub.AnchorTop  = sub.AnchorBottom = 0.5f;
             sub.OffsetLeft = -400f; sub.OffsetRight = 400f;
@@ -392,10 +405,13 @@ public partial class LivingRoomRuntime : Node
             while (elapsed < 0.8f)
             {
                 elapsed += (float)GetProcessDeltaTime();
-                sub.AddThemeColorOverride("font_color", new Color(0.85f, 0.85f, 0.85f, Mathf.Clamp(elapsed / 0.8f, 0f, 1f)));
+                float sa = Mathf.Clamp(elapsed / 0.8f, 0f, 1f);
+                sub.AddThemeColorOverride("font_color", new Color(0.98f, 0.98f, 0.98f, sa));
+                sub.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, sa));
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
-            sub.AddThemeColorOverride("font_color", new Color(0.85f, 0.85f, 0.85f, 1f));
+            sub.AddThemeColorOverride("font_color", new Color(0.98f, 0.98f, 0.98f, 1f));
+            sub.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 1f));
         }
     }
 
@@ -607,6 +623,7 @@ public partial class LivingRoomRuntime : Node
             await HandleAudioAsync(line);
             await HandleCameraFxAsync(line);   // camZoom / impact（見 LivingRoomRuntime.CameraFx.cs）
 
+            NovelReader.NoSkipNow = line.noSkip?.Trim() == "1";   // 這一句不能快進（見 NovelReader.NoSkipNow）
             var (foVal, foColor, foPriority, foFrames) = ParseFadeout(line);
             var (hideCHVal, hideCHPriority) = ParseHideCH(line.hideCH);
             bool hideCHHandled = false;
@@ -614,8 +631,37 @@ public partial class LivingRoomRuntime : Node
             if (!foPriority && hideCHPriority && !string.IsNullOrEmpty(hideCHVal))
             { await HandleHideCHAsync(hideCHVal); hideCHHandled = true; }
 
+            // 餐桌菜：food "1" 浮現／"0" 拍桌菜消失／"2" 菜淡出。桌面前景（莉奈坐桌子對面）由換背景時 KitchenFoodFx.Sync 自動管理
+            {
+                string fdV = line.food?.Trim();
+                var fdEx = _panel.GetNodeOrNull<KitchenFoodFx>("KitchenFoodFx");
+                if (fdV == "1")
+                {
+                    fdEx ??= KitchenFoodFx.Sync(_panel, _portraitLayer, "bg_Kitchen_empty", ApplyCamera);
+                    fdEx?.Appear();
+                }
+                else if (fdEx != null)
+                {
+                    if (fdV == "0") fdEx.SlamAndFree();
+                    else if (fdV == "2") fdEx.FadeFood();
+                    else if (fdV == "3") fdEx.FadeOutAndFree(0.8f);   // 桌面前景整個淡掉：立繪離開餐桌、站到男主面前
+                }
+            }
+
+            // CG 切換（淡入淡出換圖）時先把對話框收起來，換完才由後面的流程重新顯示
+            if (!foPriority)
+            {
+                bool cgSwitch = false;
+                for (int li = 0; li < DialogueSystem.CG_LAYER_COUNT; li++)
+                    if (DialogueSystem.GetCGLayer(line, li).hasShow) cgSwitch = true;
+                if (cgSwitch) { SetDialogueUIVisible(false); if (_nameBarGO != null) _nameBarGO.Visible = false; }
+            }
+
             if (!string.IsNullOrEmpty(line.bgName))
+            {
                 await HandleBGAsync(line.bgName);
+                KitchenFoodFx.Sync(_panel, _portraitLayer, line.bgName, ApplyCamera);   // 廚房背景→桌面蓋在立繪前面
+            }
 
             if (line.wait > 0f) await TimerAsync(line.wait / 60f);
 
@@ -628,9 +674,9 @@ public partial class LivingRoomRuntime : Node
             for (int li = 0; li < DialogueSystem.CG_LAYER_COUNT; li++)
             {
                 var cg = DialogueSystem.GetCGLayer(line, li);
-                if (!foPriority && cg.hasShow) await FadeCGAsync(li, cg.show, true);
+                if (!foPriority && cg.hasShow) { _fadeLine = line; await FadeCGAsync(li, cg.show, true); _fadeLine = null; }
             }
-            if (!foPriority) await AnimateCGTransformAsync(line);
+            if (!foPriority) { if (line.cgAsync) _ = AnimateCGTransformAsync(line); else await AnimateCGTransformAsync(line); }
 
             bool chScaleDeferred = false;
             string csRaw = line.chScale;
@@ -764,6 +810,7 @@ public partial class LivingRoomRuntime : Node
                 await HandleHideCHAsync(hideCHVal);
         }
 
+        NovelReader.NoSkipNow = false;
         SetDialogueUIVisible(false);
         ResetCameraFx();
     }
@@ -1037,13 +1084,15 @@ public partial class LivingRoomRuntime : Node
     async Task TypeLineAsync(string text)
     {
         BeginReadingLine(text);
+        string sourceText = text;
+        text = I18n.TLine(sourceText) ?? "";
         if (_contentText == null) return;
         _contentText.Text = "";
         _isTyping = true; _skipTyping = false;
         foreach (char c in text ?? "")
         {
             while (_reader.Paused) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            if (_skipTyping) { _contentText.Text = text; break; }
+            if (_skipTyping) { _contentText.Text = I18n.TLine(sourceText); break; }
             _contentText.Text += c;
             await TimerAsync(_fastForward ? 0.005f : 0.03f / NovelReader.AutoTypeMul);
         }
@@ -1074,6 +1123,11 @@ public partial class LivingRoomRuntime : Node
     // ─────────────────────────────────────────────────────────────
     async Task FadeCGAsync(int layer, string cgName, bool fadeIn, float duration = 0.6f)
     {
+        bool crossFade = false;   // "名稱,fade"：這層 CG 已經在畫面上時，新圖疊在上面淡入（舊圖不會先消失）
+        if (fadeIn && cgName != null && cgName.TrimEnd().EndsWith(",fade", StringComparison.OrdinalIgnoreCase))
+        { crossFade = true; cgName = cgName.Substring(0, cgName.LastIndexOf(',')).Trim(); }
+        if (fadeIn && cgName != null && cgName.TrimEnd().EndsWith(",slow", StringComparison.OrdinalIgnoreCase))
+        { duration = 1.8f; cgName = cgName.Substring(0, cgName.LastIndexOf(',')).Trim(); }   // "名稱,slow"：淡入放慢（約 1.8 秒）
         bool swapOnly = false;
         if (fadeIn && cgName != null && cgName.TrimEnd().EndsWith(",swap", StringComparison.OrdinalIgnoreCase))
         {   // "名稱,swap"：這層 CG 已經在畫面上時直接換圖（不淡出淡入），用來切換表情差分
@@ -1099,11 +1153,56 @@ public partial class LivingRoomRuntime : Node
             }
             var tex = ResourceLoader.Load<Texture2D>("res://Resources/CG/" + cgName.Trim() + ".png");
             if (tex == null) { GD.PushWarning("[LivingRoom] 找不到 CG：" + cgName); return; }
+            if (crossFade && _cgImages[layer].Visible && _cgImages[layer].Texture != null && _cgImages[layer].Modulate.A > 0.5f)
+            {
+                var baseCg = _cgImages[layer];
+                var ov = new TextureRect { Texture = tex, StretchMode = baseCg.StretchMode, ExpandMode = baseCg.ExpandMode, MouseFilter = Control.MouseFilterEnum.Ignore };
+                ov.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+                ov.OffsetLeft = baseCg.OffsetLeft; ov.OffsetRight = baseCg.OffsetRight; ov.OffsetTop = baseCg.OffsetTop; ov.OffsetBottom = baseCg.OffsetBottom;
+                ov.PivotOffset = baseCg.PivotOffset; ov.Scale = baseCg.Scale; ov.Position = baseCg.Position;   // 位置也要複製，不然淡入時新圖會在別的位置、淡完才跳過去
+                float xfS = _cgScale[layer]; Vector2 xfO = _cgOffset[layer]; bool xfNew = false;
+                if (_fadeLine != null)
+                {
+                    var cgL = DialogueSystem.GetCGLayer(_fadeLine, layer);
+                    var sP = DialogueSystem.ParseValueWithDuration(cgL.scale); var xP = DialogueSystem.ParseValueWithDuration(cgL.x); var yP = DialogueSystem.ParseValueWithDuration(cgL.y);
+                    bool hs = !string.IsNullOrEmpty(cgL.scale) && sP.value > 0f, hx = !string.IsNullOrEmpty(cgL.x), hy = !string.IsNullOrEmpty(cgL.y);
+                    float md = Mathf.Max(hs ? sP.durationSec : 0f, Mathf.Max(hx ? xP.durationSec : 0f, hy ? yP.durationSec : 0f));
+                    if ((hs || hx || hy) && md <= 0.04f)
+                    {   // 淡入淡出同時換到新的鏡位（例如哭泣 CG → 小莉奈大頭）：新圖用目標鏡位疊上去
+                        if (hs) xfS = sP.value; xfO = new Vector2(hx ? xP.value : xfO.X, hy ? yP.value : xfO.Y); xfNew = true;
+                        ov.Scale = new Vector2(xfS, xfS); ov.Position = new Vector2(xfO.X, -xfO.Y);
+                    }
+                }
+                ov.Modulate = new Color(1, 1, 1, 0);
+                _panel.AddChild(ov);
+                _panel.MoveChild(ov, baseCg.GetIndex() + 1);
+                float ct = 0f;
+                while (ct < duration)
+                {
+                    ct += (float)GetProcessDeltaTime();
+                    ov.Modulate = new Color(1, 1, 1, Mathf.Clamp(ct / duration, 0, 1));
+                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                }
+                baseCg.Texture = tex;
+                if (xfNew) { _cgScale[layer] = xfS; _cgOffset[layer] = xfO; ApplyCGTransform(layer); }
+                ov.QueueFree();
+                return;
+            }
             if (swapOnly && _cgImages[layer].Visible && _cgImages[layer].Texture != null && _cgImages[layer].Modulate.A > 0.5f)
             { _cgImages[layer].Texture = tex; return; }
             _cgImages[layer].Texture = tex; _cgImages[layer].Visible = true;
             UpdatePortraitForCG();
-            _cgScale[layer] = 1f; _cgOffset[layer] = Vector2.Zero; ApplyCGTransform(layer);
+            _cgScale[layer] = 1f; _cgOffset[layer] = Vector2.Zero;
+            if (_fadeLine != null)
+            {   // 這句同時寫了瞬間（<=2幀）的 CG 鏡位：新圖直接從那個鏡位淡入（例如從畫面下方滑上來）
+                var cgL = DialogueSystem.GetCGLayer(_fadeLine, layer);
+                var sP = DialogueSystem.ParseValueWithDuration(cgL.scale); var xP = DialogueSystem.ParseValueWithDuration(cgL.x); var yP = DialogueSystem.ParseValueWithDuration(cgL.y);
+                bool hs = !string.IsNullOrEmpty(cgL.scale) && sP.value > 0f, hx = !string.IsNullOrEmpty(cgL.x), hy = !string.IsNullOrEmpty(cgL.y);
+                float md = Mathf.Max(hs ? sP.durationSec : 0f, Mathf.Max(hx ? xP.durationSec : 0f, hy ? yP.durationSec : 0f));
+                if ((hs || hx || hy) && md <= 0.04f)
+                { if (hs) _cgScale[layer] = sP.value; _cgOffset[layer] = new Vector2(hx ? xP.value : 0f, hy ? yP.value : 0f); }
+            }
+            ApplyCGTransform(layer);
             _cgImages[layer].Modulate = new Color(1, 1, 1, 0);
             float t = 0f;
             while (t < duration)
@@ -1419,11 +1518,13 @@ public partial class LivingRoomRuntime : Node
 
     async Task HandleBGAsync(string bgName)
     {
-        string name = bgName.Trim(); bool crossfade = false;
+        string name = bgName.Trim(); bool crossfade = false; float bgFadeDur = 0.6f;
         if (name.Contains(","))
         {
             var parts = name.Split(','); name = parts[0].Trim();
-            crossfade = parts.Length > 1 && parts[1].Trim().ToLower() == "fade";
+            string fm = parts.Length > 1 ? parts[1].Trim().ToLower() : "";
+            crossfade = fm == "fade" || fm == "slow";
+            if (fm == "slow") bgFadeDur = 2.2f;   // ",slow"：背景慢慢淡入
         }
         if (name.Equals("spine_trueend", StringComparison.OrdinalIgnoreCase))
         {
@@ -1479,7 +1580,7 @@ public partial class LivingRoomRuntime : Node
             {
                 if (crossfade && _screenBlack) crossfade = false;   // 畫面是黑的（例如一段劇情從黑屏開始）時看不到交叉淡入，直接換成新背景最保險，不會卡在舊背景
                 GD.Print($"[LivingRoom] 切換背景 → {name}{(crossfade ? "（淡入）" : "")}");
-                if (crossfade) await CrossfadeBGAsync(tex);
+                if (crossfade) await CrossfadeBGAsync(tex, bgFadeDur);
                 else _bgImage.Texture = tex;
                 _bgImage.Modulate = bgTint;
             }
@@ -1493,11 +1594,24 @@ public partial class LivingRoomRuntime : Node
     {
         if (!string.IsNullOrEmpty(line.bgm))
         {
-            if (line.bgm.Trim().ToLower() == "stop") _ = FadeOutAudioAsync(_bgmPlayer, 0.8f);
+            if (line.bgm.Trim().ToLower() == "stop")
+            {
+                BgmResume.Save(_curBgm, _bgmPlayer); _curBgm = null;   // 記住播到哪裡，下次同一首從這裡接
+                _ = FadeOutAudioAsync(_bgmPlayer, 0.8f);
+            }
             else
             {
-                var stream = SceneBgm.LoadLoopingStream(line.bgm);
-                if (stream != null) { _bgmPlayer.Stream = stream; _bgmPlayer.Play(); }
+                string newBgm = line.bgm.Trim();
+                if (!(newBgm == _curBgm && _bgmPlayer.Playing))   // 同一首正在播就不重來
+                {
+                    var stream = SceneBgm.LoadLoopingStream(line.bgm);
+                    if (stream != null)
+                    {
+                        if (_curBgm != null && _curBgm != newBgm) BgmResume.Save(_curBgm, _bgmPlayer);
+                        float resumeAt = BgmResume.Take(newBgm, stream);
+                        _bgmPlayer.Stream = stream; _bgmPlayer.Play(resumeAt); _curBgm = newBgm;
+                    }
+                }
             }
         }
         if (!string.IsNullOrEmpty(line.se))
@@ -1654,8 +1768,15 @@ public partial class LivingRoomRuntime : Node
         _char2Size = tgtSize; _char2Offset = tgtPos; ApplyChar2Transform();
     }
 
+    DialogueSystem.DialogueLine _fadeLine;   // 目前這句（FadeCGAsync 用來取同句的 CG 變形）
+    int _cgAnimSerial;   // 新的 CG 動畫開始時，舊的（cgAsync 背景跑的）自動中止，避免互相搶
     async Task AnimateCGTransformAsync(DialogueSystem.DialogueLine line)
     {
+        bool anyCgXf = false;
+        for (int li0 = 0; li0 < DialogueSystem.CG_LAYER_COUNT; li0++)
+        { var c0 = DialogueSystem.GetCGLayer(line, li0); if (!string.IsNullOrEmpty(c0.scale) || !string.IsNullOrEmpty(c0.x) || !string.IsNullOrEmpty(c0.y)) anyCgXf = true; }
+        if (!anyCgXf) return;   // 這句沒有 CG 變形：不要動（也不能中止前面背景跑的動畫）
+        int mySerial = ++_cgAnimSerial;
         for (int li = 0; li < DialogueSystem.CG_LAYER_COUNT; li++)
         {
             if (_cgImages[li] == null) continue;
@@ -1667,10 +1788,12 @@ public partial class LivingRoomRuntime : Node
             bool hasCgX = !string.IsNullOrEmpty(cg.x), hasCgY = !string.IsNullOrEmpty(cg.y);
             float tgtOX = hasCgX ? cgXP.value : _cgOffset[li].X;
             float tgtOY = hasCgY ? cgYP.value : _cgOffset[li].Y;
-            float dur = 0.4f;
+            // 有寫幀數就照寫的跑（寫 "值,1" ＝瞬間到位，用在 CG 硬切時對齊位置）；完全沒寫幀數才用預設 0.4 秒
+            float dur = 0f;
             if (!string.IsNullOrEmpty(cg.scale)) dur = Mathf.Max(dur, cgSP.durationSec);
             if (hasCgX) dur = Mathf.Max(dur, cgXP.durationSec);
             if (hasCgY) dur = Mathf.Max(dur, cgYP.durationSec);
+            if (dur <= 0f) dur = 0.4f;
             bool needMove = Mathf.Abs(tgtScale - _cgScale[li]) > 0.001f
                          || Mathf.Abs(tgtOX - _cgOffset[li].X) > 0.1f
                          || Mathf.Abs(tgtOY - _cgOffset[li].Y) > 0.1f;
@@ -1678,6 +1801,7 @@ public partial class LivingRoomRuntime : Node
             float startScale = _cgScale[li]; Vector2 startOff = _cgOffset[li]; float t = 0f;
             while (t < dur)
             {
+                if (mySerial != _cgAnimSerial) return;
                 t += (float)GetProcessDeltaTime();
                 float p = Mathf.SmoothStep(0f, 1f, Mathf.Clamp(t / dur, 0, 1));
                 _cgScale[li]  = Mathf.Lerp(startScale, tgtScale, p);

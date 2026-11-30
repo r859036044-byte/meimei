@@ -609,7 +609,7 @@ public partial class MainMenuRuntime : Control
             {
                 string n = child.Name;
                 if (n == "BG" || n == "BtnContainer" || n == "TitleName"
-                    || n == "BtnSkipIntro") continue;
+                    || n == "BtnSkipIntro" || n == "DevContactRow") continue;
                 Kill(child);
             }
             if (_bgmSource != null && _bgmSource.Stream != null)

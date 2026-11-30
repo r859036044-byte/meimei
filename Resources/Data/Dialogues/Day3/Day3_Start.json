@@ -51,7 +51,7 @@
     {
       "speaker": "",
       "text": "夜晚時分 莉奈房間",
-      "bgName": "bg_LinaiRoom(night)"
+      "bgName": "bg_LinaiRoom(night_lit)"
     },
     {
       "fadein": "45"
@@ -513,7 +513,7 @@
     },
     {
       "text": "深夜時刻，莉奈房間",
-      "bgName": "bg_LinaiRoom(night)"
+      "bgName": "bg_LinaiRoom(night_lit)"
     },
     {
       "fadein": "45"
@@ -662,7 +662,7 @@
     },
     {
       "endTitle": "Good End",
-      "endSubtitle": "課後輔導的真相 —— 封鎖追求者與妹妹的專屬沙包",
+      "endSubtitle": "課後輔導的真相",
       "endNo": 3,
       "autoNext": 180
     },
@@ -751,7 +751,7 @@
     },
     {
       "text": "傍晚 —— 傾盆大雨的學校巷口",
-      "bgName": "bg_Apartment, fade"
+      "bgName": "bg_Apartment, slow"
     },
     {
       "speaker": "男主",
@@ -889,11 +889,12 @@
     },
     {
       "text": "第三天夜晚 —— 廚房與餐桌",
-      "bgName": "bg_Kitchen",
+      "bgName": "bg_Kitchen_empty",
       "bgm": "amacha_kouchanojikan"
     },
     {
-      "fadein": "45"
+      "fadein": "45",
+      "food": "1"
     },
     {
       "speaker": "男主",
@@ -901,7 +902,9 @@
       "chOutfit": "school",
       "chHair": "twin",
       "chSocks": "black",
-      "chFace": "biaoqing2"
+      "chFace": "biaoqing2",
+      "chScale": "0.8",
+      "chY": "40"
     },
     {
       "speaker": "莉奈",
@@ -1001,15 +1004,25 @@
     },
     {
       "speaker": "莉奈",
-      "text": "……變回去？你那什麼眼神？？同情我喔？少噁心了！！如果不想要我這個麻煩的妹妹，現在就把我趕出去啊。",
+      "text": "……變回去？你那什麼眼神？？同情我喔？少噁心了！！",
       "chFace": "shengqi2"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "如果不想要我這個麻煩的妹妹，現在就把我趕出去啊。",
+      "chFace": "shengqi2",
+      "noSkip": "1",
+      "autoNext": 100
     },
     {
       "text": "「砰」的一聲巨響！莉奈猛地站起身，雙手用力掀翻了面前的飯桌。",
       "se": "maoudamashii_impact09",
+      "food": "0",
       "impact": "1.5,40",
       "camZoom": "1.22,14,0.5,0.4",
-      "bgm": "maoudamashii_piano41"
+      "bgm": "maoudamashii_piano41",
+      "chScale": "0.85,14",
+      "chY": "110,14"
     },
     {
       "text": "碗盤碎裂的聲音伴隨著飯菜灑了一地，滿屋子都是刺耳的破碎聲，氣氛瞬間降到了冰點。",
@@ -1029,52 +1042,87 @@
     {
       "speaker": "莉奈",
       "text": "那你當初為什麼不來找我？！為什麼要把我一個人丟在那裡！？",
-      "chFace": "cry"
+      "chFace": "cry",
+      "chScale": "1.15,24",
+      "food": "3",
+      "chY": "-130,24"
     },
     {
       "speaker": "男主",
       "text": "我那只是……"
     },
     {
-      "text": "我喉嚨發緊，突然一句話都反駁不出來。"
+      "text": "我喉嚨發緊，突然一句話都反駁不出來。",
+      "chScale": "1.7,70",
+      "chY": "-800,70"
     },
     {
       "text": "因為她說得沒錯。不管當時如何，她確實是一個人留在了母親身邊。"
     },
     {
-      "text": "見我無話可說，莉奈像是徹底崩潰了一樣，衝過來死死揪住我的衣服，拳頭像雨點般砸在我的胸口。",
-      "se": "Blow1",
-      "showCG1": "linai_trueend_01",
+      "showCG1": "linai_trueend_01,slow",
+      "cgScale1": "1,1",
+      "cgX1": "0,1",
+      "cgY1": "-70,1",
+      "hideCH": "1,1",
+      "camZoom": "1.15,90",
+      "bgBlur": "12,70",
       "bgm": "amacha_mayonakanoomochabako"
+    },
+    {
+      "text": "見我無話可說，莉奈像是徹底崩潰了一樣，衝過來死死揪住我的衣服，拳頭像雨點般砸在我的胸口。",
+      "cgScale1": "1.08,100",
+      "impact": "0.5,18",
+      "cgAsync": true,
+      "cgX1": "-77,100",
+      "cgY1": "-20,100",
+      "se": "Blow1",
+      "camTilt": "0.8,100"
     },
     {
       "speaker": "莉奈",
       "text": "說話啊！你反駁啊！你這個騙子！雜魚！我最討厭你了！！",
-      "chFace": "cry",
       "se": "Blow1",
-      "impact": "0.7,22",
-      "camZoom": "1,1"
+      "impact": "1.2,34",
+      "camZoom": "1,1",
+      "cgScale1": "1.2,18",
+      "cgY1": "40,18",
+      "vignette": "0.6,40",
+      "cgAsync": true,
+      "cgX1": "-192,18",
+      "camTilt": "0,1",
+      "bgBlur": "0,1"
     },
     {
       "text": "感受著胸口傳來的顫抖，還有那句帶著哭腔的「最討厭你」……我的視線逐漸模糊了。",
-      "hideCH": "1"
+      "hideCH": "1",
+      "cgScale1": "1.28,240",
+      "cgY1": "110,240",
+      "vignette": "0.8,80",
+      "cgAsync": true,
+      "cgX1": "-269,240",
+      "bgName": "black, fade"
     },
     {
-      "fadeoutBlack": "45,1",
-      "hideCG1": "1"
+      "showCG1": "linai_mem_a1,fade",
+      "cgScale1": "2.0,1",
+      "cgX1": "-690,1",
+      "cgY1": "195,1",
+      "vignette": "0,20"
     },
     {
       "text": "原本哭泣、滿身是刺的莉奈漸漸淡去，記憶回到了小時候……",
-      "memoryFilter": "1,1",
-      "bgName": "bg_LivingRoom_child"
+      "memoryFilter": "1,1"
     },
     {
-      "fadein": "45"
+      "fadein": "45",
+      "cgScale1": "1,150",
+      "cgX1": "40,150",
+      "cgY1": "0,150"
     },
     {
       "speaker": "小莉奈",
-      "text": "嘿嘿……莉奈最喜歡哥哥了！",
-      "showCH": "linai_child_squint"
+      "text": "嘿嘿……莉奈最喜歡哥哥了！"
     },
     {
       "speaker": "男主",
@@ -1083,30 +1131,37 @@
     {
       "speaker": "小莉奈",
       "text": "唔……可是人家想多抱哥哥一下嘛！",
-      "showCH": "linai_child"
+      "showCG1": "linai_mem_a2,fade"
     },
     {
       "speaker": "男主",
-      "text": "乖啦，先放開一下。雞蛋快煎好了，幫我把旁邊的盤子拿過來。"
+      "text": "乖啦，先放開一下。雞蛋快煎好了，幫我把旁邊的盤子拿過來。",
+      "showCG1": "linai_mem_a5,fade"
     },
     {
       "speaker": "小莉奈",
       "text": "好——！交給莉奈吧，盤子來囉！",
-      "hideCH": "1",
-      "showCG1": "linai_mem_plate"
+      "showCG1": "linai_mem_plate,fade"
     },
     {
       "speaker": "小莉奈",
       "text": "哥哥，今天我也要吃很多很多！",
-      "showCG1": "linai_mem_plate2,swap"
+      "showCG1": "linai_mem_plate2,fade"
     },
     {
       "speaker": "男主",
-      "text": "好，給妳！"
+      "text": "好，給妳！",
+      "showCG1": "linai_mem_a1,fade"
+    },
+    {
+      "hideCG1": "1"
     },
     {
       "text": "小時候的早晨，她總是會像個小尾巴一樣，跟在我身後在廚房裡幫忙做早餐。",
-      "hideCG1": "0"
+      "bgName": "bg_LivingRoom_child, fade",
+      "showCH": "linai_child",
+      "chScale": "1,1",
+      "chY": "0,1"
     },
     {
       "text": "然後我們會各自裝好便當和書包，一起走出家門。"
@@ -1121,14 +1176,17 @@
     },
     {
       "speaker": "男主",
-      "text": "嗯！真乖。"
+      "text": "嗯！真乖。",
+      "hideCH": "1"
     },
     {
       "fadeoutBlack": "30"
     },
     {
       "text": "我們各自拎起書包，走到玄關準備穿鞋子。",
-      "bgName": "bg_LivingRoom_child"
+      "bgName": "black",
+      "showCG1": "linai_mem_school",
+      "cgX1": "0,1"
     },
     {
       "fadein": "30"
@@ -1143,18 +1201,37 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "因為哥哥答應過我，不管發生什麼事，都會永遠保護莉奈的！",
-      "showCG1": "linai_mem_school"
+      "text": "因為哥哥答應過我，不管發生什麼事，都會永遠保護莉奈的！"
+    },
+    {
+      "speaker": "小莉奈",
+      "text": "啊，對了哥哥！放學回來的時候，可以去買便利商店那個限量草莓蛋糕嗎？聽說今天只剩一點點了！"
+    },
+    {
+      "speaker": "男主",
+      "text": "限量的草莓蛋糕？好好好，放學我們一起繞過去買。"
+    },
+    {
+      "speaker": "小莉奈",
+      "text": "耶——！還有還有，今天晚上我要吃漢堡排！哥哥煮的漢堡排最好吃了！"
+    },
+    {
+      "speaker": "男主",
+      "text": "知道了知道了，漢堡排也答應妳。不過蛋糕要等吃完飯才可以吃喔。"
+    },
+    {
+      "speaker": "小莉奈",
+      "text": "嘿嘿，哥哥最好了！那就說好囉，不可以反悔！"
     },
     {
       "speaker": "男主",
       "text": "是是是，所以妳自己也要乖乖看路啊。鞋子穿好了嗎？出發吧。",
-      "showCG1": "linai_mem_school2,swap"
+      "showCG1": "linai_mem_school2,fade"
     },
     {
       "speaker": "小莉奈",
       "text": "嗯！出發——！",
-      "showCG1": "linai_mem_school3,swap"
+      "showCG1": "linai_mem_school3,fade"
     },
     {
       "text": "我笑著揉了揉她的頭髮，替她整理好書包，牽著她出了門。"
@@ -1172,14 +1249,14 @@
     },
     {
       "speaker": "老爸",
-      "text": "晚餐買回來放桌上了，你們自己先吃，我還有點事要忙。"
+      "text": "晚餐的食材我放冰箱了，你們自己先弄來吃，我還有點事要忙。"
     },
     {
       "speaker": "男主",
       "text": "好，老爸慢走。"
     },
     {
-      "text": "老爸匆匆交代了幾句就出門了。偌大的客廳裡，只剩下我和莉奈兩個人吃著便當。"
+      "text": "老爸匆匆交代了幾句就出門了。我照著約定煎了漢堡排，還繞去買了那塊限量草莓蛋糕，莉奈吃得滿臉都是笑，偌大的客廳裡，只剩下我和她兩個人。"
     },
     {
       "text": "吃完晚飯後，我們各自回到了房間休息。"
@@ -1214,11 +1291,13 @@
     },
     {
       "speaker": "小莉奈",
-      "text": "因為人家無聊想找哥哥玩嘛……咦？哥哥，你桌上那個娃娃是什麼？好可愛！"
+      "text": "因為人家無聊想找哥哥玩嘛……咦？哥哥，你桌上那個娃娃是什麼？好可愛！",
+      "chX": "-260,24"
     },
     {
       "speaker": "男主",
-      "text": "不行不行！這可是哥哥熬夜做了好久才完成的寶貝，不能給妳啦！之後我再買一個更好的給妳好不好？"
+      "text": "不行不行！這可是哥哥熬夜做了好久才完成的寶貝，不能給妳啦！之後我再買一個更好的給妳好不好？",
+      "chX": "0,30"
     },
     {
       "speaker": "小莉奈",
@@ -1302,27 +1381,39 @@
     {
       "speaker": "男主",
       "text": "莉奈的頭髮好蓬鬆，摸起來軟綿綿的。",
-      "showCG1": "linai_mem_hair2,swap"
+      "showCG1": "linai_mem_hair2,fade"
     },
     {
       "speaker": "小莉奈",
       "text": "嘿嘿，哥哥的手好溫暖喔！莉奈喜歡！",
-      "showCG1": "linai_mem_hair3,swap"
+      "showCG1": "linai_mem_hair3,fade"
     },
     {
       "speaker": "男主",
       "text": "不行啦，等一下頭髮又要全部揉亂了。來，頭抬起來一點，我幫妳把這個髮夾別上去。",
-      "showCG1": "linai_mem_hair4,swap"
+      "showCG1": "linai_mem_hair4,fade"
     },
     {
       "speaker": "小莉奈",
       "text": "嗯！",
-      "showCG1": "linai_mem_hair6,swap"
+      "showCG1": "linai_mem_hair6,fade"
+    },
+    {
+      "text": "",
+      "showCG1": "linai_mem_hair5,fade",
+      "cgScale1": "1.04,45",
+      "cgX1": "-38,45",
+      "cgY1": "32,45",
+      "cgAsync": true,
+      "autoNext": 45
     },
     {
       "speaker": "男主",
       "text": "好了。",
-      "showCG1": "linai_mem_hair5,swap"
+      "cgScale1": "1,40",
+      "cgX1": "0,40",
+      "cgY1": "0,40",
+      "cgAsync": true
     },
     {
       "speaker": "小莉奈",
@@ -1331,7 +1422,7 @@
     {
       "speaker": "小莉奈",
       "text": "等我長大以後，我也要給哥哥當新娘子！這樣就能一直跟哥哥在一起了！",
-      "showCG1": "linai_mem_hair6,swap"
+      "showCG1": "linai_mem_hair6,fade"
     },
     {
       "speaker": "男主",
@@ -1340,7 +1431,7 @@
     {
       "speaker": "小莉奈",
       "text": "為什麼不行？！我不管，我就是要嫁給哥哥！如果不能嫁給哥哥，我誰都不嫁！",
-      "showCG1": "linai_mem_hair4,swap"
+      "showCG1": "linai_mem_hair7,fade"
     },
     {
       "speaker": "男主",
@@ -1384,6 +1475,7 @@
     {
       "text": "只知道那天，老爸和老媽爆發了最激烈的爭吵。",
       "showCG1": "linai_mem_parents",
+      "bgName": "black",
       "fadein": "30",
       "vignette": "0.85,45"
     },
@@ -1396,74 +1488,71 @@
     {
       "speaker": "父親的聲音",
       "text": "『妳瘋了嗎？！那是我們存下來要給孩子繳學費跟繳房貸的錢！妳全拿去填那個無底洞？！』",
-      "cgScale1": "1.4,40",
-      "cgX1": "0,40",
-      "cgY1": "48,40"
+      "cgScale1": "1.4,80",
+      "cgX1": "0,80",
+      "cgY1": "48,80"
     },
     {
       "speaker": "母親的聲音",
       "text": "『什麼叫無底洞？那叫投資！我這麼做還不是為了讓這個家更好一點！』",
       "se": "Blow1",
-      "impact": "0.5,18",
-      "cgScale1": "1.4,40",
-      "cgX1": "-768,40",
-      "cgY1": "48,40"
+      "cgScale1": "1.4,80",
+      "cgX1": "-768,80",
+      "cgY1": "48,80"
     },
     {
       "speaker": "母親的聲音",
       "text": "『要不是你每個月就賺那點死薪水，連買點好東西都要算半天，我需要去冒這個險嗎？！』",
       "se": "maoudamashii_impact07",
-      "impact": "0.8,24",
-      "cgScale1": "1.4,40",
-      "cgX1": "-768,40",
-      "cgY1": "48,40"
+      "impact": "0.4,18",
+      "cgScale1": "1.4,80",
+      "cgX1": "-768,80",
+      "cgY1": "48,80"
     },
     {
       "speaker": "父親的聲音",
       "text": "『妳……現在居然還有臉怪我賺得少？！』",
-      "cgScale1": "1.4,40",
-      "cgX1": "0,40",
-      "cgY1": "48,40"
+      "cgScale1": "1.4,80",
+      "cgX1": "0,80",
+      "cgY1": "48,80"
     },
     {
       "speaker": "母親的聲音",
       "text": "『我也是為了讓這個家過得好一點啊！誰知道這次行情會突然大暴跌，這又不能全怪我！』",
       "se": "Blow1",
-      "impact": "0.5,18",
-      "cgScale1": "1.4,40",
-      "cgX1": "-768,40",
-      "cgY1": "48,40"
+      "cgScale1": "1.4,80",
+      "cgX1": "-768,80",
+      "cgY1": "48,80"
     },
     {
       "speaker": "父親的聲音",
       "text": "『妳還覺得是這個問題嗎？？！』",
-      "cgScale1": "1.4,40",
-      "cgX1": "0,40",
-      "cgY1": "48,40"
+      "cgScale1": "1.4,80",
+      "cgX1": "0,80",
+      "cgY1": "48,80"
     },
     {
       "speaker": "母親的聲音",
       "text": "『再給我一點機會，現在已經跌到最谷底了！現在要是放棄，就真的什麼都沒有了！』",
       "se": "maoudamashii_impact07",
-      "impact": "0.8,24",
-      "cgScale1": "1.4,40",
-      "cgX1": "-768,40",
-      "cgY1": "48,40"
+      "impact": "0.4,18",
+      "cgScale1": "1.4,80",
+      "cgX1": "-768,80",
+      "cgY1": "48,80"
     },
     {
       "speaker": "母親的聲音",
       "text": "『老公，你再去借一點好不好？找你爸媽借、找你親戚借啊！只要再補進去一次，我一定能翻盤的！』",
-      "cgScale1": "1.4,40",
-      "cgX1": "-768,40",
-      "cgY1": "48,40"
+      "cgScale1": "1.4,80",
+      "cgX1": "-768,80",
+      "cgY1": "48,80"
     },
     {
       "speaker": "父親的聲音",
       "text": "『妳簡直無藥可救……離婚吧！』",
-      "cgScale1": "1.4,40",
-      "cgX1": "0,40",
-      "cgY1": "48,40",
-      "impact": "0.5,20"
+      "cgScale1": "1.4,80",
+      "cgX1": "0,80",
+      "cgY1": "48,80"
     },
     {
       "text": "伴隨著重重的甩門聲，屋子裡陷入了死一般的寂靜。",
@@ -1508,18 +1597,28 @@
     {
       "text": "記憶中小莉奈哭泣的臉，漸漸與現實中死死揪著我衣服的莉奈重疊在一起。",
       "memoryFilter": "0,1",
-      "bgName": "bg_Kitchen"
+      "bgName": "bg_Kitchen_empty",
+      "showCG1": "linai_trueend_01",
+      "cgScale1": "1.12,1",
+      "cgY1": "0,1",
+      "cgAsync": true,
+      "cgX1": "-115,1",
+      "bgBlur": "12,1"
     },
     {
-      "fadein": "30"
+      "fadein": "100"
     },
     {
       "speaker": "莉奈",
       "text": "騙子！雜魚！",
-      "chOutfit": "school",
-      "chHair": "twin",
-      "chSocks": "black",
-      "chFace": "cry"
+      "cgScale1": "1.1,16",
+      "impact": "0.9,26",
+      "vignette": "0.6,30",
+      "cgAsync": true,
+      "cgX1": "-96,16",
+      "cgY1": "10,16",
+      "camZoom": "1.05,16",
+      "camTilt": "0.5,16"
     },
     {
       "speaker": "莉奈",
@@ -1527,7 +1626,11 @@
     },
     {
       "speaker": "莉奈",
-      "text": "你知道我…每天要想辦法活下去！要對付那些來家裡砸東西的討債鬼！"
+      "text": "你知道我…每天要想辦法活下去！要對付那些來家裡砸東西的討債鬼！",
+      "cgScale1": "1.08,180",
+      "cgAsync": true,
+      "cgX1": "-77,180",
+      "cgY1": "0,180"
     },
     {
       "speaker": "莉奈",
@@ -1535,19 +1638,46 @@
     },
     {
       "speaker": "莉奈",
-      "text": "你知道我這些年是怎麼過的嗎？！"
+      "text": "你知道我這些年是怎麼過的嗎？！",
+      "cgScale1": "1.06,24",
+      "impact": "0.8,24",
+      "cgAsync": true,
+      "cgX1": "-58,24",
+      "cgY1": "0,24"
     },
     {
       "speaker": "莉奈",
-      "text": "你說過會保護我的……不是說好要一直在一起的嗎？！你這個騙子！"
+      "text": "你說過會保護我的……不是說好要一直在一起的嗎？！你這個騙子！",
+      "cgScale1": "1.05,30",
+      "cgY1": "0,30",
+      "impact": "1.0,30",
+      "vignette": "0.85,40",
+      "cgAsync": true,
+      "cgX1": "-48,30"
     },
     {
       "speaker": "莉奈",
-      "text": "你……你這個騙子……"
+      "text": "你……你這個騙子……",
+      "cgScale1": "1.03,200",
+      "cgY1": "0,200",
+      "vignette": "0.95,160",
+      "cgAsync": true,
+      "cgX1": "-29,200"
     },
     {
       "text": "莉奈的聲音越來越小，抓著我衣服的雙手也逐漸失去了力氣。隨後她猛地甩開手，轉身跑回自己的房間，用力關上門。",
-      "hideCH": "1"
+      "hideCH": "1",
+      "vignette": "0,40",
+      "cgY1": "-520,110",
+      "cgAsync": true
+    },
+    {
+      "text": "",
+      "camZoom": "1,90",
+      "camTilt": "0,90",
+      "bgBlur": "0,90",
+      "autoNext": 1,
+      "hideCG1": "1"
     },
     {
       "speaker": "男主",
@@ -1558,7 +1688,7 @@
     },
     {
       "text": "男主房間",
-      "bgm": "amacha_seishishitauchu",
+      "bgm": "stop",
       "bgName": "bg_PlayerRoom"
     },
     {
@@ -1581,7 +1711,9 @@
       "chOutfit": "school",
       "chHair": "twin",
       "chSocks": "black",
-      "chFace": "biaoqing1"
+      "chFace": "biaoqing1",
+      "chScale": "1",
+      "chY": "0"
     },
     {
       "speaker": "莉奈",
@@ -1637,9 +1769,10 @@
       "fadeoutBlack": "45"
     },
     {
-      "text": "幾年前，某間旅館房間。",
+      "text": "幾年前，某間飯店的貴賓包廂。",
       "memoryFilter": "1,1",
-      "bgm": "amacha_mayonakanoomochabako"
+      "bgm": "amacha_mayonakanoomochabako",
+      "bgName": "#14141c"
     },
     {
       "speaker": "母親",
@@ -1647,11 +1780,11 @@
     },
     {
       "speaker": "李總",
-      "text": "『嘿嘿，沒事，妳陪我應酬也算扯平了……不過，妳角落那個女兒，真是越長越水靈了啊。』"
+      "text": "『嘿嘿，沒事，我們合作愉快……對了，妳角落那個女兒，聽說成績很不錯啊。』"
     },
     {
       "speaker": "李總",
-      "text": "『要不，讓她今晚也過來陪叔叔聊聊天、喝幾杯？價錢隨妳開。』"
+      "text": "『要不，讓她來我公司幫忙做點事？薪水隨妳開。』"
     },
     {
       "speaker": "母親",
@@ -1663,13 +1796,13 @@
     },
     {
       "speaker": "李總",
-      "text": "『當作叔叔疼她，讓她好好讀書……反正，我們來日方長。』"
+      "text": "『當作叔叔疼她，讓她好好讀書……反正，有借有還，我們來日方長。』"
     },
     {
-      "text": "那時候的母親，因為手裡還有錢，勉強還保有一點點道德底線。"
+      "text": "那時候的母親，因為手裡還有錢，勉強還保有一點點底線。"
     },
     {
-      "text": "但那個姓李的根本沒死心。他用『贊助學費』的名義，像是在等待著母親破產的那一天。"
+      "text": "但那個姓李的另有盤算。他用『贊助學費』的名義，一點一點把母親綁住，像是在等待著母親破產的那一天。"
     },
     {
       "text": "上了高中後，我知道那一天遲早會來，我必須學會保護自己。"
@@ -1678,17 +1811,21 @@
       "text": "高中的小巷子。幾名穿著制服的學生被逼到牆角，瑟瑟發抖。",
       "showCH2": "xiaofeng_school",
       "chScale2": "1.3",
-      "chX2": "0"
+      "chX2": "0",
+      "fadein": "30"
     },
     {
       "speaker": "小鳳學姊",
-      "text": "『喂！看什麼看？再看把你眼珠子挖出來！一群沒用的雜魚！』"
+      "text": "『喂！看什麼看？再看把你眼珠子挖出來！一群沒用的雜魚！』",
+      "showCH2": "xiaofeng_school_attack"
     },
     {
-      "text": "那幾個學生嚇得連滾帶爬地跑了，小鳳得意地大笑起來。"
+      "text": "那幾個學生嚇得連滾帶爬地跑了，小鳳得意地大笑起來。",
+      "showCH2": "xiaofeng_school_laugh"
     },
     {
-      "text": "我看著那些落荒而逃的人，突然明白了一件事。"
+      "text": "我看著那些落荒而逃的人，突然明白了一件事。",
+      "showCH2": "xiaofeng_school"
     },
     {
       "text": "只要裝得夠囂張、夠壞，就能讓那些欺軟怕硬的爛人不敢靠近。"
@@ -1706,7 +1843,8 @@
     },
     {
       "speaker": "小鳳學姊",
-      "text": "『算妳這小丫頭有眼光！怎樣，想跟著大姊混嗎？以後妳就是我的小妹了，誰敢欺負妳，報我的名字！』"
+      "text": "『算妳這小丫頭有眼光！怎樣，想跟著大姊混嗎？以後妳就是我的小妹了，誰敢欺負妳，報我的名字！』",
+      "showCH2": "xiaofeng_school_smirk"
     },
     {
       "speaker": "小莉奈",
@@ -1718,28 +1856,47 @@
     },
     {
       "text": "為了讓這層偽裝更逼真，我開始改變自己的樣子。",
-      "hideCH2": "1"
+      "hideCH2": "1",
+      "hideCH": "1"
     },
     {
       "text": "剪刀喀嚓喀嚓的聲音，伴隨著染髮劑刺鼻的氣味。"
     },
     {
       "text": "我坐在鏡子前，看著自己原本烏黑的頭髮一點一點被漂白。鏡子的角落，靜靜地擺著那個洗乾淨的娃娃。",
+      "fadein": "30",
       "showCH": "linai_past_bag_sulk",
-      "chX": "0"
+      "chScale": "2.2,1",
+      "chY": "-764,1",
+      "chX": "0,1"
     },
     {
       "text": "我把頭髮漂成搶眼的顏色，穿上不合規定的衣服，練習用滿嘴的髒話來武裝自己。",
-      "chOutfit": "school2",
+      "fadeoutWhite": "40"
+    },
+    {
+      "text": "",
+      "hideCH": "1",
+      "hideCH2": "1"
+    },
+    {
+      "text": "",
+      "chOutfit": "school",
       "chHair": "twin",
       "chSocks": "black",
+      "chScale": "2.2,1",
+      "chY": "-764,1",
+      "chX": "0,1",
+      "fadein": "40"
+    },
+    {
+      "text": "我每天看著鏡子裡的自己，看著那個越來越像『不良少女』的模樣……",
+      "chScale": "1,50",
+      "chY": "0,50"
+    },
+    {
+      "text": "我一邊覺得這副模樣好難看，一邊卻又忍不住想著……",
       "chFace": "xieyanmiaoshi"
-    },
-    {
-      "text": "我每天看著鏡子裡的自己，看著那個越來越像『不良少女』的模樣……"
-    },
-    {
-      "text": "我一邊覺得這副模樣好難看，一邊卻又忍不住想著……"
     },
     {
       "text": "如果是哥哥看到了現在的我……他會喜歡嗎？"
@@ -1753,10 +1910,12 @@
     {
       "text": "為了以防萬一，我還在床底下藏了一個裝滿必需品、隨時可以跑路的行李箱，裡面有各種生活用品和哥哥送我的娃娃。",
       "fadeoutBlack": "30,1",
-      "hideCH": "1"
+      "hideCH": "1",
+      "hideCG1": "1",
+      "hideCG2": "1"
     },
     {
-      "text": "幾個月後，回到那個瀰漫著霉味的旅館房間。"
+      "text": "幾個月後，回到那間瀰漫著菸味的包廂。"
     },
     {
       "speaker": "母親",
@@ -1771,7 +1930,7 @@
     },
     {
       "speaker": "李總",
-      "text": "『借妳？妳拿什麼抵押？……不過嘛，妳角落那個女兒，讓她今晚跟我走，那筆債一筆勾銷，我再借妳一筆本金。』"
+      "text": "『借妳？妳拿什麼抵押？……不過嘛，這幾年的學費加利息可不是小數目。讓妳女兒今晚簽了連帶保證書，跟我去公司做事抵債，那筆債一筆勾銷，我再借妳一筆本金。』"
     },
     {
       "text": "我抓緊了身邊早就準備好的行李袋，心跳到了嗓子眼。我以為母親還會像以前那樣拒絕。"
@@ -1785,7 +1944,7 @@
     },
     {
       "speaker": "母親",
-      "text": "『莉奈，妳聽到了嗎？李總這幾年幫妳出了那麼多學費，妳要懂得感恩！今晚就乖乖跟著李總走！』"
+      "text": "『莉奈，妳聽到了嗎？李總這幾年幫妳出了那麼多學費，妳要懂得感恩！今晚就乖乖跟著李總去簽字！』"
     },
     {
       "text": "那一刻，我對這個女人最後的一絲期待，徹底死絕了。"
@@ -1795,14 +1954,14 @@
       "text": "『嘿嘿，小莉奈，叔叔可是供妳讀了好幾年的書啊，該是報恩的時候了……』"
     },
     {
-      "text": "李總伸出那雙噁心的手，朝我抓了過來。"
+      "text": "李總一把抓住我的手腕，想硬把我拖出房間。"
     },
     {
       "speaker": "小莉奈",
       "text": "別碰我，你這個噁心的老雜魚！！"
     },
     {
-      "text": "我毫不猶豫地抬起腳，用盡全身的力氣，狠狠踹向了他的要害。"
+      "text": "我毫不猶豫地抬起腳，用盡全身的力氣，狠狠踹向了他的小腿。"
     },
     {
       "speaker": "李總",
@@ -1817,7 +1976,8 @@
     },
     {
       "text": "深夜的街頭，路燈閃爍，冷風吹過。",
-      "bgName": "bg_Apartment"
+      "bgName": "#0b0b12",
+      "street": "1"
     },
     {
       "fadein": "30"
@@ -1834,7 +1994,13 @@
       "text": "『你要來找我？隨便你啊，你要是敢帶其他雜魚過來我就揍你。』"
     },
     {
-      "text": "就在這時，一輛閃爍著紅藍警示燈的巡邏車，緩緩停在了我的面前。"
+      "text": "就在這時，一輛閃爍著紅藍警示燈的巡邏車，緩緩停在了我的面前。",
+      "street": "2",
+      "chOutfit": "shirt",
+      "chHair": "twin",
+      "chSocks": "none",
+      "chFace": "biaoqing1",
+      "chX": "0"
     },
     {
       "speaker": "警察",
@@ -1877,7 +2043,8 @@
       "text": "『好，好，爸爸知道了，不回去了。對不起，是爸爸沒有照顧好妳……過幾天爸爸要出國，沒辦法馬上去接妳。不過，妳哥哥現在自己搬出來住了，爸爸把新家的地址告訴妳，妳去找他，好不好？』"
     },
     {
-      "text": "警察幫我把地址抄在一張紙條上。我握著那張紙條，搭上了第一班電車。"
+      "text": "警察幫我把地址抄在一張紙條上。我握著那張紙條，搭上了第一班電車。",
+      "street": "0"
     },
     {
       "text": "十年沒見了，哥哥還會記得我嗎？還會像以前一樣，願意要我嗎？……光是想到這些，我的手就一直在發抖。"
@@ -1886,10 +2053,66 @@
       "text": "所以在按下門鈴之前，我又把那副滿身是刺的樣子，一件一件穿回了身上。"
     },
     {
-      "text": "最後，我站在了這間公寓的門前。"
+      "text": "最後，我站在了這間公寓的門前。",
+      "bgName": "bg_Apartment, fade"
     },
     {
-      "fadeoutBlack": "45"
+      "fadeoutBlack": "45",
+      "hideCH": "1"
+    },
+    {
+      "text": "我握著手機，其實一個字也沒看進去。",
+      "fadein": "45",
+      "bgName": "bg_Hallway_suitcase",
+      "showCG2": "linai knock 2"
+    },
+    {
+      "text": "（等一下見到哥哥，我該說什麼才好？要用什麼表情？）"
+    },
+    {
+      "text": "（十年了……萬一哥哥變了呢？萬一他也跟那些大人一樣，用那種眼神看我呢？）"
+    },
+    {
+      "text": "（不行。我不能被欺負，更不能讓他看出我在害怕。必須……拿出點態度才行。）",
+      "showCG2": "linai knock 4,swap"
+    },
+    {
+      "text": "（對，就像小鳳學姊那樣。氣勢，氣勢最重要！）"
+    },
+    {
+      "text": "我清了清喉嚨，把螢幕當成鏡子，壓低聲音練習起來。"
+    },
+    {
+      "text": "「……雜、雜魚。」",
+      "showCG2": "linai knock 2,swap"
+    },
+    {
+      "text": "「太小聲了啦，再來一次。……雜魚！雜魚哥哥！」",
+      "showCG2": "linai knock 4,swap"
+    },
+    {
+      "text": "「哈？你是老年癡呆喔？……嗯，這句好像不錯。」",
+      "showCG2": "linai knock 5,swap"
+    },
+    {
+      "text": "我偷偷用手拍了拍發燙的臉頰，深深吸了一口氣，把發抖的手指塞進口袋。"
+    },
+    {
+      "text": "好，上吧。"
+    },
+    {
+      "text": "（急促的門鈴聲：叮咚、叮咚、叮咚！）",
+      "se": "doorbell_dingdong"
+    },
+    {
+      "text": "門鎖轉動的聲音傳來，我嚇了一跳，趕緊低下頭，假裝專心地滑著手機。",
+      "se": "Open1",
+      "showCG2": "linai knock 1,swap"
+    },
+    {
+      "text": "",
+      "fadeoutBlack": "30",
+      "hideCG2": "1"
     },
     {
       "text": "回憶的畫面逐漸淡出，場景切回男主的房間。",
@@ -1906,24 +2129,139 @@
       "chHair": "twin",
       "chSocks": "black",
       "chFace": "cry",
-      "bgm": "amacha_kasumisou"
+      "camZoom": "1.05,120,0.5,0.42",
+      "vignette": "0.25,90"
     },
     {
       "speaker": "男主",
-      "text": "是真的。我發誓，這輩子都不會再讓妳一個人了。"
-    },
-    {
-      "speaker": "莉奈",
-      "text": "太好了……聽到哥哥這麼說，我真的好開心。",
-      "chFace": "crylaugh"
-    },
-    {
-      "speaker": "莉奈",
-      "text": "感覺這幾年一直壓在心裡的大石頭，終於徹底放下來了。"
+      "text": "是真的。……莉奈，有件事我一直沒告訴妳。"
     },
     {
       "speaker": "男主",
-      "text": "嗯，以後都不用再害怕了，也不必再勉強自己偽裝了。"
+      "text": "妳被媽媽帶走以後，我和爸爸找過妳。不只一次。"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "……咦？",
+      "chFace": "biaoqing2"
+    },
+    {
+      "speaker": "男主",
+      "text": "可是媽媽一直躲著我們，電話也不接。好不容易聯絡上，她開口就是要錢，說想見妳就拿錢來。"
+    },
+    {
+      "speaker": "男主",
+      "text": "爸爸一開始真的給了。可是後來我們才發現，妳在她眼裡……根本只是一台提款機。"
+    },
+    {
+      "speaker": "男主",
+      "text": "最後爸爸只肯固定匯給妳必要的生活費和學費，再多給，只會被她拿去賭。我們那時候還想……至少她不會對自己的女兒太差。"
+    },
+    {
+      "speaker": "男主",
+      "text": "現在想想，那全是藉口。我們明明該不顧一切，把妳帶回來的。"
+    },
+    {
+      "speaker": "男主",
+      "text": "這十年，我完全不知道妳過得這麼辛苦……對不起，莉奈。真的，對不起。"
+    },
+    {
+      "text": "莉奈低著頭，肩膀開始微微發抖。",
+      "camZoom": "1.12,150,0.5,0.38"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "……我一直以為，你們不要我了。",
+      "chFace": "cry",
+      "vignette": "0.45,90"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "所以我才想，只要我夠強、夠壞，就不會再被丟下了……",
+      "chFace": "cry"
+    },
+    {
+      "text": "我再也忍不住，伸手把她緊緊抱進了懷裡。",
+      "autoNext": 100
+    },
+    {
+      "speaker": "男主",
+      "text": "對不起……以後不會了。我不會再讓妳一個人，也不會再讓妳經歷那樣的事了。"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "……我沒有怪哥哥。真的沒有。",
+      "chFace": "cry"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "可是……我不知道該怪誰。怪媽媽？怪爸爸？怪哥哥？……每個人好像都有自己的理由，我連生氣，都不知道該對誰生氣。",
+      "chFace": "cry"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "我真的……好無助……好累……",
+      "chFace": "cry"
+    },
+    {
+      "text": "她終於卸下了所有的盔甲，把臉埋在我的胸口，放聲哭了出來。",
+      "hideCH": "1",
+      "camZoom": "1,90",
+      "showCG1": "linai_trueend_01,slow",
+      "cgScale1": "1,1",
+      "cgX1": "0,1",
+      "cgY1": "-300,1",
+      "vignette": "0.6,90"
+    },
+    {
+      "text": "我什麼也沒說，只是輕輕拍著她的背，讓她哭到沒有力氣為止。",
+      "cgScale1": "1.1,260",
+      "cgX1": "-96,260",
+      "cgY1": "-246,260",
+      "cgAsync": true
+    },
+    {
+      "text": "不知道過了多久，房間裡只剩下她漸漸平息的抽噎聲。",
+      "autoNext": 160,
+      "vignette": "0.2,150"
+    },
+    {
+      "speaker": "男主",
+      "text": "沒事了，哭出來就好。妳已經很努力了，莉奈。以後換哥哥來扛。",
+      "hideCG1": "1"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "……謝謝哥哥。",
+      "chFace": "biaoqing2",
+      "chOutfit": "school",
+      "chHair": "twin",
+      "chSocks": "black",
+      "vignette": "0,90"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "還有……對不起。這幾天，我對哥哥說了很多過分的話，還把你辛苦煮的飯給掀了……",
+      "chFace": "biaoqing2"
+    },
+    {
+      "speaker": "男主",
+      "text": "沒關係，飯再煮就有了。妳能回來，比什麼都重要。"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "……嗯。",
+      "chFace": "biaoqing1"
+    },
+    {
+      "speaker": "男主",
+      "text": "那……我們算和好了嗎？"
+    },
+    {
+      "speaker": "莉奈",
+      "text": "……和好了啦，笨蛋哥哥。",
+      "chFace": "crylaugh",
+      "camZoom": "1,90"
     },
     {
       "speaker": "莉奈",
@@ -1954,7 +2292,7 @@
     },
     {
       "text": "莉奈的房間",
-      "bgName": "bg_LinaiRoom(night)"
+      "bgName": "bg_LinaiRoom(night_lit)"
     },
     {
       "fadein": "45"
@@ -1989,7 +2327,9 @@
       "chFace": "biaoqing2"
     },
     {
-      "text": "莉奈從床頭拿出那個薄雪娃娃。"
+      "text": "莉奈從床頭拿出那個薄雪娃娃。",
+      "chX": "-230,30",
+      "camZoom": "1.6,45,0.545,0.41"
     },
     {
       "speaker": "莉奈",
@@ -2011,7 +2351,9 @@
     {
       "speaker": "莉奈",
       "text": "吶，哥哥。你知道我為什麼要把頭髮漂白嗎？",
-      "chFace": "biaoqing2"
+      "chFace": "biaoqing2",
+      "chX": "0,30",
+      "camZoom": "1,40"
     },
     {
       "speaker": "男主",
@@ -2062,7 +2404,8 @@
       "hideCH": "1"
     },
     {
-      "fadeoutBlack": "60"
+      "fadeoutBlack": "60",
+      "bgm": "stop"
     },
     {
       "text": "幾天後的客廳，父親正準備出門上班，兄妹倆坐在沙發上。",
@@ -2397,25 +2740,24 @@
     },
     {
       "text": "男主來到莉奈房門外",
-      "bgName": "bg_Hallway, fade"
+      "bgName": "bg_Hallway_linai_open, fade",
+      "camPan": "0,1,1.0"
     },
     {
-      "text": "男主站在門外聽見裡面的擴音對話"
+      "text": "男主站在門外聽見裡面的擴音對話",
+      "camPan": "0,140,1.6"
     },
     {
       "speaker": "男主",
-      "text": "莉奈房間怎麼這麼大聲……"
+      "text": "莉奈房間怎麼這麼大聲……",
+      "camPan": "0.9,90,1.6"
     },
     {
       "text": "男主試圖聽清裡面的對話內容"
     },
     {
       "speaker": "莉奈",
-      "text": "笑死我了，虧他白天還擺出一副哥哥的架子教訓我……",
-      "chOutfit": "sleep",
-      "chHair": "twin",
-      "chSocks": "none",
-      "chFace": "cixiaoguixiao"
+      "text": "笑死我了，虧他白天還擺出一副哥哥的架子教訓我……"
     },
     {
       "speaker": "莉奈",
@@ -2427,22 +2769,24 @@
     },
     {
       "speaker": "莉奈",
-      "text": "哎呀，別提他了，光是想到他那副唯唯諾諾的窩囊樣子就覺得有夠可悲。",
-      "chFace": "fanbaiyan"
+      "text": "哎呀，別提他了，光是想到他那副唯唯諾諾的窩囊樣子就覺得有夠可悲。"
     },
     {
       "speaker": "莉奈",
-      "text": "不知道是不是因為天生沒膽又自卑，才連妹妹都不敢管？",
-      "chFace": "xieyanmiaoshi"
+      "text": "不知道是不是因為天生沒膽又自卑，才連妹妹都不敢管？"
     },
     {
       "speaker": "莉奈",
-      "text": "跟這種雜魚住在一起真是笑死人了，哈哈……",
-      "chFace": "cixiaoguixiao"
+      "text": "跟這種雜魚住在一起真是笑死人了，哈哈……"
     },
     {
       "text": "男主再也忍不住，一把推開房門衝了進去！",
-      "bgName": "bg_LinaiRoom(night), fade"
+      "bgName": "bg_LinaiRoom(night_lit), fade",
+      "camPan": "0,1,1.0",
+      "chOutfit": "sleep",
+      "chHair": "twin",
+      "chSocks": "none",
+      "chFace": "cixiaoguixiao"
     },
     {
       "speaker": "男主",

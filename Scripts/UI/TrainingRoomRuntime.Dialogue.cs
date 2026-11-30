@@ -531,14 +531,15 @@ public partial class TrainingRoomRuntime : Node
             spkLbl.Text = spk;
             nameBar.Visible = !string.IsNullOrEmpty(spk);
             reader.BeginLine(spk, txt);
+            string localizedText = I18n.TLine(txt);
             contentLbl.Text = "";
             skipTyping = false;
             typing = true;
-            for (int i = 0; i < txt.Length; i++)
+            for (int i = 0; i < localizedText.Length; i++)
             {
                 while (reader.Paused) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                if (skipTyping) { contentLbl.Text = txt; break; }
-                contentLbl.Text += txt[i];
+                if (skipTyping) { contentLbl.Text = I18n.TLine(txt); break; }
+                contentLbl.Text += localizedText[i];
                 await ToSignal(GetTree().CreateTimer(0.025f), SceneTreeTimer.SignalName.Timeout);
             }
             typing = false;

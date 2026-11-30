@@ -565,13 +565,15 @@ public partial class BathroomRuntime : Node
     async Task TypeLineAsync(string text)
     {
         BeginReadingLine(text);
+        string sourceText = text;
+        text = I18n.TLine(sourceText) ?? "";
         if (_contentText == null) return;
         _contentText.Text = "";
         _isTyping = true; _skipTyping = false;
         foreach (char c in text ?? "")
         {
             while (_reader.Paused) await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            if (_skipTyping) { _contentText.Text = text; break; }
+            if (_skipTyping) { _contentText.Text = I18n.TLine(sourceText); break; }
             _contentText.Text += c;
             await TimerAsync(_fastForward ? 0.005f : 0.03f / NovelReader.AutoTypeMul);
         }

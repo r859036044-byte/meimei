@@ -53,7 +53,7 @@ void fragment(){
         MouseFilter = MouseFilterEnum.Ignore;
         SetAnchorsPreset(LayoutPreset.FullRect);
         Modulate = new Color(1, 1, 1, 0);
-        AddChild(MakeLayer(WaterShader));
+        // 水面層已移除：只留煙霧繚繞的白霧濾鏡，下面不要有水的感覺（WaterShader 保留在檔案內但不再使用）
         AddChild(MakeLayer(SteamShader));
     }
 

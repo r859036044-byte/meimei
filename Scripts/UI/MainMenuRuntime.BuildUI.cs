@@ -156,6 +156,10 @@ public partial class MainMenuRuntime : Control
         var btnSett    = Btn(bct, "BtnSettings", "設　　定", new Color(0.12f, 0.15f, 0.22f), V2(0.5f, 0.5f), BtnSettPos);
         var btnQuit    = Btn(bct, "BtnQuit",     "退出遊戲", new Color(0.14f, 0.08f, 0.10f), V2(0.5f, 0.5f), BtnQuitPos);
         var btnGallery = Btn(bct, "BtnGallery",  "圖　　鑒", new Color(0.18f, 0.10f, 0.28f), V2(0.5f, 0.5f), BtnGalleryPos);
+        var menuFont = new SystemFont { FontNames = new[] { "Microsoft JhengHei", "Microsoft JhengHei UI" }, FontWeight = 700 };
+        foreach (var button in new[] { btnStart, btnLoad, btnSett, btnQuit, btnGallery })
+            BtnLabel(button)?.AddThemeFontOverride("font", menuFont);
+
         _btnStartRT   = btnStart;
         _btnLoadRT    = btnLoad;
         _btnSettRT    = btnSett;

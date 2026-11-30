@@ -25,7 +25,7 @@ public partial class TrainingRoomRuntime
     /// <summary>設定視窗裡切換全年齡／R18 時呼叫。toR18＝要切成 R18。</summary>
     public void RequestAgeSwitch(bool toR18)
     {
-        if (_endingDay) return;
+        if (_endingDay || AllAgesBuild.Enabled) return;
         _ageDlg?.QueueFree();
         _ageDlg = new ConfirmationDialog
         {

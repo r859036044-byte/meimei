@@ -1,0 +1,7 @@
+Noto Sans CJK TC Regular
+用途：繁中、簡中、英文、日文、韓文的遊戲內文字顯示。
+來源：https://github.com/notofonts/noto-cjk
+字型原檔：https://github.com/notofonts/noto-cjk/blob/main/Sans/OTF/TraditionalChinese/NotoSansCJKtc-Regular.otf
+授權：SIL Open Font License 1.1（可商業使用與嵌入、隨遊戲散布，須附授權；不得單獨販售字型）。
+完整版權與授權原文：Resources/Fonts/NotoSansCJK-OFL.txt
+2026-11-30 新增，未修改字型檔案。發行包需隨附授權原文。

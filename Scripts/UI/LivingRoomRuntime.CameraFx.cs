@@ -21,6 +21,9 @@ public partial class LivingRoomRuntime
     float   _camZoom  = 1f;                     // 目前鏡頭倍率
     float   _camPunch = 1f;                     // 衝擊時額外的瞬間放大
     Vector2 _camFocus = new(0.5f, 0.5f);        // 縮放焦點（0~1）
+    float   _camTilt;                           // 鏡頭垂直平移（-1 最上 ~ 1 最下；正值＝往下看，內容往上移；放大後才看得出來）
+    float   _bgBlurR;                           // 背景模糊半徑（像素，0＝不模糊）
+    ShaderMaterial _bgBlurMat;
     float   _camPan;                            // 鏡頭水平平移（-1 最左 ~ 1 最右；放大後才看得出來）
     int     _impactSerial;                      // 新的衝擊會中斷舊的
 
@@ -34,25 +37,58 @@ public partial class LivingRoomRuntime
         if (_trueEndSpine != null) list.Add(_trueEndSpine);
         var pr = _panel?.GetNodeOrNull<Control>("PortraitFloatRoot");
         if (pr != null) list.Add(pr);
+        var tf = _panel?.GetNodeOrNull<Control>("KitchenFoodFx");   // 餐桌前景層：跟著鏡頭一起縮放，才對得上背景
+        if (tf != null) list.Add(tf);
         return list;
     }
 
     void ApplyCamera()
     {
+        // 餐桌前景（桌面＋菜）一定要在立繪「正上方」：其他層後來插進來也不能讓莉奈（頭髮／身體）蓋到菜
+        {
+            var kf = _panel?.GetNodeOrNull<Control>("KitchenFoodFx");
+            if (kf != null && _portraitLayer != null && GodotObject.IsInstanceValid(_portraitLayer) && _portraitLayer.GetParent() == _panel)
+            {
+                int want = _portraitLayer.GetIndex() + 1;
+                if (kf.GetIndex() != want) _panel.MoveChild(kf, Mathf.Min(want, _panel.GetChildCount() - 1));
+            }
+        }
         float z = Mathf.Max(0.1f, _camZoom * _camPunch);
         foreach (var c in CameraTargets())
         {
             c.PivotOffset = new Vector2(c.Size.X * _camFocus.X, c.Size.Y * _camFocus.Y);
             c.Scale = new Vector2(z, z);
             // 平移：放大後內容比畫面寬，往左推內容＝鏡頭向右看（上限剛好到畫面邊緣，不會露出黑邊）
-            c.Position = new Vector2(-_camPan * (z - 1f) * 0.5f * c.Size.X, 0f);
+            c.Position = new Vector2(-_camPan * (z - 1f) * 0.5f * c.Size.X, -_camTilt * (z - 1f) * 0.5f * c.Size.Y);
         }
+    }
+
+    // 深夜街頭（StreetWalkFx）：street "1" 開始 / "2" 藍紅警示燈亮 / "0" 結束。放在立繪後面、對話框前面。
+    void HandleStreetFx(string raw)
+    {
+        if (_panel == null || string.IsNullOrWhiteSpace(raw)) return;
+        string v = raw.Trim();
+        var ex = _panel.GetNodeOrNull<StreetWalkFx>("StreetWalkFx");
+        if (v == "0") { ex?.StopAndFree(); return; }
+        if (ex == null)
+        {
+            ex = new StreetWalkFx();
+            _panel.AddChild(ex);
+            if (_portraitLayer != null && GodotObject.IsInstanceValid(_portraitLayer) && _portraitLayer.GetParent() == _panel)
+                _panel.MoveChild(ex, _portraitLayer.GetIndex());
+            else PlaceFxBelowUi(ex);
+            ex.FadeIn();
+        }
+        if (v == "2") ex.SirenOn();
     }
 
     /// <summary>劇本播完時呼叫：鏡頭、震動全部歸位。</summary>
     void ResetCameraFx()
     {
         _impactSerial++;
+        _panel?.GetNodeOrNull<StreetWalkFx>("StreetWalkFx")?.QueueFree();
+        KitchenFoodFx.Clear(_panel);   // 劇本播完：清掉餐桌前景
+        _camTilt = 0f; _bgBlurR = 0f; if (_bgBlurMat != null) _bgBlurMat.SetShaderParameter("blur", 0f);
         _camZoom = 1f; _camPunch = 1f; _camPan = 0f; _camFocus = new Vector2(0.5f, 0.5f);
         ApplyCamera();
         if (_panel != null) _panel.Position = Vector2.Zero;
@@ -64,6 +100,7 @@ public partial class LivingRoomRuntime
 
     async Task HandleCameraFxAsync(DialogueSystem.DialogueLine line)
     {
+        HandleStreetFx(line.street);
         Task zoom = Task.CompletedTask, hit = Task.CompletedTask;
         if (!string.IsNullOrWhiteSpace(line.camZoom)) zoom = CamZoomAsync(line.camZoom);
         if (!string.IsNullOrWhiteSpace(line.impact))  hit  = ImpactAsync(line.impact);
@@ -71,7 +108,11 @@ public partial class LivingRoomRuntime
         Task split = string.IsNullOrWhiteSpace(line.cgSplit) ? Task.CompletedTask : CGSplitAsync(line.cgSplit);
         Task vig = string.IsNullOrWhiteSpace(line.vignette) ? Task.CompletedTask : VignetteAsync(line.vignette);
         Task mem = string.IsNullOrWhiteSpace(line.memoryFilter) ? Task.CompletedTask : MemoryFilterAsync(line.memoryFilter);
-        await Task.WhenAll(zoom, hit, pan, split, vig, mem);
+        Task tilt = string.IsNullOrWhiteSpace(line.camTilt) ? Task.CompletedTask : CamTiltAsync(line.camTilt);
+        Task blur = string.IsNullOrWhiteSpace(line.bgBlur) ? Task.CompletedTask : BgBlurAsync(line.bgBlur);
+        // cgAsync 這句：CG 動畫不等，背景上下移／模糊也一起在背景跑，才會和 CG 同步
+        if (line.cgAsync) await Task.WhenAll(zoom, hit, pan, split, vig, mem);
+        else await Task.WhenAll(zoom, hit, pan, split, vig, mem, tilt, blur);
     }
 
     async Task CamZoomAsync(string raw)
@@ -273,6 +314,73 @@ public partial class LivingRoomRuntime
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
         _camPan = targetPan; _camZoom = targetZoom; ApplyCamera();
+    }
+
+    /// <summary>camTilt："Y,幀數"。Y：-1 最上 ~ 1 最下（正值＝視角往下看，背景往上移）；需要鏡頭已放大（camZoom）才看得出來。"0" ＝ 回正。</summary>
+    int _tiltSerial, _blurSerial;   // 新的視角／模糊指令開始時，舊的（背景跑的）自動中止
+    async Task CamTiltAsync(string raw)
+    {
+        int mySerial = ++_tiltSerial;
+        var p = raw.Split(',');
+        float target = Mathf.Clamp(ParseF(p[0], 0f), -1f, 1f);
+        float dur = (p.Length > 1 ? ParseF(p[1], 60f) : 60f) / 60f;
+        if (dur <= 0.02f) { _camTilt = target; ApplyCamera(); return; }
+        float s0 = _camTilt, t = 0f;
+        while (t < dur)
+        {
+            t += (float)GetProcessDeltaTime();
+            float k = Mathf.Clamp(t / dur, 0f, 1f); k = k * k * (3f - 2f * k);   // ease-in-out：像低頭
+            if (mySerial != _tiltSerial) return;
+            _camTilt = Mathf.Lerp(s0, target, k); ApplyCamera();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        _camTilt = target; ApplyCamera();
+    }
+
+    /// <summary>bgBlur："半徑px,幀數"。背景模糊（對焦到眼前的人身上）；"0,幀數" ＝ 清晰。</summary>
+    async Task BgBlurAsync(string raw)
+    {
+        int mySerial = ++_blurSerial;
+        if (_bgImage == null) return;
+        var p = raw.Split(',');
+        float target = Mathf.Max(0f, ParseF(p[0], 10f));
+        float dur = (p.Length > 1 ? ParseF(p[1], 40f) : 40f) / 60f;
+        if (_bgBlurMat == null)
+        {
+            _bgBlurMat = new ShaderMaterial { Shader = new Shader { Code = @"
+shader_type canvas_item;
+uniform float blur = 0.0;
+varying vec4 vcol;
+void vertex() { vcol = COLOR; }
+void fragment() {
+    vec4 c = texture(TEXTURE, UV);
+    if (blur > 0.05) {
+        vec2 px = TEXTURE_PIXEL_SIZE * blur;
+        vec4 sum = c; float w = 1.0;
+        for (int i = 0; i < 12; i++) {
+            float a = 6.2831853 * float(i) / 12.0;
+            vec2 o = vec2(cos(a), sin(a)) * px;
+            sum += texture(TEXTURE, UV + o * 0.5);
+            sum += texture(TEXTURE, UV + o);
+            w += 2.0;
+        }
+        c = sum / w;
+    }
+    COLOR = c * vcol;
+}" } };
+            _bgBlurMat.SetShaderParameter("blur", 0f);
+        }
+        _bgImage.Material = _bgBlurMat;
+        float start = _bgBlurR, t = 0f;
+        while (t < dur)
+        {
+            t += (float)GetProcessDeltaTime();
+            if (mySerial != _blurSerial) return;
+            _bgBlurR = Mathf.Lerp(start, target, Mathf.Clamp(t / dur, 0f, 1f));
+            _bgBlurMat.SetShaderParameter("blur", _bgBlurR);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+        _bgBlurR = target; _bgBlurMat.SetShaderParameter("blur", target);
     }
 
     async Task ImpactAsync(string raw)

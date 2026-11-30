@@ -304,10 +304,10 @@ public partial class StoryTreeControl : Control
     string BuildTooltip(StoryTreeData.StoryNode node)
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine($"[{node.Id}] {node.Label}");
-        sb.AppendLine($"類型：{NodeTypeName(node.Type)}　時間：{node.Time}");
-        if (node.File != null) sb.AppendLine($"檔案：{node.File}");
-        if (node.EndingNum > 0) sb.AppendLine($"結局編號：{node.EndingNum}");
+        sb.AppendLine($"[{node.Id}] {I18n.T(node.Label)}");
+        sb.AppendLine(I18n.F("類型：{0}　時間：{1}", I18n.T(NodeTypeName(node.Type)), I18n.T(node.Time)));
+        if (node.File != null) sb.AppendLine(I18n.F("檔案：{0}", node.File));
+        if (node.EndingNum > 0) sb.AppendLine(I18n.F("結局編號：{0}", node.EndingNum));
         if (!string.IsNullOrEmpty(node.Preview) && node.Preview != node.Label)
             sb.Append($"\n{node.Preview.Substring(0, Math.Min(80, node.Preview.Length))}…");
         return sb.ToString().Trim();

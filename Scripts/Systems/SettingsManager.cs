@@ -120,6 +120,14 @@ public partial class SettingsManager : Node
     {
         LanguageIndex = Mathf.Clamp(i, 0, Languages.Length - 1);
         string loc = Locales[LanguageIndex];
+        // Keep the original theme metrics; use a sans CJK fallback for Chinese glyphs.
+        var themeFont = ThemeDB.FallbackFont;
+        if (themeFont != null && themeFont.Fallbacks.Count == 0)
+        {
+            var chinese = new SystemFont { FontNames = new[] { "Microsoft JhengHei UI", "Microsoft JhengHei" } };
+            var otherCjk = GD.Load<Font>("res://Resources/Fonts/NotoSansCJKtc-Regular.otf");
+            themeFont.Fallbacks = new Godot.Collections.Array<Font> { chinese, otherCjk };
+        }
         TranslationServer.SetLocale(loc);
         I18n.CurrentLocale = loc;
         OnLanguageChanged?.Invoke();
@@ -210,6 +218,7 @@ public partial class SettingsManager : Node
         if (cfg.Load(ConfigPath) != Error.Ok)
         {
             // 檔案不存在，使用預設值
+            SetLanguage(LanguageIndex);
             ApplyMasterVolume();
             SetFullscreen(IsFullscreen);
             return;
@@ -271,6 +280,10 @@ public partial class SettingsManager : Node
             "Water1" => 0.5f,
             "Blow1"  => 0.5f,
             "Open1"  => 0.5f,
+            // 父母吵架那段：把幾個音效的實際響度對齊（平均音量約 -22 dB）
+            "maoudamashii_impact07" => 0.12f,
+            "maoudamashii_impact09" => 0.30f,
+            "maoudamashii_door02"   => 0.50f,
             _        => 1f,
         };
     }

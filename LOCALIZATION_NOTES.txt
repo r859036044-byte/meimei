@@ -1,0 +1,16 @@
+全年齡版五語翻譯對接紀錄（2026-11-30）
+
+支援：繁體中文、簡體中文、英文、日文、韓文。
+涵蓋目前全年齡分支的序章、日常、回憶、選項、結局、閱讀歷史、教學及設定。
+翻譯表：Resources/Localization/allages.{語言}.json。原文鍵值不可任意改動；可修改對應譯文。
+文字翻譯不會變更劇情 ID、條件、存檔變數或原有日文語音比對。
+翻譯以機器輔助產生，修正了 537 個英文條目，另對 141 個核心字串進行英日韓人工校正；統一人名與玩法術語。未經日韓母語編輯逐句潤稿，仍可由翻譯對照表繼續修訂。
+
+翻譯處理工具／來源（不隨遊戲附帶模型或翻譯軟體）：
+Google 翻譯：https://translate.google.com/ （翻譯初稿）
+OpenCC：https://github.com/yichen0831/opencc-python （簡繁轉換，Apache-2.0）
+本機 Qwen / Argos 模型曾作為品質測試，測試結果沒有納入正式翻譯。
+
+新加入的商用可用字型：Noto Sans CJK，SIL Open Font License 1.1。
+來源及完整授權見 FONT_ASSET_LICENSES.txt 和 Resources/Fonts/NotoSansCJK-OFL.txt。
+本次沒有新增外部圖像或音樂素材。既有素材的來源與版權聲明保留於各 ASSET_LICENSES.txt 和 AUDIO_CREDITS.txt。

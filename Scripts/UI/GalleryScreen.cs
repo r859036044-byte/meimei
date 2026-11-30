@@ -91,6 +91,7 @@ public partial class GalleryScreen : Control
         MouseFilter = MouseFilterEnum.Stop;
         Visible = false;
         BuildChrome();
+        SettingsManager.OnLanguageChanged += RefreshContent;
 
         // 全年齡開關切換 → 圖鑒內容（結局／分支／樹狀圖）立即換成對應版本
         var pdm = PlayerDataManager.Instance;
@@ -105,6 +106,7 @@ public partial class GalleryScreen : Control
 
     public override void _ExitTree()
     {
+        SettingsManager.OnLanguageChanged -= RefreshContent;
         var pdm = PlayerDataManager.Instance;
         if (pdm != null && _onR18Toggled != null) pdm.OnR18Toggled -= _onR18Toggled;
     }
@@ -349,7 +351,7 @@ public partial class GalleryScreen : Control
             vb.OffsetLeft = 16; vb.OffsetRight = -16;
             vb.OffsetTop  = 16; vb.OffsetBottom = -16;
 
-            var numLbl = new Label { Text = $"結局 {n}" };
+            var numLbl = new Label { Text = I18n.F("結局 {0}", n) };
             numLbl.AddThemeFontSizeOverride("font_size", 14);
             numLbl.AddThemeColorOverride("font_color", new Color("a66d88"));
             vb.AddChild(numLbl);
@@ -513,7 +515,7 @@ public partial class GalleryScreen : Control
 
     static Label BuildCgSectionLabel(string text)
     {
-        var lbl = new Label { Text = $"── {text} ──" };
+        var lbl = new Label { Text = $"── {I18n.T(text)} ──" };
         lbl.AddThemeFontSizeOverride("font_size", 22);
         lbl.AddThemeColorOverride("font_color", new Color("a66d88"));
         return lbl;
@@ -558,7 +560,7 @@ public partial class GalleryScreen : Control
             img.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
             img.OffsetBottom = -36;
         }
-        var lbl = new Label { Text = $"敲門　{unlockedIds.Count} / {CgDefs.Length}", HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
+        var lbl = new Label { Text = I18n.F("敲門　{0} / {1}", unlockedIds.Count, CgDefs.Length), HorizontalAlignment = HorizontalAlignment.Center, MouseFilter = MouseFilterEnum.Ignore };
         lbl.AddThemeFontSizeOverride("font_size", 20);
         lbl.AddThemeColorOverride("font_color", new Color("79475f"));
         panel.AddChild(lbl);
@@ -654,7 +656,7 @@ public partial class GalleryScreen : Control
         _cgViewIdx = idx;
         _cgViewImg.Texture = LoadCgTexture(_cgViewIds[idx]);
         _cgZoom = 1f; _cgPan = Vector2.Zero;   // 換圖時重設縮放與位置
-        _cgViewLbl.Text = $"敲門　{idx + 1} / {_cgViewIds.Length}";
+        _cgViewLbl.Text = I18n.F("敲門　{0} / {1}", idx + 1, _cgViewIds.Length);
         ApplyCgTransform();
     }
 
@@ -1004,7 +1006,7 @@ public partial class GalleryScreen : Control
             if (night != currentNight)
             {
                 currentNight = night;
-                var nightLbl = new Label { Text = $"── {night} ──" };
+                var nightLbl = new Label { Text = $"── {I18n.T(night)} ──" };
                 nightLbl.AddThemeFontSizeOverride("font_size", 22);
                 nightLbl.AddThemeColorOverride("font_color", new Color("a66d88"));
                 vb.AddChild(nightLbl);

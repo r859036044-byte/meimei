@@ -73,6 +73,7 @@ public partial class TrainingRoomRuntime
         if (_tutStep == 5 && step != 5) _menuReader?.CloseSettingsForTutorial();   // 離開設定那一步：自動關掉設定
         if (_patOn) CancelPat();   // 摸頭是一次性的：換下一步就自動放手
         _patDragOwner = false;
+        _tutMsg?.RemoveMeta("i18n_tutorial_done");
         _tutStep = step; _tutPatT = 0f; _tutAdvanceT = -1f; _tutDone = false;
         if (step >= 7) { TutorialEnd(); return; }
         HideBubble(_bubbleGirl); HideBubble(_bubblePlayer);
@@ -107,7 +108,9 @@ public partial class TrainingRoomRuntime
         if (_tutDone || _tutStep < 1 || _tutStep > 4) return;
         _tutDone = true;
         if (_patOn) CancelPat();   // 摸頭做完就放手
-        _tutMsg.Text += "\n\n✔ 做得很好！準備好了就按「下一步」。";
+        _tutMsg.SetMeta("i18n_tutorial_base", _tutMsg.Text);
+        _tutMsg.SetMeta("i18n_tutorial_done", true);
+        RefreshLocalizedTutorialDone();
         _tutNext.Visible = true;
     }
 

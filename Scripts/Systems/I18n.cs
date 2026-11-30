@@ -7,7 +7,7 @@ using System.Collections.Generic;
 /// 支援：繁體中文 (zh_TW)、簡體中文 (zh_CN)、英文 (en)、日文 (ja)、韓文 (ko)
 /// 提供自動依據角色性格（如傲嬌小惡魔／雌小鬼風格）的在地化翻譯。
 /// </summary>
-public static class I18n
+public static partial class I18n
 {
     public static string CurrentLocale { get; set; } = "zh_TW";
 
@@ -22,6 +22,7 @@ public static class I18n
 
     static I18n()
     {
+        LoadStoryTranslations();
         InitTranslations();
     }
 
@@ -47,6 +48,8 @@ public static class I18n
     {
         if (string.IsNullOrEmpty(line)) return line;
         if (CurrentLocale == "zh_TW") return line;
+        string exact = T(line);
+        if (exact != line) return exact;
 
         string reply = null;
         string main = line;
@@ -70,6 +73,10 @@ public static class I18n
         }
         return joined;
     }
+
+    /// <summary>Translate before substituting numbers and dynamic UI values.</summary>
+    public static string F(string key, params object[] values)
+        => string.Format(System.Globalization.CultureInfo.InvariantCulture, T(key), values);
 
     private static void Add(string key, string zhCN, string en, string ja, string ko)
     {

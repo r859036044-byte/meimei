@@ -151,6 +151,16 @@ public partial class SaveLoadController : Node
     // ═══════════════════════════════════════════════════════════
 
     /// <summary>以指定模式開啟（Save 或 Load）</summary>
+    public override void _EnterTree() => SettingsManager.OnLanguageChanged += RefreshLocalizedSlots;
+    public override void _ExitTree() => SettingsManager.OnLanguageChanged -= RefreshLocalizedSlots;
+    void RefreshLocalizedSlots()
+    {
+        if (!_isBuilt) return;
+        RefreshAllSlots();
+        UpdateTabVisuals();
+        HideConfirm();
+    }
+
     public void Open(Mode mode, Action onClose = null)
     {
         _onCloseCallback = onClose;
@@ -373,11 +383,11 @@ public partial class SaveLoadController : Node
             MouseFilter = Control.MouseFilterEnum.Ignore
         };
         row.AddChild(textBox);
-        slot.nameLabel = MakeLabel($"存檔 {index + 1}", SlotNameFontSize, AccentColor);
+        slot.nameLabel = MakeLabel(I18n.F("存檔 {0}", index + 1), SlotNameFontSize, AccentColor);
         textBox.AddChild(slot.nameLabel);
         slot.timeLabel = MakeLabel("", SlotTimeFontSize, SubTextColor);
         textBox.AddChild(slot.timeLabel);
-        slot.emptyLabel = MakeLabel($"— 空　存檔 {index + 1} —", EmptySlotFontSize, SubTextColor);
+        slot.emptyLabel = MakeLabel(I18n.F("— 空　存檔 {0} —", index + 1), EmptySlotFontSize, SubTextColor);
         textBox.AddChild(slot.emptyLabel);
 
         // 刪除
@@ -484,21 +494,21 @@ public partial class SaveLoadController : Node
         if (_currentMode == Mode.Save)
         {
             if (hasData)
-                ShowConfirm("覆蓋存檔", $"存檔 {index + 1} 已有進度，要覆蓋嗎？", () => SaveToSlot(index));
+                ShowConfirm("覆蓋存檔", I18n.F("存檔 {0} 已有進度，要覆蓋嗎？", index + 1), () => SaveToSlot(index));
             else
                 SaveToSlot(index);
         }
         else
         {
             if (!hasData) return;
-            ShowConfirm("讀取存檔", $"要讀取存檔 {index + 1} 嗎？\n目前未保存的進度會消失。", () => LoadFromSlot(index));
+            ShowConfirm("讀取存檔", I18n.F("要讀取存檔 {0} 嗎？\n目前未保存的進度會消失。", index + 1), () => LoadFromSlot(index));
         }
     }
 
     void AskDelete(int index)
     {
         if (_busy) return;
-        ShowConfirm("刪除存檔", $"確定要刪除存檔 {index + 1} 嗎？\n刪除後無法復原。", () => DeleteSlot(index));
+        ShowConfirm("刪除存檔", I18n.F("確定要刪除存檔 {0} 嗎？\n刪除後無法復原。", index + 1), () => DeleteSlot(index));
     }
 
     async void SaveToSlot(int index)
@@ -601,6 +611,7 @@ public partial class SaveLoadController : Node
         if (_slots == null || index < 0 || index >= _slots.Length) return;
         var slot = _slots[index];
         string savePath = GetSavePath(index);
+        slot.emptyLabel.Text = I18n.F("— 空　存檔 {0} —", index + 1);
 
         if (!File.Exists(savePath))
         {
@@ -619,7 +630,7 @@ public partial class SaveLoadController : Node
         slot.nameLabel.Visible = slot.timeLabel.Visible = true;
         slot.emptyLabel.Visible = false;
         slot.deleteBtn.Visible = true;
-        slot.nameLabel.Text = $"存檔 {index + 1}" + (corrupt ? "（已損毀）" : "");
+        slot.nameLabel.Text = I18n.F("存檔 {0}", index + 1) + (corrupt ? I18n.T("（已損毀）") : "");
         slot.timeLabel.Text = data?.saveTime ?? "";
 
         slot.thumbnail.Texture = null;

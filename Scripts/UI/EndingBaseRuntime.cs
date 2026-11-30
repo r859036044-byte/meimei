@@ -695,6 +695,8 @@ public abstract partial class EndingBaseRuntime : Node
     // ─────────────────────────────────────────────────────────────
     async Task ShowEndTitleAsync(string title, string subtitle)
     {
+        title = I18n.T(title ?? "");
+        subtitle = I18n.T(subtitle ?? "");
         if (_endTitleContainer != null)
         {
             _endTitleContainer.QueueFree();
@@ -716,6 +718,11 @@ public abstract partial class EndingBaseRuntime : Node
         await NextPlaybackFrameAsync();
         int fontSize = 90;
         var font = tmpLabel.GetThemeFont("font");
+        float translatedWidth = font.GetStringSize(title, HorizontalAlignment.Left, -1, fontSize).X;
+        float titleLimit = GetViewport().GetVisibleRect().Size.X * 0.88f;
+        if (translatedWidth > titleLimit && titleLimit > 0)
+            fontSize = Mathf.Max(26, Mathf.FloorToInt(fontSize * titleLimit / translatedWidth));
+
         tmpLabel.QueueFree();
 
         // 測量每個字的寬度並計算置中 X 座標
@@ -846,6 +853,8 @@ public abstract partial class EndingBaseRuntime : Node
     async Task TypeLineAsync(string text)
     {
         BeginReadingLine(text);
+        string sourceText = text;
+        text = I18n.TLine(sourceText) ?? "";
         if (_contentText == null) return;
         _contentText.Text = "";
         if (_skipAll) { _contentText.Text = text ?? ""; return; }
@@ -853,7 +862,7 @@ public abstract partial class EndingBaseRuntime : Node
         foreach (char c in text ?? "")
         {
             while (_reader.Paused) await NextPlaybackFrameAsync();
-            if (_skipTyping || _skipAll) { _contentText.Text = text; break; }
+            if (_skipTyping || _skipAll) { _contentText.Text = I18n.TLine(sourceText); break; }
             _contentText.Text += c;
             await TimerAsync(_fastForward ? 0.005f : 0.03f / NovelReader.AutoTypeMul);
         }

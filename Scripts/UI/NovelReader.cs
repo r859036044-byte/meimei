@@ -74,7 +74,9 @@ public partial class NovelReader : Node
     bool HoldFast => _holdArmed && _holdSeconds >= 0.45f;
     // 按住 Ctrl＝快進（對話框可見、沒被暫停時才算）
     bool CtrlFast => Input.IsKeyPressed(Key.Ctrl) && IsInstanceValid(_box) && _box.IsVisibleInTree() && !Paused && !UIHidden && GetWindow().HasFocus();
-    bool IsFast => Mode == Playback.Fast || HoldFast || CtrlFast;
+    /// <summary>劇本 "noSkip":"1" 的台詞（例如莉奈發火那句語音）：這一句不能快進，語音和演出照常播完。</summary>
+    public static bool NoSkipNow;
+    bool IsFast => !NoSkipNow && (Mode == Playback.Fast || HoldFast || CtrlFast);
     Control _speakerBadge;
     // 右上角選單（保存／讀檔／歷史紀錄／設定）
     Button _menuButton;
@@ -95,18 +97,20 @@ public partial class NovelReader : Node
             _typing = typing, _waiting = waiting, _locked = locked, _reveal = reveal, _advance = advance, _blocked = blocked };
         owner.AddChild(reader);
         reader.Mode = _sessionMode;
+        reader.DisableContentAutoTranslation();
         reader.Build();
         reader.RefreshButtons();
         return reader;
     }
     public void BeginLine(string speaker, string text)
     {
+        RememberSourceLine(speaker, text);
         // 這行語音已在台詞開始時提前播放過，就不重播（避免從頭再來）
         if (_voicePre && _voicePreText == text) _voicePre = false;
         else { _voicePre = false; PlayDailyVoice(speaker, text); }
         LineVersion++;
         _elapsed = 0;
-        _length = text?.Length ?? 0;
+        _length = I18n.TLine(text)?.Length ?? 0;
         if (!string.IsNullOrWhiteSpace(text))
         {
             History.Add((speaker ?? "", text));
@@ -826,7 +830,26 @@ public partial class NovelReader : Node
         vb.AddChild(VolumeRow("音　樂", sm?.MusicVolume ?? 0.5f, v => SettingsManager.Instance?.SetMusicVolume(v)));
         vb.AddChild(VolumeRow("音　效", sm?.SFXVolume ?? 0.5f,   v => SettingsManager.Instance?.SetSFXVolume(v)));
         vb.AddChild(VolumeRow("語　音", sm?.VoiceVolume ?? 0.5f, v => SettingsManager.Instance?.SetVoiceVolume(v)));
-        vb.AddChild(VolumeRow("手・舌透明度", sm?.InteractAlpha ?? 0.85f, v => { SettingsManager.Instance?.SetInteractAlpha(v); SettingsManager.Instance?.Save(); }));
+        vb.AddChild(VolumeRow(AllAgesBuild.Enabled ? "手部透明度" : "手・舌透明度", sm?.InteractAlpha ?? 0.85f, v => { SettingsManager.Instance?.SetInteractAlpha(v); SettingsManager.Instance?.Save(); }));
+
+        // The same persisted language selection is available inside story scenes.
+        var languageRow = new HBoxContainer();
+        languageRow.AddThemeConstantOverride("separation", 16);
+        var languageLabel = new Label { Text = "語　言", CustomMinimumSize = new Vector2(120, 0), VerticalAlignment = VerticalAlignment.Center };
+        languageLabel.AddThemeFontSizeOverride("font_size", 20);
+        languageLabel.AddThemeColorOverride("font_color", new Color("79475f"));
+        languageRow.AddChild(languageLabel);
+        var languages = new OptionButton { Name = "StoryLanguage", CustomMinimumSize = new Vector2(300, 44),
+            AutoTranslateMode = Node.AutoTranslateModeEnum.Disabled };
+        foreach (string language in SettingsManager.Languages) languages.AddItem(language);
+        languages.Select(Mathf.Clamp(sm?.LanguageIndex ?? 0, 0, SettingsManager.Languages.Length - 1));
+        languages.ItemSelected += index =>
+        {
+            SettingsManager.Instance?.SetLanguage((int)index);
+            SettingsManager.Instance?.Save();
+        };
+        languageRow.AddChild(languages);
+        vb.AddChild(languageRow);
 
         // 文字速度：循環切換
         var speedRow = new HBoxContainer();
@@ -925,6 +948,9 @@ public partial class NovelReader : Node
         bool isMale   = IsMaleSpeaker(speaker);
         bool isFather = !isNarrator && !isMale && IsFatherSpeaker(speaker);
         bool isMother = !isNarrator && !isMale && !isFather && IsMotherSpeaker(speaker);
+        // 莉奈以外的配角（警察、李總、混混、小鳳學姊…）用中性灰藍名牌，不再套莉奈的粉紅愛心
+        bool isLinai  = !isNarrator && BaseSpeaker(speaker).Contains("莉奈");
+        bool isOther  = !isNarrator && !isMale && !isFather && !isMother && !isLinai;
 
         // ── 更新說話者名牌面板邊框 ──────────────────────────────
         if (_face != null)
@@ -934,10 +960,12 @@ public partial class NovelReader : Node
                 BgColor             = isMale   ? new Color("eaf2ffee")   // 偏藍白，不透明度 93%（名牌比底板更實一點，才不會顯得暗）
                                     : isFather ? new Color("f4f4f4d9")
                                     : isMother ? new Color("f6edf8e6")   // 母親：淡紫
+                                    : isOther  ? new Color("f1f4f6ee")   // 其他配角：淡灰藍
                                     :            new Color("fff4fad9"),
                 BorderColor         = isMale   ? new Color("4a80cc")
                                     : isFather ? new Color("222222")
                                     : isMother ? new Color("8e4a9c")
+                                    : isOther  ? new Color("5f7280")
                                     :            new Color("e8b5ce"),
                 BorderWidthTop      = 3, BorderWidthBottom = 2,
                 BorderWidthLeft     = 2, BorderWidthRight  = 2,
@@ -946,6 +974,7 @@ public partial class NovelReader : Node
                 ShadowColor = isMale   ? new Color(0.10f, 0.20f, 0.45f, 0.15f)
                             : isFather ? new Color(0.05f, 0.05f, 0.05f, 0.18f)
                             : isMother ? new Color(0.30f, 0.12f, 0.35f, 0.18f)
+                            : isOther  ? new Color(0.12f, 0.18f, 0.24f, 0.18f)
                             :            new Color(0.30f, 0.13f, 0.23f, 0.15f),
                 ShadowSize  = 3, AntiAliasing = true
             };
@@ -958,10 +987,11 @@ public partial class NovelReader : Node
                 isMale   ? new Color("1a4080")
                 : isFather ? new Color("111111")
                 : isMother ? new Color("6a2d7a")
+                : isOther  ? new Color("2f4350")
                 :             new Color("a04c72"));
 
         // ── 切換圖示（父親不顯示愛心）────────────────────────────
-        if (_heartIcon != null) _heartIcon.Visible = !isMale && !isFather && !isMother;
+        if (_heartIcon != null) _heartIcon.Visible = !isMale && !isFather && !isMother && !isOther;
         if (_fishIcon  != null) _fishIcon.Visible  =  isMale;
 
         // ── 更新主對話框大框邊框 ──────────────────────────────────
@@ -973,11 +1003,13 @@ public partial class NovelReader : Node
                                   : isMale    ? new Color("f3f8ffd9")           // 男主：偏藍白
                                   : isFather  ? new Color("f6f6f6d9")           // 父親：灰白
                                   : isMother  ? new Color("f8f0fad9")           // 母親：淡紫白
-                                  :             new Color("fff9fdd9"),          // 其他：不透明度 85%（d9 = 217/255）
+                                  : isOther   ? new Color("f5f7f8d9")           // 其他配角：淡灰藍白
+                                  :             new Color("fff9fdd9"),          // 莉奈：粉白（d9 = 217/255）
                 BorderColor       = isNarrator ? Colors.Transparent
                                   : isMale    ? new Color("4a80cc")
                                   : isFather  ? new Color("222222")
                                   : isMother  ? new Color("8e4a9c")
+                                  : isOther   ? new Color("5f7280")
                                   :             new Color("e8b5ce"),
                 BorderWidthTop    = isNarrator ? 0 : 3,
                 BorderWidthBottom = isNarrator ? 0 : 2,
@@ -989,6 +1021,7 @@ public partial class NovelReader : Node
                             : isMale    ? new Color(0.10f, 0.20f, 0.45f, 0.18f)
                             : isFather  ? new Color(0.05f, 0.05f, 0.05f, 0.20f)
                             : isMother  ? new Color(0.30f, 0.12f, 0.35f, 0.20f)
+                            : isOther   ? new Color(0.12f, 0.18f, 0.24f, 0.20f)
                             :             new Color(0.30f, 0.13f, 0.23f, 0.18f),
                 ShadowSize  = isNarrator ? 0 : 6, AntiAliasing = true
             };

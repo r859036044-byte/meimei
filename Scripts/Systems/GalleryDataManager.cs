@@ -74,8 +74,14 @@ public partial class GalleryDataManager : Node
     {
         if (n < 1 || n > AAEndingCount || _aaEndings[n]) return;
         _aaEndings[n] = true;
+        if (_aaNotice == 0) _aaNotice = 1;   // 全年齡第一次過關：回到標題畫面時跳出作者的話（DevModeManager）
         Save();
     }
+
+    // 全年齡首次通關的作者對話：0＝還沒通關、1＝待顯示、2＝已顯示過（只顯示一次；舊存檔已有結局的玩家直接視為已顯示）
+    int _aaNotice = 0;
+    public bool AANoticePending => _aaNotice == 1;
+    public void MarkAANoticeDone() { if (_aaNotice == 2) return; _aaNotice = 2; Save(); }
 
     /// <summary>圖鑒右下角「一鍵解鎖」：把目前模式（全年齡／R18）的所有結局都記成已解鎖（會寫入存檔）。</summary>
     public void UnlockAllEndingsOfCurrentMode()
@@ -142,6 +148,7 @@ public partial class GalleryDataManager : Node
 
         var aa = new Godot.Collections.Array();
         for (int i = 1; i <= AAEndingCount; i++) if (_aaEndings[i]) aa.Add(i);
+        d["aaNotice"] = _aaNotice;
         d["aaEndings2"] = aa;   // 2026-11-23 結局重新編號後改用新欄位（舊欄位 aaEndings 讀取時會換算）
 
         var ca = new Godot.Collections.Array();
@@ -195,6 +202,9 @@ public partial class GalleryDataManager : Node
                 if (n >= 1 && n <= AAEndingCount) _aaEndings[oldToNew[n]] = true;
             }
         }
+
+        if (d.TryGetValue("aaNotice", out var nv)) _aaNotice = nv.AsInt32();
+        else { for (int i = 1; i <= AAEndingCount; i++) if (_aaEndings[i]) { _aaNotice = 2; break; } }
 
         if (d.TryGetValue("cgs", out var cv) && cv.VariantType == Variant.Type.Array)
             foreach (var c in cv.AsGodotArray()) _cgs.Add(c.AsString());
