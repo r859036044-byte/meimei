@@ -75,7 +75,7 @@ public partial class MainMenuRuntime : Control
         {   // 試玩版：LOGO 這段等待時間多預讀一點（標題用到的圖、音樂），進標題畫面就不卡
             LoadTex("CG/random_title_image/random title image (2)");
             LoadTex("Backgrounds/bg_LivingRoom");
-            LoadBgm("Audio/bgm/meimei_op");
+            LoadBgm("Audio/bgm/op");
         }
         SetActive(_logoPanel, true);
         SetActive(_mainPanel, false);
@@ -167,7 +167,7 @@ public partial class MainMenuRuntime : Control
         _mainPanel.MoveChild(flashRect, _mainPanel.GetChildCount() - 1);
 
         // 播放主選單 BGM
-        var opClip = LoadBgm("Audio/bgm/meimei_op");
+        var opClip = LoadBgm("Audio/bgm/op");
         SetupOpBgm(opClip);   // 循環＋後半音量補償（OpBgm.cs）
         if (opClip != null && _bgmSource != null)
         {
@@ -679,7 +679,7 @@ public partial class MainMenuRuntime : Control
         SetActive(_mainPanel, true);
 
         // 開場曲（與按下 SKIP 後的狀態一致）
-        var opClip = LoadBgm("Audio/bgm/meimei_op");
+        var opClip = LoadBgm("Audio/bgm/op");
         SetupOpBgm(opClip);   // 循環＋後半音量補償（OpBgm.cs）
         if (opClip != null && _bgmSource != null)
         {

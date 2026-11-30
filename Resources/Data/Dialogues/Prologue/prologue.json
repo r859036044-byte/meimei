@@ -877,6 +877,7 @@
       "chHair": "twin",
       "chSocks": "none",
       "chFace": "biaoqing1",
+      "chScale": "0.88",
       "chX": 0,
       "chY": -100,
       "speaker": "男主",
@@ -1461,7 +1462,8 @@
       "chOutfit": "shirt",
       "chHair": "twin",
       "chSocks": "none",
-      "chFace": "biaoqing1"
+      "chFace": "biaoqing1",
+      "chScale": "0.88"
     },
     {
       "speaker": "男主",
