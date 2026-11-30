@@ -10,7 +10,7 @@ public partial class TrainingRoomRuntime
     [Export] public int   AAMaxTalks = 8;                 // 莉奈主動說話幾次後強制結束
     [Export] public float AAEarlyLeaveMoodDown = 40f;     // 一句都沒互動就離開：心情扣多少（做得越多扣越少：× (1 − 次數/上限)）
     [Export] public float AATalkEndNoticeSec = 3.5f;      // 提示停留秒數
-    [Export] public string AATalkEndNotice = "莉奈好像累了…今天就到這裡吧。";
+    [Export] public string AATalkEndNotice = "我好像也有點累了…今天就到這裡吧。";
     [Export] public string AAEarlyLeaveNotice = "（現實裡，我和莉奈的關係，或許不會因此好轉……）";
 
     int  _aaTalkCount;

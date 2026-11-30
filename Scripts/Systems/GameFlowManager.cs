@@ -131,25 +131,52 @@ public partial class GameFlowManager : Node
         GetTree().ChangeSceneToFile($"res://Scenes/{sceneName}.tscn");
     }
 
+    private bool _fadingScene;
+
+    private async void ChangeSceneWithFade(string scenePath)
+    {
+        if (_fadingScene) return;
+        _fadingScene = true;
+        var layer = new CanvasLayer { Layer = 128 };
+        var rect = new ColorRect { Color = new Color(0, 0, 0, 0), MouseFilter = Control.MouseFilterEnum.Stop };
+        rect.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
+        layer.AddChild(rect);
+        GetTree().Root.AddChild(layer);
+
+        var t1 = layer.CreateTween();
+        t1.TweenProperty(rect, "color:a", 1f, 0.35f);
+        await ToSignal(t1, Tween.SignalName.Finished);
+
+        GetTree().ChangeSceneToFile(scenePath);
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+
+        var t2 = layer.CreateTween();
+        t2.TweenProperty(rect, "color:a", 0f, 0.35f);
+        await ToSignal(t2, Tween.SignalName.Finished);
+
+        layer.QueueFree();
+        _fadingScene = false;
+    }
+
     /// <summary>進入調教房場景</summary>
     public void GoToTrainingRoom()
     {
         SaveSettings();
-        GetTree().ChangeSceneToFile("res://Scenes/TrainingRoom.tscn");
+        ChangeSceneWithFade("res://Scenes/TrainingRoom.tscn");
     }
 
     /// <summary>進入溫泉場景</summary>
     public void GoToHotSpring()
     {
         SaveSettings();
-        GetTree().ChangeSceneToFile("res://Scenes/HotSpring.tscn");
+        ChangeSceneWithFade("res://Scenes/HotSpring.tscn");
     }
 
     /// <summary>切換到任意場景（通用）</summary>
     public void GoToScene(string sceneName)
     {
         SaveSettings();
-        GetTree().ChangeSceneToFile($"res://Scenes/{sceneName}.tscn");
+        ChangeSceneWithFade($"res://Scenes/{sceneName}.tscn");
     }
 
     // ═══════════════════════════════════════════════════════════
