@@ -315,31 +315,34 @@ public partial class GalleryScreen : Control
         parent.AddChild(scroll);
         scroll.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
-        var grid = new GridContainer { Columns = 3 };
-        grid.AddThemeConstantOverride("h_separation", 20);
-        grid.AddThemeConstantOverride("v_separation", 20);
-        scroll.AddChild(grid);
-        grid.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+        // 依「真結局 → 好 → 普通 → 壞」分組顯示（順序與分類在 StoryTreeData.R18EndingGroups / AAEndingGroups）
+        var root = new VBoxContainer();
+        root.AddThemeConstantOverride("separation", 14);
+        scroll.AddChild(root);
+        root.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
         var gdm = GalleryDataManager.Instance;
+        bool aa = GalleryDataManager.AllAgesMode;
 
-        if (GalleryDataManager.AllAgesMode)
+        foreach (var (kind, ids) in StoryTreeData.EndingGroups(aa))
         {
-            // 全年齡版：只有 5 個結局（與 R18 的 18 個分開記錄）
-            for (int i = 1; i <= GalleryDataManager.AAEndingCount; i++)
+            var title = new Label { Text = I18n.T(StoryTreeData.EndKindName(kind)) };
+            title.AddThemeFontSizeOverride("font_size", 20);
+            title.AddThemeColorOverride("font_color", new Color("79475f"));
+            root.AddChild(title);
+
+            var grid = new GridContainer { Columns = 3 };
+            grid.AddThemeConstantOverride("h_separation", 20);
+            grid.AddThemeConstantOverride("v_separation", 20);
+            root.AddChild(grid);
+            grid.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+
+            foreach (int id in ids)
             {
-                if (StoryTreeData.AAEndingRemoved(i)) continue;   // 結局 2、4 已拿掉，不顯示
-                bool unlocked = gdm?.IsAAEndingUnlocked(i) ?? false;
-                grid.AddChild(BuildEndingCard(i, unlocked, true));
+                if (aa && StoryTreeData.AAEndingRemoved(id)) continue;
+                bool unlocked = aa ? (gdm?.IsAAEndingUnlocked(id) ?? false) : (gdm?.IsEndingUnlocked(id) ?? false);
+                grid.AddChild(BuildEndingCard(id, unlocked, aa));
             }
-            return scroll;
-        }
-
-        for (int i = 1; i <= 18; i++)
-        {
-            bool unlocked = gdm?.IsEndingUnlocked(i) ?? false;
-            var card = BuildEndingCard(i, unlocked);
-            grid.AddChild(card);
         }
 
         return scroll;
@@ -359,7 +362,7 @@ public partial class GalleryScreen : Control
             vb.OffsetLeft = 16; vb.OffsetRight = -16;
             vb.OffsetTop  = 16; vb.OffsetBottom = -16;
 
-            var numLbl = new Label { Text = I18n.F("結局 {0}", n) };
+            var numLbl = new Label { Text = I18n.F("結局 {0}", StoryTreeData.EndingDisplayNo(allAges, n)) };   // 顯示編號（內部編號 n 不變）
             numLbl.AddThemeFontSizeOverride("font_size", 14);
             numLbl.AddThemeColorOverride("font_color", new Color("a66d88"));
             vb.AddChild(numLbl);

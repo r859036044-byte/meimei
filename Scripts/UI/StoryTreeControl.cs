@@ -203,7 +203,7 @@ public partial class StoryTreeControl : Control
         // 節點標籤
         var nameLbl = new Label
         {
-            Text         = node.Label,
+            Text         = StoryTreeData.EndingDisplayLabel(node.Label, node.EndingNum, IsAANode(node)),
             AutowrapMode = TextServer.AutowrapMode.Word,
             SizeFlagsVertical = SizeFlags.ExpandFill,
             VerticalAlignment = VerticalAlignment.Center,
@@ -307,7 +307,7 @@ public partial class StoryTreeControl : Control
         sb.AppendLine($"[{node.Id}] {I18n.T(node.Label)}");
         sb.AppendLine(I18n.F("類型：{0}　時間：{1}", I18n.T(NodeTypeName(node.Type)), I18n.T(node.Time)));
         if (node.File != null) sb.AppendLine(I18n.F("檔案：{0}", node.File));
-        if (node.EndingNum > 0) sb.AppendLine(I18n.F("結局編號：{0}", node.EndingNum));
+        if (node.EndingNum > 0) sb.AppendLine(I18n.F("結局編號：{0}", StoryTreeData.EndingDisplayNo(IsAANode(node), node.EndingNum)));
         if (!string.IsNullOrEmpty(node.Preview) && node.Preview != node.Label)
             sb.Append($"\n{node.Preview.Substring(0, Math.Min(80, node.Preview.Length))}…");
         return sb.ToString().Trim();

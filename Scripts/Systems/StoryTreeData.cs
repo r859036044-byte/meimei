@@ -115,6 +115,55 @@ public static class StoryTreeData
         ("aa_n2_cover", "路線A",                             "第２晚"),
     };
 
+    // ═══════════════════════════════════════════════════════════
+    //  結局顯示順序（2026-12-01）：圖鑒、故事樹顯示的「結局N」編號與排序
+    //  只影響「顯示」——內部編號（存檔、Ending 場景、劇本 endNo）完全不變，所以舊存檔不受影響。
+    //  兩個模式用同一套分類順序：真結局 → 好結局 → 普通結局 → 壞結局（每組內照原本編號順序）。
+    //  想調整順序或分類：只改下面兩個陣列（數字＝內部結局編號）。
+    // ═══════════════════════════════════════════════════════════
+    public enum EndKind { True, Good, Normal, Bad }
+    public static string EndKindName(EndKind k) => k switch
+    {
+        EndKind.True => "真結局", EndKind.Good => "好結局", EndKind.Normal => "普通結局", _ => "壞結局",
+    };
+
+    // R18（18 個）：真結局 = 內部 18（有兩天都插入高潮的那條）
+    public static readonly (EndKind kind, int[] ids)[] R18EndingGroups =
+    {
+        (EndKind.True,   new[] { 18 }),
+        (EndKind.Good,   new[] { 3, 8, 10, 11, 13, 14, 16, 17 }),
+        (EndKind.Normal, new[] { 4, 6, 7 }),
+        (EndKind.Bad,    new[] { 1, 2, 5, 9, 12, 15 }),
+    };
+
+    // 全年齡（5 個有效；內部 6、7 已拿掉不顯示）：真結局 = 內部 1
+    public static readonly (EndKind kind, int[] ids)[] AAEndingGroups =
+    {
+        (EndKind.True,   new[] { 1 }),
+        (EndKind.Good,   new[] { 3, 4 }),   // 課後輔導、雌小鬼大小姐
+        (EndKind.Normal, new[] { 2 }),      // 雜魚敗犬
+        (EndKind.Bad,    new[] { 5 }),      // 斷線的風箏
+    };
+
+    public static (EndKind kind, int[] ids)[] EndingGroups(bool allAges) => allAges ? AAEndingGroups : R18EndingGroups;
+
+    /// <summary>內部結局編號 → 顯示編號（1 起算；找不到回傳原編號）</summary>
+    public static int EndingDisplayNo(bool allAges, int id)
+    {
+        int no = 0;
+        foreach (var (_, ids) in EndingGroups(allAges))
+            foreach (var i in ids) { no++; if (i == id) return no; }
+        return id;
+    }
+
+    /// <summary>故事樹節點標籤開頭的「結局N」換成顯示編號（只換有結局編號的節點）</summary>
+    public static string EndingDisplayLabel(string label, int endingNum, bool allAges)
+    {
+        if (endingNum <= 0 || string.IsNullOrEmpty(label)) return label;
+        return System.Text.RegularExpressions.Regex.Replace(label, @"^結局\d+",
+            "結局" + EndingDisplayNo(allAges, endingNum), System.Text.RegularExpressions.RegexOptions.None);
+    }
+
     public const string AATreeRoot = "A00";
 
     public static readonly Dictionary<string, StoryNode> AANodes = new()
