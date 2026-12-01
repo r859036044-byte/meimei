@@ -7,5 +7,12 @@
   <ItemGroup>
     <!-- Duplicate of Scripts/UI/SpineChar.cs; excluded to avoid CS0102 duplicate definitions -->
     <Compile Remove="Scripts/SpineChar.cs" />
+    <!-- Tools/ 底下是獨立的小工具專案（例如 PatchInstaller 補丁安裝程式，自己有 ImplicitUsings／System.Drawing），
+         不能被編進遊戲，否則 Color 會在 System.Drawing.Color 和 Godot.Color 之間模稜兩可 -->
+    <Compile Remove="Tools/**" />
+    <Compile Remove="_AllAgesStubs/**" />
+    <Compile Remove="_backup*/**" />
+    <Compile Remove="Backups/**" />
+    <Compile Remove="BackupVersion/**" />
   </ItemGroup>
 </Project>

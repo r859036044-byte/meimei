@@ -13,15 +13,26 @@ STUBS = os.path.join(SRC, "_AllAgesStubs")
 
 SKIP_TOP = {".git", ".godot", "_AllAgesStubs", "Backups", "ArtDrafts", "Marketing", "_參考圖", "_exports"}
 SKIP_TOP_GLOB = ["_backup*", "backup_*"]
-SKIP_SPINE_GLOB = ["linai", "linai_newhair", "linai_backup*", "linai_newhair_backup*", "linai_allages_backup*"]
+SKIP_SPINE_GLOB = ["linai", "linai_newhair", "linai_backup*", "linai_newhair_backup*", "linai_allages_backup*", "trueend_backup*"]
 SKIP_TR_VOICE = {"climax", "insert", "moan", "moan_breath", "pain", "thrust", "touch_body", "touch_breast", "touch_mouth", "touch_pussy", "wet"}
 SKIP_FILES_GLOB = [
     "Resources/CG/linai shower*",
+    "Resources/CG/random_title_image/random title image (1)*",
+    "Resources/CG/random_title_image/random title image (3)*",
+    "Resources/CG/random_title_image/random title image (4)*",
+    "Resources/CG/random_title_image/random title image (5)*",
+    "Resources/CG/random_title_image/random title image (6)*",
+    "Resources/CG/random_title_image/random title image (7)*",
+    "Resources/CG/random_title_image/random title image (8)*",
+    "Resources/CG/random_title_image/random title image (9)*",
     "Resources/Character/Linai3(12+)*",
     "Resources/Character/Linai4(12+)*",
     "Resources/Character/linai_v3*",
     "Resources/Character/linai_v4*",
     "Resources/Character/linai_b*",
+    "Resources/Sprites/asset_p0*",
+    "Resources/Sprites/_0000s_*",
+    "Resources/Sprites/0000s*",
     "Resources/Sprites/奶頭1*",
     "Resources/Sprites/奶頭2*",
     "Resources/Sprites/精液*",
@@ -30,11 +41,29 @@ SKIP_FILES_GLOB = [
     "Resources/Sprites/胸1*",
     "Resources/Sprites/胸2*",
     "Resources/Sprites/手銬*",
+    "Resources/Sprites/內褲*",
+    "Resources/Sprites/男人肚子*",
+    "Resources/Sprites/_尾巴2*",
+    "Resources/Sprites/ears*",
+    "Resources/Sprites/Shanon_Idle*",
+    "Resources/Sprites/Slime_Idle*",
+    "Resources/Sprites/skeleton*",
+    "Resources/Sprites/_辮子*",
+    "Resources/Sprites/biaoti*",
+    "Resources/Sprites/youbiao*",
+    "Resources/Spine/妹妹立繪*",
+    "Resources/Spine/DO_NOT_OVERWRITE.txt",
+    "Resources/Backgrounds/調教房*",
+    "Resources/Backgrounds/tiaojiaofang2*",
     "Resources/Audio/Voice/TR/ambient/deep_climax_breath*",
     "Resources/Audio/Voice/TR/ambient/loli_aegi*",
     "Resources/Audio/Voice/TR/normal/breast_touch*",
     "Resources/Audio/Voice/TR/normal/moan_breath*",
+    "Resources/Audio/Voice/TR/talk/kimochii*",
+    "Resources/Audio/Voice/TR/talk_brat/brat_kimochi*",
     "Resources/Audio/Voice/TR/talk_sweet/sweet_ecchi*",
+    "Resources/Audio/Voice/TR/talk_sweet/sweet_kimochi*",
+    "Resources/Audio/Voice/TR/talk_sweet/sweet_sukisuki*",
     "Resources/Audio/Voice/TR/touch/breast_*",
     "Resources/Audio/Voice/TR/touch/nipple_*",
     "Resources/Audio/Voice/TR/touch/pussy_*",
@@ -56,6 +85,8 @@ def skip(rel):
     parts = rel_posix.split("/")
     if parts[0] in SKIP_TOP or any(fnmatch.fnmatch(parts[0], g) for g in SKIP_TOP_GLOB):
         return True
+    if any(p in ("_backup", "新建文件夹", "新建文件夾") or p.startswith("新增資料夾") or p.startswith("from-PixAI-") for p in parts):
+        return True
     if len(parts) >= 2 and parts[0] == "addons" and parts[1] == "godot_mcp":
         return True
     if any(fnmatch.fnmatch(rel_posix, g) for g in SKIP_FILES_GLOB):
@@ -63,6 +94,8 @@ def skip(rel):
     if len(parts) >= 3 and parts[0] == "Resources" and parts[1] == "Spine" and any(fnmatch.fnmatch(parts[2], g) for g in SKIP_SPINE_GLOB):
         return True
     if len(parts) >= 5 and parts[:4] == ["Resources", "Audio", "Voice", "TR"] and parts[4] in SKIP_TR_VOICE:
+        return True
+    if rel_posix.startswith("Resources/Audio/Voice/") and any(k in parts[-1].lower() for k in ("child_", "yamete", "yurushite")):
         return True
     if rel_posix.startswith("Resources/Data/Dialogues/") and rel_posix.endswith(".json"):
         sub = rel_posix[len("Resources/Data/Dialogues/"):]

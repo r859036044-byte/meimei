@@ -17,7 +17,16 @@ public partial class PlayerDataManager : Node
     //  ① 全域開關
     // ═══════════════════════════════════════════════════════════
     /// <summary>R18 成人內容總開關；關閉後遮蔽所有成人相關畫面與 H 邏輯</summary>
-    public bool ModeBEnabled { get; set; } = DemoMode.Enabled; // 預設全年齡；R18 需在設定中手動開啟（試玩版預設 R18）
+    public bool ModeBEnabled { get; set; } = DemoMode.Enabled || OS.HasFeature("mode_b_default"); // 預設全年齡；試玩版與完整補丁版預設開啟
+
+    /// <summary>玩家自訂的男主名字（預設「男主」）</summary>
+    public string PlayerName { get; set; } = "男主";
+
+    public void SetPlayerName(string name)
+    {
+        string trimmed = (name ?? "").Trim();
+        PlayerName = string.IsNullOrEmpty(trimmed) ? "男主" : trimmed;
+    }
 
     // ═══════════════════════════════════════════════════════════
     //  ② 玩家差分開關（影響劇情、CG、對話分支）
@@ -366,7 +375,7 @@ public partial class PlayerDataManager : Node
         // 讀取全年齡/R18 設定（SettingsManager 比本節點先載入，所以由這裡自己讀；預設 false = 全年齡）
         var _cfg = new ConfigFile();
         if (_cfg.Load("user://settings.cfg") == Error.Ok)
-            ModeBEnabled = (bool)_cfg.GetValue("game", "r18", DemoMode.Enabled);
+            ModeBEnabled = (bool)_cfg.GetValue("game", "mode_b", DemoMode.Enabled || OS.HasFeature("mode_b_default"));
         if (AllAgesBuild.Enabled) ModeBEnabled = false;   // Steam 全年齡版：強制全年齡
 
         _rng.Randomize();

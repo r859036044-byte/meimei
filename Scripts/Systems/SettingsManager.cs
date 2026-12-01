@@ -198,8 +198,9 @@ public partial class SettingsManager : Node
         cfg.SetValue(SectionUI,   "interact_alpha", InteractAlpha);
         cfg.SetValue(SectionUI,   "tutorial_enabled", TutorialEnabled);
         // 全年齡 / R18 設定
-        bool modeB = PlayerDataManager.Instance?.ModeBEnabled ?? DemoMode.Enabled;
+        bool modeB = PlayerDataManager.Instance?.ModeBEnabled ?? (DemoMode.Enabled || OS.HasFeature("mode_b_default"));
         cfg.SetValue(SectionGame, "mode_b",        modeB);
+        cfg.SetValue(SectionGame, "player_name",   PlayerDataManager.Instance?.PlayerName ?? "男主");
         cfg.Save(ConfigPath);
     }
 
@@ -231,9 +232,12 @@ public partial class SettingsManager : Node
         SetLanguage(LanguageIndex);
         SetTextSpeed(TextSpeed);
         // 全年齡 / R18 設定（預設 true = R18 開啟）
-        bool savedModeB = (bool)cfg.GetValue(SectionGame, "mode_b", DemoMode.Enabled);
+        bool savedModeB = (bool)cfg.GetValue(SectionGame, "mode_b", DemoMode.Enabled || OS.HasFeature("mode_b_default"));
         if (PlayerDataManager.Instance != null)
+        {
             PlayerDataManager.Instance.SetModeB(savedModeB);
+            PlayerDataManager.Instance.SetPlayerName((string)cfg.GetValue(SectionGame, "player_name", "男主"));
+        }
         // 套用音量
         ApplyMasterVolume();
         OnVolumeChanged?.Invoke();

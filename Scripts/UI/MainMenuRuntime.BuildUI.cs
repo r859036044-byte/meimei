@@ -252,11 +252,38 @@ public partial class MainMenuRuntime : Control
         // 導致右側超出卡片邊界（就是畫面上看到的那條突出來的線）。
         // 改成以中心點左右對稱各 260px（共 520 寬），才會真的置中在卡片裡。
         Img(bt, "PinkDivider", new Color("f4dbe6"),
-            V2(0.5f, 0.5f), V2(0.5f, 0.5f), V2(-260, -1), V2(260, 1));
+            V2(0.5f, 0.5f), V2(0.5f, 0.5f), V2(-260, 12), V2(260, 14));
+
+        // 男主名字輸入欄（進遊戲前可自由修改，預設「男主」）
+        Txt(bt, "NameLabel", "主角名字：", 18, new Color("79475f"), UAlign.MiddleRight,
+            V2(0.5f, 0.5f), V2(0.5f, 0.5f), V2(-125, -24), V2(120, 34));
+        var nameInput = new LineEdit
+        {
+            Name = "PlayerNameInput",
+            Text = PlayerDataManager.Instance?.PlayerName ?? "男主",
+            PlaceholderText = "男主",
+            MaxLength = 12,
+            Alignment = HorizontalAlignment.Center,
+        };
+        nameInput.AddThemeFontSizeOverride("font_size", 18);
+        nameInput.AddThemeColorOverride("font_color", new Color("5a3346"));
+        nameInput.AddThemeColorOverride("font_placeholder_color", new Color("b896a6"));
+        var inputSb = MakeRoundRect(10, new Color("fff9fc"), new Color("e8b5ce"), 2);
+        nameInput.AddThemeStyleboxOverride("normal", inputSb);
+        nameInput.AddThemeStyleboxOverride("focus", MakeRoundRect(10, Colors.White, new Color("d67ca8"), 2));
+        bt.AddChild(nameInput);
+        ApplyPointAnchor(nameInput, V2(0.5f, 0.5f), V2(0.5f, 0.5f), V2(45, -24), V2(210, 36));
+
+        void SavePlayerName()
+        {
+            if (PlayerDataManager.Instance != null)
+                PlayerDataManager.Instance.SetPlayerName(nameInput.Text);
+            SettingsManager.Instance?.Save();
+        }
 
         // 三顆按鈕寬度一致（190）。通關後出現「從分支開始」時三顆排成同一橫列，
         // 沒有分支時只剩兩顆，維持原本左右對稱的位置。
-        const float MenuBtnW = 190, MenuBtnH = 52, MenuBtnY = -65;
+        const float MenuBtnW = 190, MenuBtnH = 52, MenuBtnY = -88;
         var btnWatch = Btn(bt, "BtnWatch", "觀看劇情", Colors.Black,
             V2(0.5f, 0.5f), V2(-130, MenuBtnY), MenuBtnW, MenuBtnH);
         var btnSkip  = Btn(bt, "BtnSkip",  "直接開始", Colors.Black,
@@ -268,18 +295,20 @@ public partial class MainMenuRuntime : Control
         panel.VisibilityChanged += () =>
         {
             if (!panel.Visible) return;
+            nameInput.Text = PlayerDataManager.Instance?.PlayerName ?? "男主";
             bool hasBranch = BranchStart.Available();
             btnBranch.Visible = hasBranch;
             ApplyPointAnchor(btnWatch,  V2(0.5f, 0.5f), V2(0.5f, 0.5f), V2(hasBranch ? -210 : -130, MenuBtnY), V2(MenuBtnW, MenuBtnH));
             ApplyPointAnchor(btnSkip,   V2(0.5f, 0.5f), V2(0.5f, 0.5f), V2(hasBranch ? 0 : 130, MenuBtnY),    V2(MenuBtnW, MenuBtnH));
             ApplyPointAnchor(btnBranch, V2(0.5f, 0.5f), V2(0.5f, 0.5f), V2(210, MenuBtnY),                    V2(MenuBtnW, MenuBtnH));
         };
-        btnBranch.Pressed += () => BranchStart.OpenPicker(this);
+        btnBranch.Pressed += () => { SavePlayerName(); BranchStart.OpenPicker(this); };
         foreach (var btn in new[] { btnWatch, btnSkip, btnBranch })
             BtnLabel(btn)?.AddThemeFontSizeOverride("font_size", 22);
 
         btnWatch.Pressed += () =>
         {
+            SavePlayerName();
             GameFlowManager.Instance?.SetSkipPrologue(false);
             NewGameReset.ResetAll();   // 開新遊戲：所有變數歸零
             SetActive(panel, false);
@@ -288,6 +317,7 @@ public partial class MainMenuRuntime : Control
         };
         btnSkip.Pressed += () =>
         {
+            SavePlayerName();
             SetActive(panel, false);
             StartGameSkipPrologue();
         };

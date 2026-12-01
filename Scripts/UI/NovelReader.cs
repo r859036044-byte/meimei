@@ -173,11 +173,15 @@ public partial class NovelReader : Node
         ornament.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.BottomRight);
         ornament.Position = new Vector2(-160, -30);
         foreach (Node node in _box.GetChildren())
+        {
+            if (node is ColorRect cr && cr.Name == "TopLine")
+                cr.Visible = false;   // 隱藏舊版全寬頂部裝飾線，避免黑屏時對話框左右兩側突出一條灰線
             if (node is Label hint && hint != _content && hint.Text.Contains("點擊"))
             {
                 hint.AddThemeColorOverride("font_color", new Color("a8758e"));
                 hint.Text = "▼ 點擊 / 長按快進";
             }
+        }
         // 自動播放/快進工具列放在獨立的最上層，對話框隱藏時（立繪移動等）也能繼續使用快進。
         _chrome = new CanvasLayer { Layer = 101 };
         AddChild(_chrome);
@@ -981,14 +985,26 @@ public partial class NovelReader : Node
             _face.AddThemeStyleboxOverride("panel", faceStyle);
         }
 
-        // ── 更新名字文字顏色 ─────────────────────────────────────
+        // ── 更新名字文字顏色與自訂男主名字 ─────────────────────────
         if (_speakerName != null)
+        {
+            if (isMale)
+            {
+                string customName = PlayerDataManager.Instance?.PlayerName;
+                if (!string.IsNullOrWhiteSpace(customName) && customName != "男主")
+                {
+                    string cur = _speakerName.Text ?? "";
+                    if (cur.Contains("男主")) _speakerName.Text = cur.Replace("男主", customName);
+                    else if (cur.Contains("主角")) _speakerName.Text = cur.Replace("主角", customName);
+                }
+            }
             _speakerName.AddThemeColorOverride("font_color",
                 isMale   ? new Color("1a4080")
                 : isFather ? new Color("111111")
                 : isMother ? new Color("6a2d7a")
                 : isOther  ? new Color("2f4350")
                 :             new Color("a04c72"));
+        }
 
         // ── 切換圖示（父親不顯示愛心）────────────────────────────
         if (_heartIcon != null) _heartIcon.Visible = !isMale && !isFather && !isMother && !isOther;
