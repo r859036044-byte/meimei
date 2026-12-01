@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://doy1vupv2wtyn"
-path="res://.godot/imported/雞雞.png-f2f532fe7fa0366466982fa11e380715.ctex"
+uid="uid://wi853uyiud3w"
+path="res://.godot/imported/asset_kd.png-561c7014a285cfc1302ef76c0353b5f6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Sprites/雞雞.png"
-dest_files=["res://.godot/imported/雞雞.png-f2f532fe7fa0366466982fa11e380715.ctex"]
+source_file="res://Resources/Sprites/DL/asset_kd.png"
+dest_files=["res://.godot/imported/asset_kd.png-561c7014a285cfc1302ef76c0353b5f6.ctex"]
 
 [params]
 

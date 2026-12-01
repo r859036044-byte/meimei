@@ -210,7 +210,7 @@ public abstract partial class EndingBaseRuntime : Node
         EnsureReader();
         _panel.Visible = true;
 
-        bool isR18 = PlayerDataManager.Instance?.R18ContentEnabled ?? false;
+        bool isModeB = PlayerDataManager.Instance?.ModeBEnabled ?? false;
         for (int _i = 0; _i < data.Lines.Count; _i++)
         {
             var line = data.Lines[_i];
@@ -219,7 +219,7 @@ public abstract partial class EndingBaseRuntime : Node
             if (!string.IsNullOrEmpty(line.branchStart))
             {
                 string b = line.branchStart.Trim();
-                bool shouldSkip = (!isR18 && b == "r18") || (isR18 && b == "allAges");
+                bool shouldSkip = (!isModeB && b == "r18") || (isModeB && b == "allAges");
                 if (shouldSkip) _i = DialogueSystem.FindBranchEnd(data.Lines, _i);
                 continue;
             }
@@ -1050,7 +1050,7 @@ public abstract partial class EndingBaseRuntime : Node
     {
         if (_spineChar == null || !_spineChar.EnsureLoaded()) return;
         string outfit = !string.IsNullOrWhiteSpace(l.chOutfit) ? l.chOutfit : l.chSkin;
-        if (Spine18PlusOutfit && outfit != null && outfit.Trim() == "sleep" && (PlayerDataManager.Instance?.R18ContentEnabled ?? false)) outfit = "sleep2";
+        if (Spine18PlusOutfit && outfit != null && outfit.Trim() == "sleep" && (PlayerDataManager.Instance?.ModeBEnabled ?? false)) outfit = "sleep2";
         _spineChar.Apply(outfit, l.chHair, l.chSocks, l.chFace, l.chAnim);
 
         if (_spineChar.Visible && _charBodyImage.Modulate.A > 0.01f) return;   // 已經在畫面上：只換外觀

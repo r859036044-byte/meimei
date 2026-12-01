@@ -198,7 +198,7 @@
     },
     { "varEnd": true },
     { "branchEnd": true },
-    { "branchStart": "r18" },
+    { "branchStart": "modeB" },
     {
       "speaker": "男主",
       "text": "……早、早啊，莉奈。昨天睡得還好嗎？",

@@ -7,7 +7,7 @@ using System.Collections.Generic;
 /// 劇本只看 day1_blanket／day1_noBlanket、day2_blanket／day2_noBlanket 這四個劇情變數，
 /// 所以「選路線」＝把對應變數設好，再進第 2 天早上（第 1 晚的路線）或第 3 天早上（第 2 晚的路線）。
 /// 路線的顯示名稱：全年齡在 StoryTreeData.AABranchDefs，R18 在 GalleryScreen.BranchDefs。
-/// R18 的分支是 night1／night2 ×（什麼都不做／摸了／高潮）：摸了＝碰到胸或小穴，高潮＝今晚高潮值滿過（解鎖在 TrainingRoomRuntime.Dialogue.cs UnlockR18Branch）。
+/// R18 的分支是 night1／night2 ×（什麼都不做／摸了／高潮）：摸了＝碰到胸或小穴，高潮＝今晚高潮值滿過（解鎖在 TrainingRoomRuntime.Dialogue.cs UnlockModeBBranch）。
 /// </summary>
 public static class BranchStart
 {
@@ -56,7 +56,7 @@ public static class BranchStart
     }
 
     /// <summary>R18 從分支開始。k1／k2：0＝什麼都不做、1＝摸了、2＝高潮（k2＝-1 表示只選第 1 晚，從第 2 天早上開始）；cover1／cover2＝當晚被子是否蓋著。</summary>
-    public static void GoR18(Node host, int k1, bool cover1, int k2, bool cover2)
+    public static void GoModeB(Node host, int k1, bool cover1, int k2, bool cover2)
     {
         NewGameReset.ResetAll();
         TrainingRoomRuntime.TutorialPending = false;
@@ -138,7 +138,7 @@ public static class BranchStart
 
         if (!GalleryDataManager.AllAgesMode)
         {
-            BuildR18Picker(host, root, vb, U, (t, sz, c) => L(t, sz, c));
+            BuildModeBPicker(host, root, vb, U, (t, sz, c) => L(t, sz, c));
             return;
         }
 
@@ -165,9 +165,9 @@ public static class BranchStart
         vb.AddChild(close);
     }
 
-    static readonly string[] R18Kinds = { "idle", "touch", "orgasm" };
+    static readonly string[] ModeBKinds = { "idle", "touch", "orgasm" };
 
-    static void BuildR18Picker(Control host, Control root, VBoxContainer vb, System.Func<string, bool> U, System.Func<string, int, string, Label> L)
+    static void BuildModeBPicker(Control host, Control root, VBoxContainer vb, System.Func<string, bool> U, System.Func<string, int, string, Label> L)
     {
         int[] sel = { -1, -1 };          // 第 1、2 晚選到的路線（-1＝沒選）
         bool[] cover = { false, false };  // 第 1、2 晚被子是否蓋著
@@ -185,7 +185,7 @@ public static class BranchStart
             var grp = new ButtonGroup();
             for (int k = 0; k < 3; k++)
             {
-                int kk = k; string id = $"night{night}_{R18Kinds[k]}";
+                int kk = k; string id = $"night{night}_{ModeBKinds[k]}";
                 bool on = U(id);
                 var b = new Button
                 {
@@ -204,11 +204,11 @@ public static class BranchStart
 
         start2 = new Button { Text = "從第 2 天早上開始（只用第 1 晚）", Disabled = true, CustomMinimumSize = new Vector2(0, 52), FocusMode = Control.FocusModeEnum.None };
         start2.AddThemeFontSizeOverride("font_size", 20);
-        start2.Pressed += () => GoR18(host, sel[0], cover[0], -1, false);
+        start2.Pressed += () => GoModeB(host, sel[0], cover[0], -1, false);
         vb.AddChild(start2);
         start3 = new Button { Text = "從第 3 天早上開始（第 1、2 晚都用）", Disabled = true, CustomMinimumSize = new Vector2(0, 52), FocusMode = Control.FocusModeEnum.None };
         start3.AddThemeFontSizeOverride("font_size", 20);
-        start3.Pressed += () => GoR18(host, sel[0], cover[0], sel[1], cover[1]);
+        start3.Pressed += () => GoModeB(host, sel[0], cover[0], sel[1], cover[1]);
         vb.AddChild(start3);
 
         var close = new Button { Text = "關　閉", CustomMinimumSize = new Vector2(0, 48), FocusMode = Control.FocusModeEnum.None };

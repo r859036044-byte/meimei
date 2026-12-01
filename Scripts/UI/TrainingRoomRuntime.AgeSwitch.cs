@@ -22,23 +22,23 @@ public partial class TrainingRoomRuntime
         _dayD2 = PendingDay2First; _dayD3 = PendingDay3First; _dayN3 = PendingNight3; _dayMini = PendingMiniGameOnly;
     }
 
-    /// <summary>設定視窗裡切換全年齡／R18 時呼叫。toR18＝要切成 R18。</summary>
-    public void RequestAgeSwitch(bool toR18)
+    /// <summary>設定視窗裡切換全年齡／R18 時呼叫。toModeB＝要切成 R18。</summary>
+    public void RequestAgeSwitch(bool toModeB)
     {
         if (_endingDay || AllAgesBuild.Enabled) return;
         _ageDlg?.QueueFree();
         _ageDlg = new ConfirmationDialog
         {
             Title = "切換版本",
-            DialogText = (toR18 ? "要切換成 R18 版嗎？" : "要切換成全年齡版嗎？") + "\n切換會重新開始這一天（今天在房間裡的進度不會保留）。\n確定要切換嗎？",
+            DialogText = (toModeB ? "要切換成 R18 版嗎？" : "要切換成全年齡版嗎？") + "\n切換會重新開始這一天（今天在房間裡的進度不會保留）。\n確定要切換嗎？",
             OkButtonText = "確定切換", CancelButtonText = "取消",
         };
-        _ageDlg.Confirmed += () => RestartDayWithAge(toR18);
+        _ageDlg.Confirmed += () => RestartDayWithAge(toModeB);
         AddChild(_ageDlg);
         _ageDlg.PopupCentered();
     }
 
-    void RestartDayWithAge(bool toR18)
+    void RestartDayWithAge(bool toModeB)
     {
         var pdm = PlayerDataManager.Instance;
         if (pdm == null || _dayVars == null) return;
@@ -47,9 +47,9 @@ public partial class TrainingRoomRuntime
         pdm.CurrentNight = _dayNight; pdm.IdleNightCount = _dayIdleNights;
         pdm.ResetTodayTracking();
         PendingDay2First = _dayD2; PendingDay3First = _dayD3; PendingNight3 = _dayN3; PendingMiniGameOnly = _dayMini;
-        pdm.SetR18(toR18);
+        pdm.SetModeB(toModeB);
         SettingsManager.Instance?.Save();
-        GD.Print($"[AgeSwitch] 切換成{(toR18 ? "R18" : "全年齡")}，重新開始這一天");
+        GD.Print($"[AgeSwitch] 切換成{(toModeB ? "R18" : "全年齡")}，重新開始這一天");
         GetTree().CallDeferred(SceneTree.MethodName.ReloadCurrentScene);
     }
 }

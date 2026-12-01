@@ -527,9 +527,9 @@ void fragment() {
         _choiceHistory.Clear();
         _prologueRunning = true;
 
-        bool isR18 = PlayerDataManager.Instance?.R18ContentEnabled ?? false;
+        bool isModeB = PlayerDataManager.Instance?.ModeBEnabled ?? false;
         int activeChoice = -1; // 最近一次選擇框的結果（0 起算）
-        string stopGotoScene = null; // stopAndGoto 指定的場景（有的話優先於 gotoIfAllAges／gotoIfR18）
+        string stopGotoScene = null; // stopAndGoto 指定的場景（有的話優先於 gotoIfAllAges／gotoIfModeB）
         string lastSpk = "", lastTxt = ""; // 最近一句顯示的台詞（選擇框出現時要保留在對話框上）
 
         for (int _i = 0; _i < data.lines.Length; _i++)
@@ -546,8 +546,8 @@ void fragment() {
             // R18 模式：  遇到 allAges 分歧開始 → 跳到對應的 branchEnd
             if (!string.IsNullOrEmpty(line.branchStart))
             {
-                bool shouldSkip = (!isR18 && line.branchStart == "r18")
-                               || ( isR18 && line.branchStart == "allAges");
+                bool shouldSkip = (!isModeB && line.branchStart == "modeB")
+                               || ( isModeB && line.branchStart == "allAges");
                 if (shouldSkip)
                 {
                     // 跳到「對應的」branchEnd（支援巢狀），for 迴圈結尾 _i++ 後到下一行
@@ -616,8 +616,8 @@ void fragment() {
             if (line.optionEnd)
                 continue;
 
-            // 舊的 r18Only 旗標相容（已棄用，保留以防萬一）
-            if (line.r18Only && !isR18)
+            // 舊的 modeBOnly 旗標相容（已棄用，保留以防萬一）
+            if (line.modeBOnly && !isModeB)
                 continue;
 
             // 同一行有「優先 fadeout（60, 1）」又換背景：要先閃光／黑屏，在螢幕被遮住之後才換背景
@@ -1472,12 +1472,12 @@ void fragment() {
         _prologueRunning = false;
         _replayTo = -1;
 
-        // 劇情結束 → 決定跳轉目標（gotoIfAllAges / gotoIfR18 優先，否則預設 TrainingRoom）
+        // 劇情結束 → 決定跳轉目標（gotoIfAllAges / gotoIfModeB 優先，否則預設 TrainingRoom）
         string nextScene = "TrainingRoom";
         foreach (var l in data.lines)
         {
-            if (!isR18 && !string.IsNullOrEmpty(l.gotoIfAllAges)) { nextScene = l.gotoIfAllAges; break; }
-            if ( isR18 && !string.IsNullOrEmpty(l.gotoIfR18))     { nextScene = l.gotoIfR18;     break; }
+            if (!isModeB && !string.IsNullOrEmpty(l.gotoIfAllAges)) { nextScene = l.gotoIfAllAges; break; }
+            if ( isModeB && !string.IsNullOrEmpty(l.gotoIfModeB))     { nextScene = l.gotoIfModeB;     break; }
         }
         if (stopGotoScene != null) nextScene = stopGotoScene;
         GD.Print($"[Dialogue] 序章播放完畢，前往 {nextScene}");

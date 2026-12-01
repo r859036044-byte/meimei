@@ -120,7 +120,7 @@ public partial class DialogueSystem : Node
         [JsonPropertyName("endNo")]       public int    endNo       { get; set; }  // 全年齡結局編號（1~5，圖鑒用；搭配 endTitle）
 
         // 全年齡 / R18 分歧控制
-        [JsonPropertyName("branchStart")] public string branchStart { get; set; }  // "allAges" 或 "r18" → 分歧段落開始
+        [JsonPropertyName("branchStart")] public string branchStart { get; set; }  // "allAges" 或 "modeB" → 分歧段落開始
         [JsonPropertyName("branchEnd")]   public bool   branchEnd   { get; set; }  // true → 分歧段落結束
         [JsonPropertyName("addVar")]      public string addVar      { get; set; }  // 非空 → 該劇情變數 +1（純控制行）
         [JsonPropertyName("varStart")]    public string varStart    { get; set; }  // 非空 → 變數 >0 才播放此段，否則跳到 varEnd

@@ -36,11 +36,11 @@ public partial class TrainingRoomRuntime
     int   _patAnnoySeqStep;
 
     /// <summary>全年齡且今天摸頭已超過上限：摸頭不再加心情。</summary>
-    bool PatOverLimit => !BratR18 && (_patDayT > PatOverSec || _patImpT > 0f);
+    bool PatOverLimit => !BratModeB && (_patDayT > PatOverSec || _patImpT > 0f);
 
     void PatAnnoyProcess(float dt)
     {
-        if (BratR18) { _patAnnoyed = false; return; }
+        if (BratModeB) { _patAnnoyed = false; return; }
 
         if (_patOn)
         {
@@ -96,5 +96,5 @@ public partial class TrainingRoomRuntime
 
     /// <summary>摸頭台詞池：全年齡沒超過上限→友好台詞；超過上限→只剩雌小鬼台詞。（R18 照舊）</summary>
     string[] PatGirlPoolNonSex()
-        => (!BratR18 && !PatOverLimit && PatGirlLinesFriendly != null && PatGirlLinesFriendly.Length > 0) ? PatGirlLinesFriendly : PatGirlLines;
+        => (!BratModeB && !PatOverLimit && PatGirlLinesFriendly != null && PatGirlLinesFriendly.Length > 0) ? PatGirlLinesFriendly : PatGirlLines;
 }

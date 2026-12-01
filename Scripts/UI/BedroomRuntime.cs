@@ -139,7 +139,8 @@ public partial class BedroomRuntime : Node
 
             // 實際美術檔案攤平放在 Sprites/ 底下（無 Meimei/ 及分組子資料夾），故取 basename 載入
             string baseName1 = layerName.Contains("/") ? layerName[(layerName.LastIndexOf('/') + 1)..] : layerName;
-            var tex = ResourceLoader.Load<Texture2D>(DlMode.ResolvePath(baseName1));   // DL 版：雞雞等改載入馬賽克版
+            string assetName1 = baseName1 switch { "小穴" => "asset_k0", "小穴水" => "asset_kw", "雞雞" => "asset_p1", _ => baseName1 };
+            var tex = ResourceLoader.Load<Texture2D>(DlMode.ResolvePath(assetName1));   // DL 版：雞雞等改載入馬賽克版
             if (tex != null)
             {
                 img.Texture = tex;

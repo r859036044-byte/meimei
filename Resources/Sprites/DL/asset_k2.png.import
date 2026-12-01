@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d0g1yuo4kat0x"
-path="res://.godot/imported/Linai4(18+).png-053944e37e18ccc9a2d00b0c62f37ccd.ctex"
+uid="uid://c27y4ugjphq6a"
+path="res://.godot/imported/asset_k2.png-288bbde84c758fc496eedbe646eb71ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Character/Linai4(18+).png"
-dest_files=["res://.godot/imported/Linai4(18+).png-053944e37e18ccc9a2d00b0c62f37ccd.ctex"]
+source_file="res://Resources/Sprites/DL/asset_k2.png"
+dest_files=["res://.godot/imported/asset_k2.png-288bbde84c758fc496eedbe646eb71ed.ctex"]
 
 [params]
 

@@ -1192,7 +1192,7 @@ void fragment() {
 
     void BuildJijiMesh()
     {
-        _jijiPoly = new Polygon2D { Name = "mg_jiji", Texture = ResourceLoader.Load<Texture2D>("res://Resources/MG/mg_jiji.png") };
+        _jijiPoly = new Polygon2D { Name = "mg_jiji", Texture = ResourceLoader.Load<Texture2D>("res://Resources/MG/mg_a01.png") };
         _stage.AddChild(_jijiPoly);
         var polys = new Godot.Collections.Array();
         for (int j = 0; j < GN; j++)
@@ -1334,7 +1334,7 @@ void fragment() {
         SetFClip(_bottom2Mat); SetFClip(_bottomMat); SetFClip(_maskJiji); SetFClip(_maskUterus);
         if (_maskJiji != null)
         {
-            _jfTex ??= ResourceLoader.Load<Texture2D>("res://Resources/MG/mg_jiji_stroke.png");
+            _jfTex ??= ResourceLoader.Load<Texture2D>("res://Resources/MG/mg_a01_s.png");
             _maskJiji.SetShaderParameter("jf_tex", _jfTex); _maskJiji.SetShaderParameter("jf_soft", CumJijiBrushSoft);
             _maskJiji.SetShaderParameter("jf_amt", _cumJf); _maskJiji.SetShaderParameter("jb_amt", _cumJb); _maskJiji.SetShaderParameter("jb_cs", Mathf.Cos(Mathf.DegToRad(CumJijiBlobRotDeg))); _maskJiji.SetShaderParameter("jb_sn", Mathf.Sin(Mathf.DegToRad(CumJijiBlobRotDeg))); _maskJiji.SetShaderParameter("jb_c", CumJijiBlobCenterPx); _maskJiji.SetShaderParameter("jb_r", CumJijiBlobSizePx);
             if (_maskUterus != null) { _maskUterus.SetShaderParameter("jb_amt", _cumJb); _maskUterus.SetShaderParameter("jb_cs", Mathf.Cos(Mathf.DegToRad(CumJijiBlobRotDeg))); _maskUterus.SetShaderParameter("jb_sn", Mathf.Sin(Mathf.DegToRad(CumJijiBlobRotDeg))); _maskUterus.SetShaderParameter("jb_c", CumJijiBlobCenterPx + _jiDisp); _maskUterus.SetShaderParameter("jb_r", CumJijiBlobSizePx); _maskUterus.SetShaderParameter("jf_str", CumJijiWhiteStr); _maskUterus.SetShaderParameter("jf_canvas", CanvasPx); }   // 起點那團也畫在子宮這層上（子宮蓋在雞雞上面，不然會被擋住）

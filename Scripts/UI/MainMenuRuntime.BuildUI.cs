@@ -183,7 +183,7 @@ public partial class MainMenuRuntime : Control
         }
 
         // R18/全年齡切換按鈕已移到開發者工具面板（F9 召喚）裡，
-        // 主選單不再直接顯示這顆按鈕。PlayerDataManager.SetR18/ToggleR18 邏輯保留不動。
+        // 主選單不再直接顯示這顆按鈕。PlayerDataManager.SetModeB/ToggleModeB 邏輯保留不動。
 
         Txt(bct, "Ver", "v0.1 alpha", 14, new Color(1, 1, 1, 0.22f), UAlign.LowerRight,
             V2(1, 0), V2(1, 0), V2(-16, 14), V2(140, 28));
@@ -382,11 +382,11 @@ public partial class MainMenuRuntime : Control
         ageRow.AddChild(allAgesCheck);
         ApplyStretchAnchor(allAgesCheck, V2(0, 0), V2(1, 1), V2(125, 0), V2(0, 0));
         if (DemoMode.Enabled || AllAgesBuild.Enabled) { ageRow.Visible = false; ageRow.CustomMinimumSize = Vector2.Zero; }   // 試玩版：設定裡不讓玩家選擇是否全年齡（隱藏，不刪）
-        allAgesCheck.ButtonPressed = !(PlayerDataManager.Instance?.R18ContentEnabled ?? false);
+        allAgesCheck.ButtonPressed = !(PlayerDataManager.Instance?.ModeBEnabled ?? false);
         // 打勾/取消立即生效並存檔（不必等「套用設定」，避免勾了直接按返回而沒生效）
         allAgesCheck.Toggled += on =>
         {
-            PlayerDataManager.Instance?.SetR18(!on);
+            PlayerDataManager.Instance?.SetModeB(!on);
             SettingsManager.Instance?.Save();
         };
         _settingsDropdowns["解析度"].ItemSelected += selected => {
@@ -424,7 +424,7 @@ public partial class MainMenuRuntime : Control
             _settLangIdx[0] = settings.LanguageIndex; _settingsDropdowns["語言"].Select(_settLangIdx[0]);
             _settSpdIdx[0] = settings.TextSpeed; _settingsDropdowns["文字速度"].Select(_settSpdIdx[0]);
             modeIndex[0] = settings.IsFullscreen ? 0 : 1; _settingsDropdowns["顯示模式"].Select(modeIndex[0]);
-            allAgesCheck.ButtonPressed = !(PlayerDataManager.Instance?.R18ContentEnabled ?? false);
+            allAgesCheck.ButtonPressed = !(PlayerDataManager.Instance?.ModeBEnabled ?? false);
         };
         _settMasterSlider.ValueChanged += v => SettingsManager.Instance?.SetMasterVolume((float)v);
         _settBgmSlider.ValueChanged += v => SettingsManager.Instance?.SetMusicVolume((float)v);
@@ -444,7 +444,7 @@ public partial class MainMenuRuntime : Control
                 settings?.SetFullscreen(false);
                 settings?.SetResolution(_settResIdx[0]);
             }
-            PlayerDataManager.Instance?.SetR18(!allAgesCheck.ButtonPressed);
+            PlayerDataManager.Instance?.SetModeB(!allAgesCheck.ButtonPressed);
             settings?.Save();
             SetActive(panel, false);
             SetActive(_mainPanel, true);

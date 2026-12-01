@@ -17,12 +17,12 @@ public partial class TrainingRoomRuntime
     bool _aaAutoLeaving;
 
     /// <summary>莉奈每主動說一句呼叫（BratProcess）。</summary>
-    void AATalkCounted() { if (!BratR18) _aaTalkCount++; }
+    void AATalkCounted() { if (!BratModeB) _aaTalkCount++; }
 
     /// <summary>每次一輪對話結算完呼叫（BratResolve）：滿了就收工。</summary>
     void AACheckTalkLimit()
     {
-        if (BratR18 || _aaAutoLeaving || _endingDay || _aaTalkCount < AAMaxTalks) return;
+        if (BratModeB || _aaAutoLeaving || _endingDay || _aaTalkCount < AAMaxTalks) return;
         _aaAutoLeaving = true;
         TaskLogger.Run(AAAutoLeaveAsync(), "TrainingRoom.AAAutoLeave");
     }
@@ -41,7 +41,7 @@ public partial class TrainingRoomRuntime
     void LeaveByPlayer()
     {
         if (_endingDay || _aaAutoLeaving || _timingChallengeActive || _tutActive) return;
-        if (!BratR18 && BratEnabled && TissueAllowLeave())
+        if (!BratModeB && BratEnabled && TissueAllowLeave())
         {
             if (Mood >= 100f)
             {

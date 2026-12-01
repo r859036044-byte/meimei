@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://kbdonqwv4s6o"
-path="res://.godot/imported/xiaoxuekai.png-a4ba308618f3ecbdb8b70418fe89510c.ctex"
+uid="uid://wvmi7kal6qsy"
+path="res://.godot/imported/mg_a01_s.png-e6a75d1c20311b324c626e0f933a8c32.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Sprites/DL/xiaoxuekai.png"
-dest_files=["res://.godot/imported/xiaoxuekai.png-a4ba308618f3ecbdb8b70418fe89510c.ctex"]
+source_file="res://Resources/MG/mg_a01_s.png"
+dest_files=["res://.godot/imported/mg_a01_s.png-e6a75d1c20311b324c626e0f933a8c32.ctex"]
 
 [params]
 

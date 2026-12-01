@@ -97,18 +97,18 @@ public partial class GalleryScreen : Control
         var pdm = PlayerDataManager.Instance;
         if (pdm != null)
         {
-            _onR18Toggled = _ => RefreshContent();
-            pdm.OnR18Toggled += _onR18Toggled;
+            _onModeBToggled = _ => RefreshContent();
+            pdm.OnModeBToggled += _onModeBToggled;
         }
     }
 
-    Action<bool> _onR18Toggled;
+    Action<bool> _onModeBToggled;
 
     public override void _ExitTree()
     {
         SettingsManager.OnLanguageChanged -= RefreshContent;
         var pdm = PlayerDataManager.Instance;
-        if (pdm != null && _onR18Toggled != null) pdm.OnR18Toggled -= _onR18Toggled;
+        if (pdm != null && _onModeBToggled != null) pdm.OnModeBToggled -= _onModeBToggled;
     }
 
     public void Open()
@@ -965,7 +965,7 @@ public partial class GalleryScreen : Control
         var sp = NewPortraitSpine();
         var rows = OpenSpineViewerShell(sp, 190, 3);   // 第一排：服裝　第二排：髮型　第三排：表情
         if (sp.EnsureLoaded()) sp.Apply("school", "twin", "black", "face1", null);
-        bool r18 = PlayerDataManager.Instance?.R18ContentEnabled ?? false;
+        bool r18 = PlayerDataManager.Instance?.ModeBEnabled ?? false;
 
         rows[0].AddChild(MakeRowLabel("服裝"));
         foreach (var (key, label, sk) in PortraitOutfits)

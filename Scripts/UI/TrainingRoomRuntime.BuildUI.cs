@@ -709,7 +709,7 @@ void fragment() {
         MkLabel(panel, "StatsTitle", "♡ " + I18n.T("狀態"), 16, CuteTitle, new Vector2(16, 8), new Vector2(120, 26));
 
         // 全年齡（R18 設定關閉）：狀態卡只顯示「心情」和「雌小鬼」兩列，各部位舒服度隱藏、卡片縮短；R18 顯示全部
-        bool aa = PlayerDataManager.Instance?.R18ContentEnabled != true;
+        bool aa = PlayerDataManager.Instance?.ModeBEnabled != true;
         (_moodLabel, _moodBar)                 = StatRow(panel, "心情",     38,  Mood,         100);
         (_comfortMouthLabel, _comfortMouthBar) = StatRow(panel, "嘴巴舒服", 70,  ComfortMouth, 100);
         (_comfortChestLabel, _comfortChestBar) = StatRow(panel, "胸部舒服", 102, ComfortChest, 100);

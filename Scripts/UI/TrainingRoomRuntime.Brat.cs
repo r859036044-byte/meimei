@@ -97,7 +97,7 @@ public partial class TrainingRoomRuntime
     /// 走的是「壞劇情」（day1_noBlanket）→ 雌小鬼值 +10、心情 −25。R18 版不套用。</summary>
     void ApplyAANight2Bias(PlayerDataManager pdm)
     {
-        if (pdm == null || pdm.R18ContentEnabled || pdm.CurrentNight != 2) return;
+        if (pdm == null || pdm.ModeBEnabled || pdm.CurrentNight != 2) return;
         if (pdm.GetDialogueVar("aa_n2_bias") != 0) return;   // 這一輪已經加減過了
         bool good = pdm.GetDialogueVar("day1_blanket") > 0, bad = pdm.GetDialogueVar("day1_noBlanket") > 0;
         if (!good && !bad) return;
@@ -168,7 +168,7 @@ public partial class TrainingRoomRuntime
         GD.Print($"[Brat] 測試：雌小鬼值 {BratValue}");
     }
 
-    bool BratR18 => PlayerDataManager.Instance?.R18ContentEnabled == true;
+    bool BratModeB => PlayerDataManager.Instance?.ModeBEnabled == true;
     bool BratInserted => _jijiPhase == 3 && _jijiStage >= 1;
 
     /// <summary>每幀（Pinch.cs 的 PinchProcess 開頭呼叫）。</summary>
@@ -179,7 +179,7 @@ public partial class TrainingRoomRuntime
         if (!_bratLoaded) BratLoad();
         if (_tutWaiting && Time.GetTicksMsec() - (ulong)_tutT0 > 500 && !StoryPlaying && !_endingDay) TutorialStart();   // 用實際時間算：場景載入卡頓不會拖慢教學出現
         if (_tutActive) { TutorialProcess(dt); return; }   // 新手教學：不動任何真實數值
-        bool r18 = BratR18;
+        bool r18 = BratModeB;
 
         // 摸頭一律會慢慢回心情（全年齡、R18 都一樣，不管莉奈有沒有在說話）
         PatAnnoyProcess(dt);   // 全年齡摸頭規則（PatAnnoy.cs）
@@ -331,7 +331,7 @@ public partial class TrainingRoomRuntime
         if (_bratLineType == 1)
         {
             BratValue -= BratPinchDown * strength;
-            if (!BratR18) Mood -= AABratPinchMoodDown * strength;   // 全年齡：捏臉一律掉心情，雌小鬼話時掉少一點
+            if (!BratModeB) Mood -= AABratPinchMoodDown * strength;   // 全年齡：捏臉一律掉心情，雌小鬼話時掉少一點
             _inPinchBratReply = true;   // 這句的語音要用被捏（雌小鬼）專屬音檔，見 Voice.cs PinchBratVoiceMap
             BratSay(BratPinchReplyLines);
             _inPinchBratReply = false;

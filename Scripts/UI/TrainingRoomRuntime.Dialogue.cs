@@ -202,7 +202,7 @@ public partial class TrainingRoomRuntime : Node
 
         _endingDay = true;
         RecordBlanketState(pdm);   // 離開時記錄今晚蓋沒蓋被子：dayN_blanket／dayN_noBlanket（劇本條件用）
-        UnlockR18Branch(pdm);      // R18：依今晚做了什麼解鎖圖鑒分支（什麼都不做／摸了／高潮）
+        UnlockModeBBranch(pdm);      // R18：依今晚做了什麼解鎖圖鑒分支（什麼都不做／摸了／高潮）
         if (pdm.TodayDidNothing)
         {
             TaskLogger.Run(IdleEndFlowAsync(), "TrainingRoom.IdleEndFlowAsync");
@@ -227,7 +227,7 @@ public partial class TrainingRoomRuntime : Node
         int night = pdm.CurrentNight;
         if (night < 1 || night > 2) return;
         bool covered = DuvetState == 0;   // 0＝蓋著、1＝踢開（R18 照被子狀態）
-        if (!pdm.R18ContentEnabled)
+        if (!pdm.ModeBEnabled)
         {   // 全年齡：蓋不蓋被子完全不影響劇情，只看心情／雌小鬼值
             if (night == 1)
             {   // 第 1 晚：決定隔天 Day2 早上走哪一段劇情——心情大於 AADay2BlanketMood「而且」雌小鬼值低於 AADay2BlanketBratBelow 走第一段，任何一個條件沒達到走第二段
@@ -254,9 +254,9 @@ public partial class TrainingRoomRuntime : Node
     }
 
     /// <summary>R18 圖鑒分支：高潮＝今晚高潮過（高潮值滿觸發）；摸了＝有碰到胸或小穴（或舔、或插入）；其餘＝什麼都不做。只記第 1、2 晚。</summary>
-    void UnlockR18Branch(PlayerDataManager pdm)
+    void UnlockModeBBranch(PlayerDataManager pdm)
     {
-        if (!pdm.R18ContentEnabled) return;
+        if (!pdm.ModeBEnabled) return;
         int n = pdm.CurrentNight;
         if (n < 1 || n > 2) return;
         string kind = (pdm.TodayTouchedOrgasm || pdm.TodayInsertOrgasm) ? "orgasm"
@@ -278,7 +278,7 @@ public partial class TrainingRoomRuntime : Node
     async Task IdleEndFlowAsync()
     {
         var pdmCheck = PlayerDataManager.Instance;
-        if (pdmCheck != null && !pdmCheck.R18ContentEnabled && pdmCheck.CurrentNight == 1
+        if (pdmCheck != null && !pdmCheck.ModeBEnabled && pdmCheck.CurrentNight == 1
             && PendingBratEnding() == 0 && LivingRoomRuntime.PrologueLastPending)
         {
             await PlayNight1AllAgesEndingAsync(didInteract: false, isGoodRoute: false);
@@ -332,13 +332,13 @@ public partial class TrainingRoomRuntime : Node
     async Task TrainingEndFlowAsync(bool success)
     {
         var pdmCheck = PlayerDataManager.Instance;
-        if (success && pdmCheck != null && !pdmCheck.R18ContentEnabled && pdmCheck.CurrentNight == 1
+        if (success && pdmCheck != null && !pdmCheck.ModeBEnabled && pdmCheck.CurrentNight == 1
             && PendingBratEnding() == 0 && LivingRoomRuntime.PrologueLastPending)
         {
             bool isGoodRoute = pdmCheck.GetDialogueVar("day1_blanket") > 0;
             await PlayNight1AllAgesEndingAsync(didInteract: true, isGoodRoute: isGoodRoute);
         }
-        else if (success && pdmCheck != null && pdmCheck.R18ContentEnabled && PendingBratEnding() == 0
+        else if (success && pdmCheck != null && pdmCheck.ModeBEnabled && PendingBratEnding() == 0
                  && (pdmCheck.CurrentNight == 1 || pdmCheck.CurrentNight == 2))
         {   // R18：結束時男主說話劇情（第 1 晚 Night1/LinaiLast、第 2 晚 Day2/Day2_Last）。播之前所有動作停止、畫面先暗下來、氣泡與莉奈語音全清掉
             await BeginStoryFreezeAsync();
@@ -424,7 +424,7 @@ public partial class TrainingRoomRuntime : Node
 
     async Task PlayNight1AllAgesEndingAsync(bool didInteract, bool isGoodRoute)
     {
-        if (PlayerDataManager.Instance?.R18ContentEnabled ?? false) return;   // R18：完全不執行（含靜音／凍結）
+        if (PlayerDataManager.Instance?.ModeBEnabled ?? false) return;   // R18：完全不執行（含靜音／凍結）
         StoryPlaying = true;   // 劇情期間凍結 troom 機制，結束後不再恢復（隨即轉場）
         _voiceSeq.Clear();
         if (_trVoicePlayer != null && IsInstanceValid(_trVoicePlayer)) _trVoicePlayer.Stop();   // 立刻停掉正在播的莉奈語音

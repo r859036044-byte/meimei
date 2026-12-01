@@ -398,7 +398,7 @@ public partial class BathroomRuntime : Node
 
         await ScreenFadeAsync(true, 1f, Colors.Black);
         GD.Print("[Bathroom] Day3_showerLast 播放完畢，前往 TrainingRoom 場景");
-        if (PlayerDataManager.Instance?.R18ContentEnabled == true)
+        if (PlayerDataManager.Instance?.ModeBEnabled == true)
         {
             TrainingRoomRuntime.PendingDay3First = true;
             await SceneLoader.GoToAsync(this, "res://Scenes/TrainingRoom.tscn");

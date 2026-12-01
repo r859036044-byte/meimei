@@ -23,7 +23,7 @@ public partial class TrainingRoomRuntime
     {
         if (!TutorialPending) return;
         TutorialPending = false;
-        if (BratR18 || DemoMode.Enabled) return;   // 只有全年齡版有教學
+        if (BratModeB || DemoMode.Enabled) return;   // 只有全年齡版有教學
         _tutWaiting = true; _tutT0 = (long)Time.GetTicksMsec();
     }
 

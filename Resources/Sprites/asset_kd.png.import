@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cfpx7hm4teluc"
-path="res://.godot/imported/linai butt.png-57589aed241e68b750952ed88a2d8b10.ctex"
+uid="uid://dpbchfn82tqrl"
+path="res://.godot/imported/asset_kd.png-8d10f78dd3246ee28d5b02c731539235.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Character/linai butt.png"
-dest_files=["res://.godot/imported/linai butt.png-57589aed241e68b750952ed88a2d8b10.ctex"]
+source_file="res://Resources/Sprites/asset_kd.png"
+dest_files=["res://.godot/imported/asset_kd.png-8d10f78dd3246ee28d5b02c731539235.ctex"]
 
 [params]
 

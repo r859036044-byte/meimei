@@ -887,17 +887,17 @@ public partial class NovelReader : Node
         ageCheck.AddThemeFontSizeOverride("font_size", 20);
         foreach (var cn in new[] { "font_color", "font_pressed_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color", "font_disabled_color" })
             ageCheck.AddThemeColorOverride(cn, new Color("79475f"));
-        ageCheck.ButtonPressed = !(PlayerDataManager.Instance?.R18ContentEnabled ?? false);
+        ageCheck.ButtonPressed = !(PlayerDataManager.Instance?.ModeBEnabled ?? false);
         ageCheck.Toggled += on =>
         {
             var trRoom = TrainingRoomRuntime.Current;
             if (trRoom != null)
             {   // 在調教室切換全年齡／R18：要重新開始這一天，先問玩家確定（確定了才真的切）
                 ageCheck.SetPressedNoSignal(!on);
-                trRoom.RequestAgeSwitch(toR18: on ? false : true);
+                trRoom.RequestAgeSwitch(toModeB: on ? false : true);
                 return;
             }
-            PlayerDataManager.Instance?.SetR18(!on);
+            PlayerDataManager.Instance?.SetModeB(!on);
             SettingsManager.Instance?.Save();
         };
         ageCheck.Visible = !DemoMode.Enabled && !AllAgesBuild.Enabled;   // 試玩版：不讓玩家選擇是否全年齡

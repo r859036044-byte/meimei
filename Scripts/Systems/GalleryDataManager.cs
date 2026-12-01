@@ -31,7 +31,7 @@ public partial class GalleryDataManager : Node
     private readonly bool[] _aaEndings = new bool[AAEndingCount + 1];
 
     /// <summary>目前是否為全年齡模式（設定裡的全年齡開關）。圖鑒、分支、樹狀圖依此切換</summary>
-    public static bool AllAgesMode => !(PlayerDataManager.Instance?.R18ContentEnabled ?? false);
+    public static bool AllAgesMode => !(PlayerDataManager.Instance?.ModeBEnabled ?? false);
 
     private const string FilePath = "user://gallery.json";
 

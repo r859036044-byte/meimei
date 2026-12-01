@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://sdhgncxhv87h"
-path="res://.godot/imported/小穴.png-96bc711b27fa90874450854d06b9f4a3.ctex"
+uid="uid://b57c43epc8fxo"
+path="res://.godot/imported/asset_p0.png-921d7a12269a24c8e82bf786d086ce1a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Sprites/小穴.png"
-dest_files=["res://.godot/imported/小穴.png-96bc711b27fa90874450854d06b9f4a3.ctex"]
+source_file="res://Resources/Sprites/asset_p0.png"
+dest_files=["res://.godot/imported/asset_p0.png-921d7a12269a24c8e82bf786d086ce1a.ctex"]
 
 [params]
 

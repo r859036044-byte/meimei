@@ -9,7 +9,7 @@ using System;
 /// - 全解鎖模式：純顯示層開關，只影響 GalleryDataManager 的查詢結果，
 ///   不會動到玩家真實存檔，可以隨時開關。
 /// - R18/全年齡：原本在主選單上的按鈕搬進這裡，邏輯還是呼叫
-///   PlayerDataManager.SetR18()，行為完全不變，只是換了個入口。
+///   PlayerDataManager.SetModeB()，行為完全不變，只是換了個入口。
 /// - 視窗本身不是全螢幕遮罩，而是一個可以自由拖動的浮動小視窗：
 ///   拖動標題列即可移動位置，不會擋住底下遊戲畫面其他地方的操作。
 /// </summary>
@@ -19,9 +19,9 @@ public partial class DevToolPanel : Control
 
     Control _window;
     Label _unlockStatusLabel;
-    Label _r18StatusLabel;
+    Label _modeBStatusLabel;
     Button _unlockToggleBtn;
-    Button _r18ToggleBtn;
+    Button _modeBToggleBtn;
     Label _msgLabel;
 
     bool _dragging;
@@ -111,19 +111,19 @@ public partial class DevToolPanel : Control
         if (!AllAgesBuild.Enabled)
         {
             // ── R18 / 全年齡（原主選單按鈕搬過來，邏輯不變）──────────────
-            _r18ToggleBtn = MakeButton("", () =>
+            _modeBToggleBtn = MakeButton("", () =>
             {
                 var pdm = PlayerDataManager.Instance;
                 if (pdm == null) { SetMsg("找不到 PlayerDataManager", false); return; }
-                pdm.ToggleR18();
+                pdm.ToggleModeB();
                 SettingsManager.Instance?.Save();
-                RefreshR18Display();
+                RefreshModeBDisplay();
             });
-            content.AddChild(_r18ToggleBtn);
+            content.AddChild(_modeBToggleBtn);
 
-            _r18StatusLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
-            _r18StatusLabel.AddThemeFontSizeOverride("font_size", 14);
-            content.AddChild(_r18StatusLabel);
+            _modeBStatusLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+            _modeBStatusLabel.AddThemeFontSizeOverride("font_size", 14);
+            content.AddChild(_modeBStatusLabel);
 
             // ── 進入房間指令（略過正常流程，直接切到訓練室場景，並自動打開 F1 表情測試面板，
             //    對應 Unity 版「進去房間就能立刻用 DEV 工具」的除錯體驗）────────────────────
@@ -149,7 +149,7 @@ public partial class DevToolPanel : Control
         content.AddChild(MakeButton("關閉（F9 可再打開）", ClosePanel));
 
         RefreshUnlockDisplay();
-        RefreshR18Display();
+        RefreshModeBDisplay();
 
         // 視窗定位：記得上次拖動的位置，第一次開則置中
         CallDeferred(nameof(PositionWindow));
@@ -249,14 +249,14 @@ public partial class DevToolPanel : Control
         _unlockStatusLabel.AddThemeColorOverride("font_color", on ? new Color("4f9a68") : new Color("a7778e"));
     }
 
-    void RefreshR18Display()
+    void RefreshModeBDisplay()
     {
-        if (_r18ToggleBtn == null || _r18StatusLabel == null) return;   // 全年齡版沒建立這兩個控制項
-        bool on = PlayerDataManager.Instance?.R18ContentEnabled ?? false;
-        _r18ToggleBtn.Text = on ? "R18：開啟中（點擊切換為全年齡）" : "全年齡：開啟中（點擊切換為 R18）";
-        StyleToggle(_r18ToggleBtn, on);
-        _r18StatusLabel.Text = on ? "目前顯示：R18 成人內容" : "目前顯示：全年齡（已遮蔽成人內容）";
-        _r18StatusLabel.AddThemeColorOverride("font_color", on ? new Color("c0607a") : new Color("a7778e"));
+        if (_modeBToggleBtn == null || _modeBStatusLabel == null) return;   // 全年齡版沒建立這兩個控制項
+        bool on = PlayerDataManager.Instance?.ModeBEnabled ?? false;
+        _modeBToggleBtn.Text = on ? "R18：開啟中（點擊切換為全年齡）" : "全年齡：開啟中（點擊切換為 R18）";
+        StyleToggle(_modeBToggleBtn, on);
+        _modeBStatusLabel.Text = on ? "目前顯示：R18 成人內容" : "目前顯示：全年齡（已遮蔽成人內容）";
+        _modeBStatusLabel.AddThemeColorOverride("font_color", on ? new Color("c0607a") : new Color("a7778e"));
     }
 
     static void StyleToggle(Button btn, bool on)

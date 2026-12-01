@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bht3tsjfas1b3"
-path="res://.godot/imported/mg_jiji.png-d9a8e24fe8c81415f1fa682d786f209e.ctex"
+uid="uid://c64dvdp3blsh"
+path="res://.godot/imported/asset_k1.png-385c13f1dc0e4b84fb61aec1ae7ee6e2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/MG/mg_jiji.png"
-dest_files=["res://.godot/imported/mg_jiji.png-d9a8e24fe8c81415f1fa682d786f209e.ctex"]
+source_file="res://Resources/Sprites/asset_k1.png"
+dest_files=["res://.godot/imported/asset_k1.png-385c13f1dc0e4b84fb61aec1ae7ee6e2.ctex"]
 
 [params]
 

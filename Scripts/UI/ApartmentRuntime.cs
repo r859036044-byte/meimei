@@ -654,7 +654,7 @@ public partial class ApartmentRuntime : Node
         _panel.Visible = false;
         await ScreenFadeAsync(true, 1f, Colors.Black);
         GD.Print("[Apartment] Day2_Start 播放完畢，前往 TrainingRoom 場景");
-        if (PlayerDataManager.Instance?.R18ContentEnabled == true)
+        if (PlayerDataManager.Instance?.ModeBEnabled == true)
         {
             TrainingRoomRuntime.PendingDay2First = true;
             await SceneLoader.GoToAsync(this, "res://Scenes/TrainingRoom.tscn");
@@ -1270,7 +1270,7 @@ public partial class ApartmentRuntime : Node
             if (_panel != null) _panel.Visible = false;
             for (int li = 0; li < DialogueSystem.CG_LAYER_COUNT; li++)
                 if (_cgImages[li] != null) _cgImages[li].Visible = false;
-            if (PlayerDataManager.Instance?.R18ContentEnabled == true)
+            if (PlayerDataManager.Instance?.ModeBEnabled == true)
             {
                 TrainingRoomRuntime.PendingDay2First = true;
                 TaskLogger.Run(SkipFadeAndLoadAsync("TrainingRoom"), "Apartment.SkipFadeAndLoadAsync");

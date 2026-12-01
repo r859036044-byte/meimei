@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cj6n78yfuj0qa"
-path="res://.godot/imported/小穴_M.png-bdd9507c41d07c2bf9b6cb573e18893d.ctex"
+uid="uid://femweylqldtw"
+path="res://.godot/imported/linai_v3.png-4e1734ca7dec92a8bdd759203bf625a0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Sprites/DL/小穴_M.png"
-dest_files=["res://.godot/imported/小穴_M.png-bdd9507c41d07c2bf9b6cb573e18893d.ctex"]
+source_file="res://Resources/Character/linai_v3.png"
+dest_files=["res://.godot/imported/linai_v3.png-4e1734ca7dec92a8bdd759203bf625a0.ctex"]
 
 [params]
 

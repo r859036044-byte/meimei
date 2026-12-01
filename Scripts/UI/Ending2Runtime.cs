@@ -148,7 +148,7 @@ public partial class Ending2Runtime : EndingBaseRuntime
         // 4 個圖層（由下到上）
         MakeMGLayer("MG_底",   "MG/mg_bottom", Vector2.Zero,
                     out _);
-        MakeMGLayer("MG_雞雞", "MG/mg_jiji",
+        MakeMGLayer("MG_雞雞", "MG/mg_a01",
                     new Vector2(_jijiMGOffX, -_jijiMGY),   // Godot Y 軸翻轉
                     out var jijiTR);
         _jijiLayer = jijiTR;

@@ -39,7 +39,7 @@ public partial class TrainingRoomRuntime
     /// <summary>全年齡模式只開放摸頭／蓋被子／捏臉（可關掉方便在 R18 下測試全年齡）。</summary>
     [Export] public bool AllAgesRestrict = true;
     [Export(PropertyHint.Range, "0.05,1,0.01")] public float AllAgesHemStretchFrac = 0.3f;   // 全年齡：衣服最底下這個比例會往下拉長
-    [Export(PropertyHint.Range, "0,600,1")] public float R18HemStretchPx = 0f;                 // R18：衣服最底下（同上比例）往下拉長多少 px（0＝不拉長，維持原樣）
+    [Export(PropertyHint.Range, "0,600,1")] public float ModeBHemStretchPx = 0f;                 // R18：衣服最底下（同上比例）往下拉長多少 px（0＝不拉長，維持原樣）
     [Export(PropertyHint.Range, "0,600,1")] public float AllAgesHemStretchPx = 300f;          // 全年齡：往下拉長多少 px
 
     static readonly string[] PinchLayerNames =
@@ -84,7 +84,7 @@ void fragment() {
     Vector2 _pinchGrab, _pinchOff, _pinchVel;
     Rect2 _pinchFaceUV = new Rect2(0f, 0f, 0f, 0f); bool _pinchScanned;
 
-    bool AllAgesLocked => AllAgesRestrict && PlayerDataManager.Instance?.R18ContentEnabled != true;
+    bool AllAgesLocked => AllAgesRestrict && PlayerDataManager.Instance?.ModeBEnabled != true;
 
     void PinchScan()
     {

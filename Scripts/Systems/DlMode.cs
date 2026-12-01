@@ -26,12 +26,12 @@ public static class DlMode
     public static bool Enabled => _cached ??= DefaultEnabled || DemoMode.Enabled || OS.HasFeature("dl");
 
     // 有馬賽克版的圖（Sprites/ 底下的檔名，不含副檔名）
-    static readonly string[] MosaicSprites = { "雞雞", "xiaoxuekai", "xiaoxuekaishang", "xiaoxuekai2", "xiaoxuekaidi", "小穴_M" };
+    static readonly string[] MosaicSprites = { "asset_p1", "asset_k1", "asset_ks", "asset_k2", "asset_kd", "asset_km" };
 
     static bool HasMosaic(string name) =>
         Array.IndexOf(MosaicSprites, name) >= 0 && ResourceLoader.Exists("res://Resources/Sprites/DL/" + name + ".png");
 
-    /// <summary>給 ResourceHelper.LoadTexAny 用的相對路徑（不含副檔名），例如 "Sprites/雞雞"。DL 開啟且有馬賽克版就回傳 "Sprites/DL/雞雞"，否則原樣回傳。</summary>
+    /// <summary>給 ResourceHelper.LoadTexAny 用的相對路徑（不含副檔名），例如 "Sprites/asset_p1"。DL 開啟且有馬賽克版就回傳 "Sprites/DL/asset_p1"，否則原樣回傳。</summary>
     public static string Resolve(string relPath)
     {
         if (!Enabled || string.IsNullOrEmpty(relPath) || !relPath.StartsWith("Sprites/")) return relPath;

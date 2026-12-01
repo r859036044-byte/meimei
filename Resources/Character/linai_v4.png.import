@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b2i4gw8a4leru"
-path="res://.godot/imported/小穴水.png-a19eea43fb978e1852aa140a869eda7b.ctex"
+uid="uid://ds7sp4l6u748"
+path="res://.godot/imported/linai_v4.png-66fc7b8c7b8eaa8f0eba2ebe5ea3779c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Sprites/小穴水.png"
-dest_files=["res://.godot/imported/小穴水.png-a19eea43fb978e1852aa140a869eda7b.ctex"]
+source_file="res://Resources/Character/linai_v4.png"
+dest_files=["res://.godot/imported/linai_v4.png-66fc7b8c7b8eaa8f0eba2ebe5ea3779c.ctex"]
 
 [params]
 

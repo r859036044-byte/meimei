@@ -32,15 +32,15 @@ public partial class MainMenuRuntime : Control
         if (pdm != null)
         {
             System.Action<bool> onToggled = _ => RefreshMiniGameEntry();
-            pdm.OnR18Toggled += onToggled;
-            b.TreeExiting += () => pdm.OnR18Toggled -= onToggled;
+            pdm.OnModeBToggled += onToggled;
+            b.TreeExiting += () => pdm.OnModeBToggled -= onToggled;
         }
     }
 
     void RefreshMiniGameEntry()
     {
         if (_btnMiniGame == null || !IsInstanceValid(_btnMiniGame)) return;
-        bool allAges = !(PlayerDataManager.Instance?.R18ContentEnabled ?? false);
+        bool allAges = !(PlayerDataManager.Instance?.ModeBEnabled ?? false);
         _btnMiniGame.Visible = MiniGameEntryVisible && !allAges;
     }
 

@@ -17,7 +17,7 @@ public partial class PlayerDataManager : Node
     //  ① 全域開關
     // ═══════════════════════════════════════════════════════════
     /// <summary>R18 成人內容總開關；關閉後遮蔽所有成人相關畫面與 H 邏輯</summary>
-    public bool R18ContentEnabled { get; set; } = DemoMode.Enabled; // 預設全年齡；R18 需在設定中手動開啟（試玩版預設 R18）
+    public bool ModeBEnabled { get; set; } = DemoMode.Enabled; // 預設全年齡；R18 需在設定中手動開啟（試玩版預設 R18）
 
     // ═══════════════════════════════════════════════════════════
     //  ② 玩家差分開關（影響劇情、CG、對話分支）
@@ -349,7 +349,7 @@ public partial class PlayerDataManager : Node
     public Action        OnOrgasmTrigger;
     public Action        OnDefeat;
     public Action        OnVirginityLost;
-    public Action<bool>  OnR18Toggled;
+    public Action<bool>  OnModeBToggled;
 
     // ═══════════════════════════════════════════════════════════
     //  生命週期
@@ -366,8 +366,8 @@ public partial class PlayerDataManager : Node
         // 讀取全年齡/R18 設定（SettingsManager 比本節點先載入，所以由這裡自己讀；預設 false = 全年齡）
         var _cfg = new ConfigFile();
         if (_cfg.Load("user://settings.cfg") == Error.Ok)
-            R18ContentEnabled = (bool)_cfg.GetValue("game", "r18", DemoMode.Enabled);
-        if (AllAgesBuild.Enabled) R18ContentEnabled = false;   // Steam 全年齡版：強制全年齡
+            ModeBEnabled = (bool)_cfg.GetValue("game", "r18", DemoMode.Enabled);
+        if (AllAgesBuild.Enabled) ModeBEnabled = false;   // Steam 全年齡版：強制全年齡
 
         _rng.Randomize();
 
@@ -387,7 +387,7 @@ public partial class PlayerDataManager : Node
     public override void _Process(double delta)
     {
         // R18 關閉時跳過所有 H 邏輯
-        if (!R18ContentEnabled) return;
+        if (!ModeBEnabled) return;
 
         float dt = (float)delta;
         TickDesire(dt);
@@ -664,7 +664,7 @@ public partial class PlayerDataManager : Node
     /// <summary>開始 H 行為</summary>
     public void StartHAction(bool isInsert = false, bool isOtherPartner = false)
     {
-        if (!R18ContentEnabled) return;
+        if (!ModeBEnabled) return;
         IsInserted  = isInsert;
         IsHappening = true;
         _hTimer     = 0f;
@@ -739,14 +739,14 @@ public partial class PlayerDataManager : Node
     // ═══════════════════════════════════════════════════════════
     //  開關
     // ═══════════════════════════════════════════════════════════
-    public void SetR18(bool enabled)
+    public void SetModeB(bool enabled)
     {
         if (AllAgesBuild.Enabled) enabled = false;   // Steam 全年齡版：不可切 R18
-        R18ContentEnabled = enabled;
-        OnR18Toggled?.Invoke(enabled);
+        ModeBEnabled = enabled;
+        OnModeBToggled?.Invoke(enabled);
     }
 
-    public void ToggleR18() => SetR18(!R18ContentEnabled);
+    public void ToggleModeB() => SetModeB(!ModeBEnabled);
 
     // ═══════════════════════════════════════════════════════════
     //  輔助工具

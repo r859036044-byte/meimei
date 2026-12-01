@@ -50,8 +50,6 @@ custom_bind_ip=""
 port_override_enabled=false
 port_override=6550
 
-[gui]
-
 [input]
 
 ui_accept={

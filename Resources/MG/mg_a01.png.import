@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpbchfn82tqrl"
-path="res://.godot/imported/xiaoxuekaidi.png-3a525aa7b768ea48130a433fd3d251cc.ctex"
+uid="uid://bht3tsjfas1b3"
+path="res://.godot/imported/mg_a01.png-9a05f566ccb42d0eb57a747d174ed930.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Sprites/xiaoxuekaidi.png"
-dest_files=["res://.godot/imported/xiaoxuekaidi.png-3a525aa7b768ea48130a433fd3d251cc.ctex"]
+source_file="res://Resources/MG/mg_a01.png"
+dest_files=["res://.godot/imported/mg_a01.png-9a05f566ccb42d0eb57a747d174ed930.ctex"]
 
 [params]
 

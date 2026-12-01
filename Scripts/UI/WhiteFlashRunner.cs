@@ -94,7 +94,7 @@ public partial class WhiteFlashRunner : Node
         EnsureReader();
         _panel.Visible = true;
 
-        bool isR18 = PlayerDataManager.Instance?.R18ContentEnabled ?? false;
+        bool isModeB = PlayerDataManager.Instance?.ModeBEnabled ?? false;
 
         int activeChoice = 0; // 這個播放器沒有選擇框 UI，遇到 choice 一律走第一個選項
 
@@ -107,7 +107,7 @@ public partial class WhiteFlashRunner : Node
             if (!string.IsNullOrEmpty(line.branchStart))
             {
                 string b = line.branchStart.Trim();
-                bool shouldSkip = (!isR18 && b == "r18") || (isR18 && b == "allAges");
+                bool shouldSkip = (!isModeB && b == "r18") || (isModeB && b == "allAges");
                 if (shouldSkip) _i = DialogueSystem.FindBranchEnd(data.Lines, _i);
                 continue; // branchStart 本身是純控制標記，不渲染台詞
             }

@@ -183,7 +183,7 @@ public partial class LivingRoomRuntime : Node
         if (PendingDay3)
         {
             PendingDay3 = false;
-            if (!pdm.R18ContentEnabled && night >= 2)
+            if (!pdm.ModeBEnabled && night >= 2)
             {   // 全年齡：第 2 晚調教室結束後，直接播隔天早上的全年齡結局（Day3_Start，由第 2 晚結束時的心情／雌小鬼值決定，變數已在離開調教室時寫好）。
                 // 第三天不能有 R18 的東西：不走「魚夢早晨」摸胸版（Day3_Morning_Touch）、不走第三天時機挑戰小遊戲、不走 R18 的結局判定（DetermineEndingAsync）
                 NormalizeAAEndingVars();
@@ -221,7 +221,7 @@ public partial class LivingRoomRuntime : Node
                     await PlayDialogueAsync("NothingRoute/Day2startday");
 
                 await PlayDialogueAsync("NothingRoute/Day2_Start3");
-                if (PlayerDataManager.Instance?.R18ContentEnabled == true)
+                if (PlayerDataManager.Instance?.ModeBEnabled == true)
                 {
                     TrainingRoomRuntime.PendingDay3First = true;
                     await ScreenFadeAsync(true, 1f, Colors.Black);
@@ -245,7 +245,7 @@ public partial class LivingRoomRuntime : Node
             MarkDialoguePlayed("PrologueLast");
             _gotoAllAges = null;
             // 全年齡：第 2 晚蓋不蓋被子不再讓玩家選，由心情／雌小鬼值決定（有數值紀錄才自動選；沒有就照原本讓玩家選）
-            if (!(PlayerDataManager.Instance?.R18ContentEnabled ?? false) && (PlayerDataManager.Instance?.GetDialogueVar("BratInit") ?? 0) != 0)
+            if (!(PlayerDataManager.Instance?.ModeBEnabled ?? false) && (PlayerDataManager.Instance?.GetDialogueVar("BratInit") ?? 0) != 0)
             {
                 var pd = PlayerDataManager.Instance;
                 _forcedChoice = StoryTreeData.AAEndingPath(StoryTreeData.PickAAEndingByStats(pd.GetDialogueVar("Mood"), pd.GetDialogueVar("Brat"))).d2Cover ? 0 : 1;   // 0＝蓋被子、1＝不蓋
@@ -507,7 +507,7 @@ public partial class LivingRoomRuntime : Node
     static void NormalizeAAEndingVars()
     {
         var pdm = PlayerDataManager.Instance;
-        if (pdm == null || pdm.R18ContentEnabled) return;
+        if (pdm == null || pdm.ModeBEnabled) return;
         if (pdm.GetDialogueVar("day1_blanket") > 0 && pdm.GetDialogueVar("day2_noBlanket") > 0)
         {
             pdm.AddDialogueVar("day1_noBlanket", 1 - pdm.GetDialogueVar("day1_noBlanket"));
@@ -543,7 +543,7 @@ public partial class LivingRoomRuntime : Node
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
 
-        bool isR18 = PlayerDataManager.Instance?.R18ContentEnabled ?? false;
+        bool isModeB = PlayerDataManager.Instance?.ModeBEnabled ?? false;
         int activeChoice = -1; // 最近一次選擇框的結果（0 起算）
 
         for (int _i = 0; _i < data.Lines.Count; _i++)
@@ -556,7 +556,7 @@ public partial class LivingRoomRuntime : Node
             if (!string.IsNullOrEmpty(line.branchStart))
             {
                 string b = line.branchStart.Trim();
-                bool shouldSkip = (!isR18 && b == "r18") || (isR18 && b == "allAges");
+                bool shouldSkip = (!isModeB && b == "r18") || (isModeB && b == "allAges");
                 if (shouldSkip) _i = DialogueSystem.FindBranchEnd(data.Lines, _i);
                 continue; // branchStart 本身是純控制標記，不渲染台詞
             }
@@ -603,9 +603,9 @@ public partial class LivingRoomRuntime : Node
                 await WaitTitleClickAsync(line.autoNext);
                 await FadeOutEndTitleAsync();
                 // 全年齡結局（有 endNo）：解鎖全年齡圖鑒，這條路線到此結束
-                if ((!isR18 || _mesugakiRun) && line.endNo > 0)
+                if ((!isModeB || _mesugakiRun) && line.endNo > 0)
                 {
-                    if (!_aaReplay && !isR18) GalleryDataManager.Instance?.UnlockAAEnding(line.endNo);   // R18 不解鎖全年齡圖鑒
+                    if (!_aaReplay && !isModeB) GalleryDataManager.Instance?.UnlockAAEnding(line.endNo);   // R18 不解鎖全年齡圖鑒
                     _aaEndingDone = true;
                     break;
                 }
@@ -615,7 +615,7 @@ public partial class LivingRoomRuntime : Node
             // { "gotoIfAllAges": "Day3/Day3_Start" } → 全年齡模式：結束目前文本，之後改播指定文本
             if (!string.IsNullOrEmpty(line.gotoIfAllAges))
             {
-                if (!isR18) { _gotoAllAges = line.gotoIfAllAges.Trim(); break; }
+                if (!isModeB) { _gotoAllAges = line.gotoIfAllAges.Trim(); break; }
                 continue;
             }
 
@@ -1265,7 +1265,7 @@ public partial class LivingRoomRuntime : Node
         }
         if (_spineChar == null || !_spineChar.EnsureLoaded()) return;
         string outfit = !string.IsNullOrWhiteSpace(l.chOutfit) ? l.chOutfit : l.chSkin;
-        if (Spine18PlusOutfit && outfit != null && outfit.Trim() == "sleep" && (PlayerDataManager.Instance?.R18ContentEnabled ?? false)) outfit = "sleep2";
+        if (Spine18PlusOutfit && outfit != null && outfit.Trim() == "sleep" && (PlayerDataManager.Instance?.ModeBEnabled ?? false)) outfit = "sleep2";
         _spineChar.Apply(outfit, l.chHair, l.chSocks, l.chFace, l.chAnim);
 
         if (_spineChar.Visible && _charBodyImage.Modulate.A > 0.01f) return;   // 已經在畫面上：只換外觀，不重新淡入

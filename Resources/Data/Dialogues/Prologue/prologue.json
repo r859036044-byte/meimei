@@ -444,7 +444,7 @@
       "branchEnd": true
     },
     {
-      "branchStart": "r18"
+      "branchStart": "modeB"
     },
     {
       "speaker": "男主（內心）",
@@ -735,7 +735,7 @@
       "text": "妹妹到底是經歷了什麼，莉奈才會從那個純真可愛的小天使，墮落成這種滿嘴髒話的太妹？那種完全不把長輩放在眼裡的態度，真的讓人火大..."
     },
     {
-      "branchStart": "r18"
+      "branchStart": "modeB"
     },
     {
       "speaker": "男主（內心）",
@@ -758,7 +758,7 @@
       "fadeoutBlack": "60, 1"
     },
     {
-      "branchStart": "r18"
+      "branchStart": "modeB"
     },
     {
       "fadein": "60",
@@ -983,7 +983,7 @@
       "branchEnd": true
     },
     {
-      "r18Only": true,
+      "modeBOnly": true,
       "speaker": "男主（內心）",
       "text": "雖然剛才被那樣辱罵，但我還是想試著跟她溝通，但是完全不行啊…那個整天黏著我的可愛妹妹，居然變成了這種滿嘴髒話的太妹...座也沒有坐姿"
     },
@@ -1021,7 +1021,7 @@
       "branchEnd": true
     },
     {
-      "branchStart": "r18"
+      "branchStart": "modeB"
     },
     {
       "speaker": "男主（內心）",
@@ -1608,7 +1608,7 @@
       "branchEnd": true
     },
     {
-      "branchStart": "r18"
+      "branchStart": "modeB"
     },
     {
       "food": "0",
@@ -1898,7 +1898,7 @@
       "branchEnd": true
     },
     {
-      "branchStart": "r18"
+      "branchStart": "modeB"
     },
     {
       "speaker": "男主（內心）",

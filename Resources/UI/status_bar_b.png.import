@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rklk71hpa06s"
-path="res://.godot/imported/xiaoxuekaishang.png-0732a9ce4a8d1f7678ca8dfa8f848588.ctex"
+uid="uid://c1q3o2two8ps8"
+path="res://.godot/imported/status_bar_b.png-f75bbafb9fc72bc945b4d9bc07169144.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/Sprites/DL/xiaoxuekaishang.png"
-dest_files=["res://.godot/imported/xiaoxuekaishang.png-0732a9ce4a8d1f7678ca8dfa8f848588.ctex"]
+source_file="res://Resources/UI/status_bar_b.png"
+dest_files=["res://.godot/imported/status_bar_b.png-f75bbafb9fc72bc945b4d9bc07169144.ctex"]
 
 [params]
 

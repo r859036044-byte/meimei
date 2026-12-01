@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c1q3o2two8ps8"
-path="res://.godot/imported/H狀態欄.png-830f38d5b86db25fadc409a10fed6fa4.ctex"
+uid="uid://cs423bit6s1f2"
+path="res://.godot/imported/asset_ks.png-f41fa152bfd8953ec416794ecba89a34.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Resources/UI/H狀態欄.png"
-dest_files=["res://.godot/imported/H狀態欄.png-830f38d5b86db25fadc409a10fed6fa4.ctex"]
+source_file="res://Resources/Sprites/asset_ks.png"
+dest_files=["res://.godot/imported/asset_ks.png-f41fa152bfd8953ec416794ecba89a34.ctex"]
 
 [params]
 

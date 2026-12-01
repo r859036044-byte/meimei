@@ -227,7 +227,7 @@ public partial class MainMenuRuntime : Control
 
 		string outfit = !string.IsNullOrWhiteSpace(l.chOutfit) ? l.chOutfit : l.chSkin;
 		// sleep＝12+（全年齡睡衣，不透）、sleep2＝18+（R18 睡衣，半透明）：劇本一律寫 sleep，R18 開著時自動換成 sleep2
-		if (Spine18PlusOutfit && outfit != null && outfit.Trim() == "sleep" && (PlayerDataManager.Instance?.R18ContentEnabled ?? false)) outfit = "sleep2";
+		if (Spine18PlusOutfit && outfit != null && outfit.Trim() == "sleep" && (PlayerDataManager.Instance?.ModeBEnabled ?? false)) outfit = "sleep2";
 		_spineChar.Apply(outfit, l.chHair, l.chSocks, l.chFace, l.chAnim);
 
 		// 已經在畫面上 → 只換外觀，不重新淡入
@@ -895,14 +895,14 @@ public partial class MainMenuRuntime : Control
 		public string fadeoutWhite;  // "fadeout white": "幀數" → 白屏
 		public string fadein;        // 非空 → 恢復畫面（顏色自動對應上次 fadeout）
 		public float wait;      // 暫停流程（幀數，60幀=1秒）
-		public bool r18Only;    // true → 僅 R18 模式播放（舊欄位，保留相容）
+		public bool modeBOnly;    // true → 僅 R18 模式播放（舊欄位，保留相容）
 		public string branchStart;   // "r18" 或 "allAges" → 分歧段落開始
 		public bool branchEnd;       // true → 分歧段落結束
 		public string addVar;         // 非空 → 該劇情變數 +1（純控制行）
 		public string varStart;       // 非空 → 變數 >0 才播放此段，否則跳到 varEnd
 		public bool varEnd;          // true → 變數條件段落結束
 		public string gotoIfAllAges; // 非空 → 全年齡模式時跳到指定場景（而非預設目標）
-		public string gotoIfR18;     // 非空 → R18 模式時跳到指定場景（而非預設目標）
+		public string gotoIfModeB;     // 非空 → R18 模式時跳到指定場景（而非預設目標）
 		public string stopAndGoto;   // 非空 → 劇情播到這一行就停，直接前往這個場景（後面的文本保留但不播；拿掉這一行就恢復）
 		// 選擇框分歧：{ "choice": ["A","B"] } → 顯示選擇框；
 		// 之後用 { "optionStart": 0 } ... { "optionEnd": true } 包住對應選項的劇情
