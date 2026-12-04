@@ -58,14 +58,19 @@ public partial class GalleryScreen : Control
         "Ending18",  // E18 沉迷於主從遊戲的兄妹
     };
 
+    // R18 分支：每晚 5 種（什麼都不做／摸了／高潮／插入／插入高潮），順序固定；解鎖在 TrainingRoomRuntime.Dialogue.cs UnlockModeBBranch
     public static readonly (string id, string label, string night)[] BranchDefs =
     {
-        ("night1_idle",   "什麼都不做", "第１晚"),
-        ("night1_touch",  "摸　　了",   "第１晚"),
-        ("night1_orgasm", "高　　潮",   "第１晚"),
-        ("night2_idle",   "什麼都不做", "第２晚"),
-        ("night2_touch",  "摸　　了",   "第２晚"),
-        ("night2_orgasm", "高　　潮",   "第２晚"),
+        ("night1_idle",         "什麼都不做", "第１晚"),
+        ("night1_touch",        "摸　　了",   "第１晚"),
+        ("night1_orgasm",       "高　　潮",   "第１晚"),
+        ("night1_insert",       "插　　入",   "第１晚"),
+        ("night1_insertOrgasm", "插入高潮",   "第１晚"),
+        ("night2_idle",         "什麼都不做", "第２晚"),
+        ("night2_touch",        "摸　　了",   "第２晚"),
+        ("night2_orgasm",       "高　　潮",   "第２晚"),
+        ("night2_insert",       "插　　入",   "第２晚"),
+        ("night2_insertOrgasm", "插入高潮",   "第２晚"),
     };
 
     public static readonly (string id, string label)[] CgDefs =

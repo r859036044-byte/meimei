@@ -25,6 +25,7 @@ public partial class TrainingRoomRuntime : Node
         SnapshotDayStart();   // 記下進房間時的狀態（AgeSwitch.cs：切換版本時重新開始這一天用）
         StoryPlaying = false;   // 進入 troom（含第二晚）一律解除劇情凍結，機制／音效恢復
 
+        if (TrSandbox.Active) { SandboxPrepare(pdm); return; }   // 小遊戲入口的「調教室（重現情境）」（Sandbox.cs）
         if (SaveLoadHost.PendingDuvetState >= 0)
         {   // 讀檔回來：還原存檔當時的被子狀態（0＝蓋著、1＝踢開）
             DuvetState = AllAgesLocked ? 0 : SaveLoadHost.PendingDuvetState;
@@ -196,6 +197,7 @@ public partial class TrainingRoomRuntime : Node
     public void EndToday()
     {
         if (_endingDay || _timingChallengeActive) return;
+        if (TrSandbox.Active) { SandboxLeave(); return; }
         if (!TissueAllowLeave()) return;   // 精液沒擦乾淨不能離開（Tissue.cs）
         var pdm = PlayerDataManager.Instance;
         if (pdm == null) return;
@@ -253,14 +255,17 @@ public partial class TrainingRoomRuntime : Node
         WriteBlanketVars(pdm, night, covered);
     }
 
-    /// <summary>R18 圖鑒分支：高潮＝今晚高潮過（高潮值滿觸發）；摸了＝有碰到胸或小穴（或舔、或插入）；其餘＝什麼都不做。只記第 1、2 晚。</summary>
+    /// <summary>R18 圖鑒分支：插入高潮／插入＝今晚有插入（有無高潮）；高潮＝今晚高潮過（高潮值滿觸發）；摸了＝有碰到胸或小穴（或舔）；其餘＝什麼都不做。只記第 1、2 晚。</summary>
     void UnlockModeBBranch(PlayerDataManager pdm)
     {
         if (!pdm.ModeBEnabled) return;
         int n = pdm.CurrentNight;
         if (n < 1 || n > 2) return;
-        string kind = (pdm.TodayTouchedOrgasm || pdm.TodayInsertOrgasm) ? "orgasm"
-                    : (pdm.TodayTouchedChestHole || pdm.TodayInserted) ? "touch" : "idle";
+        // 插入獨立成兩個分支（插入／插入高潮），其餘照舊
+        string kind = pdm.TodayInsertOrgasm ? "insertOrgasm"
+                    : pdm.TodayInserted ? "insert"
+                    : pdm.TodayTouchedOrgasm ? "orgasm"
+                    : pdm.TodayTouchedChestHole ? "touch" : "idle";
         GalleryDataManager.Instance?.UnlockBranch($"night{n}_{kind}");
         GD.Print($"[Troom] 圖鑒分支解鎖：night{n}_{kind}");
     }

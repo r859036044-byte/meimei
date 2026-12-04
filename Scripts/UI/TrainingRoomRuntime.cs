@@ -48,6 +48,7 @@ public partial class TrainingRoomRuntime : Node
 		GD.Print($"[TRLoad] _Ready 全部完成 {swLoad_.ElapsedMilliseconds} ms");
 		TaskLogger.Run(FadeInAsync(), "TrainingRoom.FadeInAsync");
 		ApplyHandCursor();
+		SandboxApply();   // 小遊戲入口的沙盒情境（Sandbox.cs）
 
 		SetProcess(true);
 	}
@@ -89,6 +90,7 @@ public partial class TrainingRoomRuntime : Node
 	public override void _ExitTree()
 	{
 		if (Current == this) Current = null;
+		TrSandbox.End();   // 沙盒模式離開：劇情數值還原（TrSandbox.cs）
 		RestorePauseOnExit();   // 暫停中離開場景：先還原暫停（Pause.cs）
 		// 離開調教房（切換場景／這個節點被移除）時，把游標改回系統預設，
 		// 不要讓手形游標殘留到其他場景（例如小說對話畫面）。
@@ -101,6 +103,8 @@ public partial class TrainingRoomRuntime : Node
 		if (_storyFrozen) return;   // 男主劇情播放中：整個 TR 的動作全部停住（Dialogue.cs BeginStoryFreezeAsync）
 
 		UpdateDuvet();   // 被子位置／配色／折疊參數（Inspector 可即時調）
+		UpdateEyeSemen();   // 精液在眼睛上就閉眼，擦乾淨才睜開（Effects.cs）
+		ClothOffUpdate(dt);   // 衣服長按脫掉／穿回（ClothOff.cs）
 		UpdateClothAlpha();   // 衣物不透明度（Inspector 可即時調）
 		PinchProcess(dt);   // 捏臉回彈＋全年齡鎖（Pinch.cs）
 		UpdateClimaxHud();

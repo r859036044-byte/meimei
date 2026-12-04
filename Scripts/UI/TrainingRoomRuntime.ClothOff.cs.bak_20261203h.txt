@@ -1,0 +1,182 @@
+using Godot;
+
+/// <summary>TrainingRoomRuntime — 衣服長按脫掉／穿回：
+///  衣服模式（👗）下，在衣服上按住不動 ClothLongPressSec 秒 → 滑鼠旁出現「脫掉」氣泡，按氣泡就把衣服脫下來，
+///  衣服會出現在床的左邊；同樣長按左邊的衣服 → 出現「穿回去」氣泡，按下去就穿回去。
+///  脫掉時只是把「衣服／左帶／右帶／蝴蝶結2」圖層藏起來，其他系統不用動。</summary>
+public partial class TrainingRoomRuntime
+{
+    [ExportGroup("衣服：長按脫掉／穿回")]
+    [Export] public bool ClothOffEnabled = true;
+    [Export(PropertyHint.Range, "0.2,3,0.05")] public float ClothLongPressSec = 0.7f;   // 按住不動多久出現氣泡（秒）
+    [Export] public float ClothLongPressMovePx = 10f;                                    // 按住期間移動超過這麼多 px 就不算長按（拖衣擺時不會誤觸）
+    [Export] public float ClothBubbleHoldSec = 3f;                                       // 氣泡沒按會自己收掉的時間（秒）
+    [Export] public Vector2 ClothBedUV = new Vector2(0.25f, 0.62f);                     // 脫下來的衣服放在床上的位置（背景 UV，0~1；左邊）
+    [Export] public Vector2 ClothBedOffsetPx = Vector2.Zero;                             // 微調（畫布 px）
+    [Export] public float ClothBedScale = 0.45f;                                         // 床上衣服的大小（1＝跟穿在身上一樣大）
+    [Export] public float ClothBedRotDeg = 10f;                                          // 床上衣服的傾斜角度
+    [Export(PropertyHint.Range, "0,1,0.01")] public float ClothBedAlpha = 0.95f;
+    [Export] public string ClothOffLabel = "脫掉";
+    [Export] public string ClothOnLabel = "穿回去";
+    // 占位，之後再想：莉奈脫衣／穿衣時的台詞
+    [Export] public string[] ClothOffGirlLines = { "咦、咦？衣服…要脫掉嗎…", "等、等一下…好害羞…" };
+    [Export] public string[] ClothOnGirlLines = { "…穿回去了。", "哼，這樣比較安心…" };
+
+    bool _clothOff;
+    TextureRect _clothBed;
+    Image _clothBedImg;
+    Vector2 _clothBedCenterPx;
+    bool _clothHold; float _clothHoldT; Vector2 _clothHoldPos; bool _clothHoldOnBed;
+    Button _clothBubble; float _clothBubbleT; bool _clothBubbleOnBed;
+    static readonly string[] ClothOffLayerNames = { "衣服", "衣服/左帶", "衣服/右帶", "蝴蝶結2" };
+
+    /// <summary>衣服模式的輸入（排在最前面）。回傳 true＝這個事件被用掉（點到氣泡）。長按的判定不吃事件，拖衣擺照常。</summary>
+    bool ClothOffInput(InputEvent e)
+    {
+        if (!ClothOffEnabled || !_dragTool) { ClothOffCancel(); return false; }
+        if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left } mb)
+        {
+            if (mb.Pressed)
+            {
+                if (_clothBubble != null && IsInstanceValid(_clothBubble) && _clothBubble.Visible)
+                {
+                    bool hit = _clothBubble.GetGlobalRect().HasPoint(mb.Position);
+                    bool onBed = _clothBubbleOnBed;
+                    HideClothBubble();
+                    if (hit) { if (onBed) ClothPutOn(); else ClothTakeOff(); return true; }
+                }
+                Vector2 w = ScreenToWorld(mb.Position);
+                if (_clothOff) { if (ClothBedHit(mb.Position)) { _clothHold = true; _clothHoldT = 0f; _clothHoldPos = mb.Position; _clothHoldOnBed = true; } }
+                else if (IsPointOnLayer("衣服", w)) { _clothHold = true; _clothHoldT = 0f; _clothHoldPos = mb.Position; _clothHoldOnBed = false; }
+            }
+            else _clothHold = false;
+        }
+        else if (e is InputEventMouseMotion mm && _clothHold && mm.Position.DistanceTo(_clothHoldPos) > ClothLongPressMovePx) _clothHold = false;
+        return false;
+    }
+
+    void ClothOffCancel() { _clothHold = false; HideClothBubble(); }
+
+    void HideClothBubble() { if (_clothBubble != null && IsInstanceValid(_clothBubble)) _clothBubble.Visible = false; }
+
+    void ShowClothBubble(Vector2 pos, bool onBed)
+    {
+        if (_clothBubble == null || !IsInstanceValid(_clothBubble))
+        {
+            _clothBubble = BratMakeBtn("", () => { });
+            _clothBubble.MouseFilter = Control.MouseFilterEnum.Ignore;   // 點擊由 ClothOffInput 自己判斷（_Input 先吃掉事件，按鈕收不到）
+            _clothBubble.CustomMinimumSize = new Vector2(110f, 40f);
+            _clothBubble.AddThemeFontSizeOverride("font_size", 20);
+            _clothBubble.ZIndex = 100;
+            (UiRoot ?? _canvas).AddChild(_clothBubble);
+        }
+        _clothBubble.Text = I18n.T(onBed ? ClothOnLabel : ClothOffLabel);
+        _clothBubble.Size = _clothBubble.CustomMinimumSize;
+        var vp = GetViewport().GetVisibleRect().Size;
+        _clothBubble.Position = new Vector2(Mathf.Clamp(pos.X - 55f, 4f, vp.X - 114f), Mathf.Clamp(pos.Y - 56f, 4f, vp.Y - 44f));
+        _clothBubble.Visible = true;
+        _clothBubbleT = ClothBubbleHoldSec; _clothBubbleOnBed = onBed;
+    }
+
+    void ClothTakeOff()
+    {
+        if (_clothOff) return;
+        _clothOff = true;
+        _clothBedFresh = true;
+        GD.Print("[Cloth] 衣服脫掉");
+        BratSay(ClothOffGirlLines, false);
+    }
+
+    void ClothPutOn()
+    {
+        if (!_clothOff) return;
+        _clothOff = false;
+        foreach (var n in ClothOffLayerNames)
+            if (Layers.TryGetValue(n, out var c) && c != null) c.Visible = true;
+        GD.Print("[Cloth] 衣服穿回去");
+        BratSay(ClothOnGirlLines, false);
+    }
+
+    bool _clothBedFresh;
+
+    bool ClothBedHit(Vector2 screen)
+    {
+        if (_clothBed == null || !IsInstanceValid(_clothBed) || !_clothBed.Visible || _clothBedImg == null) return false;
+        Vector2 local = _clothBed.GetGlobalTransform().AffineInverse() * screen;
+        int px = (int)(local.X * _clothBedImg.GetWidth() / Mathf.Max(1f, _clothBed.Size.X));
+        int py = (int)(local.Y * _clothBedImg.GetHeight() / Mathf.Max(1f, _clothBed.Size.Y));
+        if (px < 0 || py < 0 || px >= _clothBedImg.GetWidth() || py >= _clothBedImg.GetHeight()) return false;
+        return _clothBedImg.GetPixel(px, py).A > 0.1f;
+    }
+
+    /// <summary>每幀：長按計時、氣泡逾時、脫掉時把衣服圖層藏起來並更新床上的衣服。</summary>
+    void ClothOffUpdate(float dt)
+    {
+        if (_clothHold)
+        {
+            _clothHoldT += dt;
+            if (_clothHoldT >= ClothLongPressSec) { _clothHold = false; ShowClothBubble(_clothHoldPos, _clothHoldOnBed); }
+        }
+        if (_clothBubble != null && IsInstanceValid(_clothBubble) && _clothBubble.Visible)
+        {
+            _clothBubbleT -= dt;
+            if (_clothBubbleT <= 0f || !_dragTool) _clothBubble.Visible = false;
+        }
+        if (!Layers.TryGetValue("衣服", out var cloth) || cloth is not TextureRect ct || ct.Texture == null) return;
+        if (_clothOff)
+        {
+            if (_clothBedFresh || _clothBed == null || !IsInstanceValid(_clothBed)) ClothBedBuild(ct);   // 脫下的那一刻，照穿著時的樣子做一份放到床上
+            foreach (var n in ClothOffLayerNames)
+                if (Layers.TryGetValue(n, out var c) && c != null && c.Visible) c.Visible = false;
+        }
+        if (_clothBed != null && IsInstanceValid(_clothBed)) ClothBedPlace(ct);
+    }
+
+    void ClothBedBuild(TextureRect cloth)
+    {
+        _clothBedFresh = false;
+        if (_clothBed != null && IsInstanceValid(_clothBed)) { _clothBed.GetParent()?.RemoveChild(_clothBed); _clothBed.QueueFree(); }
+        var bg = _canvas?.GetNodeOrNull<Control>("BG");
+        if (bg == null) return;
+        _clothBedImg = cloth.Texture.GetImage();
+        if (_clothBedImg.IsCompressed()) _clothBedImg.Decompress();
+        int w = _clothBedImg.GetWidth(), h = _clothBedImg.GetHeight(), x0 = w, x1 = 0, y0 = h, y1 = 0;
+        for (int y = 0; y < h; y += 4)
+            for (int x = 0; x < w; x += 8)
+                if (_clothBedImg.GetPixel(x, y).A > 0.3f) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        float sx = cloth.Size.X / w, sy = cloth.Size.Y / h;   // 圖 → 圖層本地座標
+        _clothBedCenterPx = (y1 > y0 && x1 > x0) ? new Vector2((x0 + x1) * 0.5f * sx, (y0 + y1) * 0.5f * sy) : cloth.Size * 0.5f;
+        _clothBed = new TextureRect
+        {
+            Name = "ClothOnBed", Texture = cloth.Texture, MouseFilter = Control.MouseFilterEnum.Ignore,
+            ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale, Size = cloth.Size,
+        };
+        foreach (var n in new[] { "衣服/左帶", "衣服/右帶", "蝴蝶結2" })   // 肩帶、蝴蝶結一起放上去（照脫下當時的位置）
+            if (Layers.TryGetValue(n, out var l) && l is TextureRect lt && lt.Texture != null)
+                _clothBed.AddChild(new TextureRect
+                {
+                    Name = n.Replace("/", "_"), Texture = lt.Texture, MouseFilter = Control.MouseFilterEnum.Ignore,
+                    ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize, StretchMode = TextureRect.StretchModeEnum.Scale,
+                    Position = lt.Position - cloth.Position, Size = lt.Size, Scale = lt.Scale, Rotation = lt.Rotation, PivotOffset = lt.PivotOffset,
+                    Visible = lt.Visible,
+                });
+        _canvas.AddChild(_clothBed);
+        _canvas.MoveChild(_clothBed, _duvetKicked != null && IsInstanceValid(_duvetKicked) ? _duvetKicked.GetIndex() + 1 : (_charRoot?.GetIndex() ?? 1));   // 床上、角色下面
+    }
+
+    void ClothBedPlace(TextureRect cloth)
+    {
+        _clothBed.Visible = _clothOff;
+        if (!_clothOff) return;
+        var bg = _canvas.GetNodeOrNull<Control>("BG");
+        if (bg == null) return;
+        _clothBed.PivotOffset = _clothBedCenterPx;
+        var gs = cloth.GetGlobalTransform().Scale;
+        _clothBed.Scale = new Vector2(Mathf.Abs(gs.X), Mathf.Abs(gs.Y)) * ClothBedScale;
+        _clothBed.Rotation = Mathf.DegToRad(ClothBedRotDeg);
+        Vector2 target = bg.GetGlobalTransform() * (bg.Size * ClothBedUV);
+        _clothBed.Position = target + ClothBedOffsetPx - _clothBedCenterPx;
+        var night = _charRoot != null ? _charRoot.Modulate : Colors.White;
+        _clothBed.Modulate = new Color(night.R, night.G, night.B, ClothBedAlpha);
+    }
+}

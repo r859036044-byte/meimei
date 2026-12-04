@@ -105,6 +105,8 @@ void fragment() {
     bool TissueOverUi(Vector2 p)
     {
         if (_tissueBtn != null && IsInstanceValid(_tissueBtn) && _tissueBtn.GetGlobalRect().HasPoint(p)) return true;
+        foreach (var tb in new[] { _btnTissueLeft, _btnTalk, _btnTongue, _btnLeft, _btnRight, _btnDrag, _btnMouse })   // 左邊工具圖標（真結局版衛生紙在其中）按鈕本身要能點
+            if (tb != null && IsInstanceValid(tb) && tb.GetGlobalRect().HasPoint(p)) return true;
         var leave = UiRoot?.GetNodeOrNull<Control>("LeavePanel");
         return leave != null && leave.GetGlobalRect().HasPoint(p);
     }
@@ -144,10 +146,10 @@ void fragment() {
         int remain = TissueRemaining();
         bool any = remain > 0;
         if (any) _tissueHadDebris = true;
-        _tissueBtn.Visible = any || _tissueOn;
+        _tissueBtn.Visible = !TrSandbox.TrueEnding && (any || _tissueOn);   // 真結局版：衛生紙併進左邊圖標，角落按鈕不出現
         _tissueBtn.Text = _tissueOn ? "🧻 收起" : "🧻 衛生紙";
 
-        if (!any && _tissueOn)
+        if (!any && _tissueOn && !TrSandbox.TrueEnding)   // 真結局版：沒精液也可以先拿著，要自己按圖標收起
         {   // 擦乾淨了
             _tissueOn = false;
             HideJijiSemen();

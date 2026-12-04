@@ -86,7 +86,9 @@ public partial class TrainingRoomRuntime
     [Export] public float   JijiOpen1FadeBandPx     = 18f;             // 開1 淡出邊緣的柔和寬度（螢幕 px）：12 → 18，漸層更明顯
     // ── Export：開合疊層（開1／洞／插入，對照 Unity JijiOpenLayer*）──────
     [Export] public float   JijiOpenLayerStartT     = 0.3f;            // Stage 0 推到該段 30% 才開始張開
-    [Export] public float   JijiOpenLayerMaxScaleX  = 0.8f;            // 完全張開時的 X 縮放（1 → 0.8：使用者要求開的擴張幅度小一點）
+    [Export(PropertyHint.Range, "0.3,1,0.01")] public float JijiOpenDeepFit = 0.75f;   // 突破後插到最深時，小穴開口縮到最大開口的幾成（貼著棒身；1＝不縮）
+    [Export] public float JijiCockShiftX = -6f;   // 雞雞（只有雞雞／男人肚子／精液，不含小穴）初始往左的畫布 px（負＝左）
+    [Export] public float   JijiOpenLayerMaxScaleX  = 0.7f;            // 完全張開時的 X 縮放（1 → 0.8：使用者要求開的擴張幅度小一點）
     /// <summary>開1／洞／插入／肚子 這幾張插入疊層整體的位置微調（畫布 px，正＝往下）。使用者要求先往下 10px。</summary>
     // 插入疊層各自的上下位移，單位都是「螢幕 px」（正＝往下，執行時換算成畫布 px）。
     // 原本三層共用一個值，改成分開調：
@@ -210,8 +212,11 @@ public partial class TrainingRoomRuntime
     // ════════════════════════════════════════════════════════════════════
 
     // ── 肛門目標：套用跟 B 一樣的「靠近→按住突破→抽插」，但不開肚子／洞／開1／插入那些疊層 ──
+    [Export] public bool AnusJijiAbovePanty = true;   // 目標是肛門時，雞雞畫在內褲上面（不被撥開的內褲蓋住）；關掉＝跟小穴一樣在內褲下面
+    [Export] public bool AnusAboveOnlyWhenInserted = true;   // 肛門圖層只在雞雞插進去之後才畫在雞雞上面；關掉＝跟以前一樣從雞雞靠近就畫在上面
     bool _jijiAnus;   // 這次雞雞的目標是肛門（m腿/肛門）而不是 B
-    [Export] public Vector2 AnusTargetOffsetPx = new Vector2(-3.5f, -23f);   // 雞雞對準肛門時的位置微調（螢幕 px，往下＝+Y；Play 中可調）
+    [Export] public Vector2 AnusTargetOffsetPx = new Vector2(-3.5f, -40f);   // 雞雞對準肛門時的位置微調（螢幕 px，往下＝+Y；Play 中可調）
+    [Export] public float AnusTouchExtraPx = 56f;   // 肛門開始撐開的時機：比小穴的「碰到」位置再晚多少（畫布 px）；雞雞還沒碰到肛門就開始擴張→調大
     [Export(PropertyHint.Range, "0,60,1")] public float AnusClickMarginPx = 8f;   // 點肛門圖層判定往外擴多少 px
     Rect2 _anusBox; bool _anusBoxSet;
 
@@ -223,6 +228,7 @@ public partial class TrainingRoomRuntime
     [Export] public float AnusRisePx      = 6f;     // 最大整體往上（畫布 px）
     [Export] public float AnusArchPx      = 8f;     // 最大弧形：中間比兩側再多往上多少（畫布 px）
     [Export] public float AnusOpenSpeed   = 6f;     // 撐開／收回的跟隨速度
+    [Export] public float AnusPreClipRaisePx = 120f;   // 肛門突破前裁切線往上拉多少（螢幕 px），0＝維持原本
     [Export] public float AnusClipOffsetPx = 10f;     // 肛門目標：裁切線相對「肛門圖層上緣」的位置（螢幕 px，正＝往下、負＝往上）
     [Export(PropertyHint.Range, "0,0.8,0.01")] public float AnusTaperMax = 0.12f;     // 突破後肛門下方雞雞變細的最大比例（0.3＝窄 30%）
     [Export(PropertyHint.Range, "0,0.8,0.01")] public float PussyTaperMax = 0.08f;   // 插入小穴後，雞雞靠近交接處變細的最大比例（0＝不變細）
@@ -233,10 +239,31 @@ public partial class TrainingRoomRuntime
     ShaderMaterial _anusMat;
 
     /// <summary>肛門被插時，肛門圖層要畫在雞雞／精液上面（不然撐開的樣子被雞雞蓋住）；不是肛門目標時放回前髮前面。</summary>
+    bool _pantyUnderJiji;
+    /// <summary>目標是肛門時（雞雞靠近～插入）：M 腿內褲排到雞雞那一組下面，雞雞才不會被內褲（右邊撥開的那條）蓋住；不是肛門目標時放回衣服前面（原本順序）。</summary>
+    void UpdatePantyOrderForAnus()
+    {
+        if (_charRoot == null || !Layers.TryGetValue("m腿/內褲", out var panty) || panty == null || panty.GetParent() != _charRoot) return;
+        bool want = AnusJijiAbovePanty && _jijiAnus && _jijiPhase >= 1;
+        if (want)
+        {
+            int min = int.MaxValue;
+            foreach (var n in ClothTopGroup)
+                if (Layers.TryGetValue(n, out var l) && l != null && l.GetParent() == _charRoot && l.Visible) min = Mathf.Min(min, l.GetIndex());
+            if (min != int.MaxValue && panty.GetIndex() > min) _charRoot.MoveChild(panty, min);
+            _pantyUnderJiji = true;
+        }
+        else if (_pantyUnderJiji)
+        {
+            if (Layers.TryGetValue("衣服", out var cloth) && cloth != null && cloth.GetParent() == _charRoot) MoveBefore(panty, cloth);
+            _pantyUnderJiji = false;
+        }
+    }
+
     void UpdateAnusLayerOrder()
     {
         if (_charRoot == null || !Layers.TryGetValue("m腿/肛門", out var an) || an == null || an.GetParent() != _charRoot) return;
-        bool above = _jijiAnus && _jijiPhase >= 1;
+        bool above = _jijiAnus && _jijiPhase >= 1 && (!AnusAboveOnlyWhenInserted || (_jijiPhase == 3 && _jijiStage >= 1));   // 還沒突破時雞雞在肛門前面（上面），突破進去後肛門才蓋在雞雞上面
         if (above)
         {
             int target = -1;
@@ -257,6 +284,7 @@ public partial class TrainingRoomRuntime
     void UpdateAnusDeform(float dt)
     {
         UpdateAnusLayerOrder();
+        UpdatePantyOrderForAnus();
         float tgt = (_jijiAnus && _jijiPhase == 3) ? Mathf.Clamp(JijiTouchDepth() / Mathf.Max(1f, AnusOpenFullPx), 0f, 1f) : 0f;
         _anusOpen = Mathf.Lerp(_anusOpen, tgt, 1f - Mathf.Exp(-AnusOpenSpeed * dt));
         if (_anusOpen < 0.001f && tgt <= 0f) _anusOpen = 0f;
@@ -322,9 +350,17 @@ void fragment() {
     /// <summary>點肛門圖層（M 腿打開時）：跟點 B 一樣的流程——靠近 → 入口按下 → 按住突破。</summary>
     void OnAnusClicked()
     {
-        if (_jijiPhase >= 2 && !_jijiAnus) return;   // 已經在對 B 插入／靠近：不搶
-        if (_jijiPhase == 3) return;
+        if (_jijiPhase == 3) return;   // 已經插入：不能換
         CancelBTouch();
+        if (_jijiPhase == 2 && !_jijiAnus)
+        {   // 雞雞停在 B 前面（最底、還沒插入）：改點肛門 → 目標換成肛門，雞雞滑過去（不插入，要再點一次才開始）
+            _jijiAnus = true;
+            SayMaleEv(MaleAnusLines);
+            _jijiPhase2Pos = CalcPhase2Offset();
+            _ = AnimateJijiAsync(_jijiPhase2Pos, false, JijiAppearDuration);
+            GD.Print("[Jiji] 最底改點肛門 → 目標換成肛門");
+            return;
+        }
         _jijiAnus = true;
         SayMaleEv(MaleAnusLines);
         if (_jijiPhase == 0) ShowJiji();
@@ -361,7 +397,7 @@ void fragment() {
             // 雞雞尖端（圖層本地像素）在 _charRoot 本地的位置 = basePos + _jijiTipLocal
             off = hCanvas - (basePos + _jijiTipLocal);
         }
-        return off + JijiPhase2Offset / CharScreenScale();
+        return off + JijiPhase2Offset / CharScreenScale() + new Vector2(_jijiAnus ? 0f : JijiCockShiftX, 0f);
     }
 
     [Export] public string[] DemoPantyFirstLines = { "先把內褲脫掉吧，不然插不進去。", "內褲還穿著呢，先脫掉吧，不然插不進去。", "等一下，先把內褲脫掉，不然插不進去。" };   // 試玩版：內褲沒脫就叫雞雞，男主說的話
@@ -657,6 +693,9 @@ void fragment() {
             // 肛門：裁切線直接放在肛門圖層（變形後）的上緣，雞雞一進到肛門上面就被裁掉
             if (_jijiAnus && _jijiPhase >= 2 && _anusBoxSet && _anusBox.Size.X > 0f && Layers.TryGetValue("m腿/肛門", out var anL) && anL != null)
                 clipLocalY = _anusBox.Position.Y - (AnusRisePx + AnusArchPx) * aw + anL.Position.Y - jj.Position.Y + AnusClipOffsetPx / CharScreenScale();
+            // 肛門突破前：雞雞還沒進去，不該被腿／肛門邊緣的弧形裁切切掉，把裁切線整條拉到畫面外（突破後才恢復）
+            bool anusPreInsert = _jijiAnus && !(_jijiPhase == 3 && _jijiStage >= 1);
+            if (anusPreInsert && AnusPreClipRaisePx > 0f) clipLocalY -= AnusPreClipRaisePx / CharScreenScale();
             // 抽插時插入和雞雞之間可能露出縫：雞雞的裁切線再往上讓一點點，讓雞雞多伸進插入層底下（插入層蓋在雞雞上面，所以看不到多出來的部分）
             if (_jijiPhase == 3 && _jijiStage >= 1 && !_jijiAnus) clipLocalY -= JijiInsertOverlapPx / CharScreenScale();
             // 紅暈／血的定位線：不跟雞雞走，只跟「插入」層走（入口線＋插入層此刻實際的位移）
@@ -668,7 +707,7 @@ void fragment() {
             _jijiClipMat.SetShaderParameter("arch_v", JijiClipEnabled ? JijiClipArchPx * px2uv : 0f);
             _jijiClipMat.SetShaderParameter("feather_v", Mathf.Max(JijiClipFeatherPx * px2uv, 0.00001f));
             _jijiClipMat.SetShaderParameter("clip_px", clipLocalY);
-            _jijiClipMat.SetShaderParameter("circle_on", JijiClipEnabled && JijiClipCircleRadius > 0f ? 1f : 0f);
+            _jijiClipMat.SetShaderParameter("circle_on", JijiClipEnabled && JijiClipCircleRadius > 0f && !(anusPreInsert && AnusPreClipRaisePx > 0f) ? 1f : 0f);
             _jijiClipMat.SetShaderParameter("circle_off_px", ClipCircleOffsetEff * s2c * (1f + AnusWidenMax * aw));
             _jijiClipMat.SetShaderParameter("circle_r_px", JijiClipCircleRadius * s2c * (1f + AnusWidenMax * aw * 0.5f));
             _jijiClipMat.SetShaderParameter("circle_dip_px", JijiClipCircleDip * s2c + AnusArchPx * aw);
@@ -800,7 +839,13 @@ void fragment() {
         float maxY = _jijiStage == 0 ? JijiStage1MaxY : JijiStage2MaxY;
         float lerpT = Mathf.Clamp((_jijiInsertY - minY) / Mathf.Max(maxY - minY, 0.01f), 0f, 1f);
         float openT = Mathf.Clamp((lerpT - JijiOpenLayerStartT) / Mathf.Max(1f - JijiOpenLayerStartT, 0.001f), 0f, 1f);
-        if (_jijiStage >= 1) openT = Mathf.Clamp(openT + _s2Sin * S2OpenExpandAdd, 0f, 1f);
+        // 突破後：開口在雞雞最粗（龜頭）通過時最大，再往深處（變成細的棒身）反而要縮小去貼著雞雞，不是越深越大
+        if (_jijiStage >= 1)
+        {
+            // 深度：用抽插振盪本身（|sin|×幅度）除以行程的一半。不能直接用 _jijiInsertY（含突破後上提和衝刺殘留，一突破就飽和成最深）
+            float deepT = Mathf.Clamp(_s2Sin * _s2Amp / Mathf.Max((maxY - minY) * 0.5f, 1f), 0f, 1f);
+            openT = Mathf.Lerp(1f, JijiOpenDeepFit, Mathf.SmoothStep(0f, 1f, deepT));
+        }
 
         // ── 插入層（Stage 1+）──
         float insOffY = 0f;
@@ -812,7 +857,9 @@ void fragment() {
                 if (_openLayerPivot.TryGetValue("插入", out var pv)) ins.PivotOffset = pv;
                 EnsureInsertEdgeBlur(ins);
                 ins.Visible = true;
-                ins.Modulate = new Color(1f, 1f, 1f, _insertFadeAlpha);   // 拔出時淡出
+                _insertFadeInT += (float)GetProcessDeltaTime();
+                float fadeIn = Mathf.SmoothStep(0f, 1f, Mathf.Clamp(_insertFadeInT / Mathf.Max(InsertFadeInTime, 0.01f), 0f, 1f));   // 突破後慢慢出現（不是一下子變）
+                ins.Modulate = new Color(1f, 1f, 1f, _insertFadeAlpha * fadeIn);   // 拔出時淡出
                 float sx = Mathf.Min(1f + _s2Sin * (S2InsertMaxScaleX - 1f), S2InsertMaxScaleX);
                 ins.Scale = new Vector2(sx, 1f);
                 // M 腿的位移是在呼吸迴圈裡套用（晚一幀），插入這裡是即時套用 → 插入固定延後一幀，兩者才完全同步
@@ -907,6 +954,7 @@ void fragment() {
         if (_jijiHeld && !_s2Paused && !_speedOwnerBreast)   // 這次拖曳歸胸管時，不動抽插速度
             _s2SpeedLv = Mathf.Clamp(_s2SpeedLv + upPx * S2SpeedLvRate, 0f, S2SpeedLvMax);
 
+        if (DebugHoldSpeedFrac > 0f && !_s2Paused) _s2SpeedLv = S2SpeedLvMax * DebugHoldSpeedFrac;   // 開發測試用：固定抽插速度（見 Debug.cs）
         float minY = JijiStage2MinY, maxY = JijiStage2MaxY, range = Mathf.Max(maxY - minY, 1f);
         _s2Amp = S2IdleAmp + _s2SpeedLv * S2AmpPerLevel;
         float freq = S2IdleFreq + _s2SpeedLv * S2FreqPerLevel;
@@ -968,6 +1016,8 @@ void fragment() {
 
     bool  _s2Paused, _pullActive, _pullOutAnim, _holeLeftOpen;
     float _pullProgress, _pullTarget = 60f, _insertFadeAlpha = 1f, _holeLeftScale;
+    float _insertFadeInT = 99f;
+    [Export] public float InsertFadeInTime = 0.6f;   // 突破後「插入」層淡入的秒數（越大出現越慢）
 
     float PullOutTarget() =>
         Mathf.Max(1f, ResistBreakScoreTarget * PullOutScoreMult * (1f - Mathf.Clamp(WetnessRatio() * ResistWetnessWeight, 0f, 1f)));
@@ -1145,6 +1195,7 @@ void fragment() {
         // 進入深插振盪：速度等級歸 0，從 Stage 2 下限開始（對照 Unity 突破 → Stage 1 初始化）
         _s2SwayT = 0f; _s2CenterCur = float.NaN; _s2SpeedLv = 0f; _s2Sin = 0f; _s2TummyOn = false;
         _breakSurgeT = 0f;   // 突破衝刺開始
+        _insertFadeInT = 0f;   // 「插入」層從透明慢慢淡入
         _jijiLastMouse = GetViewport().GetMousePosition();
         GD.Print($"[Jiji] 突破！→ Stage {_jijiStage}");
         if (!_jijiAnus) OnBreakthroughBleed();   // 第一次（處女）→ 破處流血（InsertEjac.cs）；肛門不套用
@@ -1179,6 +1230,7 @@ void fragment() {
     {
         if (_jijiPhase != 3) return 0f;
         float touchY = JijiStage1MinY + JijiOpenLayerStartT * (JijiStage1MaxY - JijiStage1MinY);
+        if (_jijiAnus) touchY += AnusTouchExtraPx;   // 肛門比小穴低：雞雞要再往上這麼多才真的碰到肛門
         return Mathf.Max(0f, _jijiInsertY - touchY);
     }
 

@@ -144,7 +144,7 @@ public partial class TrainingRoomRuntime
         if (ClimaxLevel >= GirlTalkNearClimaxAt && (touching || BratInserted)) return GirlTalkState.NearClimax;
         if (BratInserted && (Stamina >= GirlTalkMaleNearEjacAt || _breaking)) return GirlTalkState.MaleNearEjac;
         if (BratInserted && ArousalRateNow < 0f) return GirlTalkState.Pain;   // 速度不對／太乾（跟眉毛的「不舒服」同一個判定）；還沒插入不會說「痛」（碰小穴時走「觸摸中」）
-        if (Wetness >= GirlTalkWetAt) return GirlTalkState.Wet;                          // 很濕了：誘惑的話（排在插入中／觸摸中前面）
+        if ((_jijiAnus && _jijiPhase >= 1 ? _anusWet : Wetness) >= GirlTalkWetAt) return GirlTalkState.Wet;   // 對肛門時看肛門濕潤度，不是小穴                          // 很濕了：誘惑的話（排在插入中／觸摸中前面）
         if (BratInserted) return GirlTalkState.Inserted;
         // 正在觸摸、或觸摸過且仍有濕度/快感時，維持觸摸狀態，絕不跳到日常「今天辛苦了」等正常話
         if (touching || (HadBreastTouch && (Wetness > 15f || ClimaxLevel > 5f))) return GirlTalkState.Touching;

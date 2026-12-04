@@ -62,7 +62,7 @@ public partial class TrainingRoomRuntime
         float sPat    = HeadPatSpeedLvMax > 0f ? _patSpeedLv / HeadPatSpeedLvMax : 0f;
 
         bool handBreast = _touchAnimRunningLeft || _touchAnimRunningRight;
-        bool lickBreast = _lickOn && _lickTarget != "B";
+        bool lickBreast = _lickOn && _lickTarget != "B" && !IsFootTarget(_lickTarget);
         bool breast = handBreast || lickBreast;
         bool nipple = NippleHandCount > 0;
         bool mouth  = _tongueOn;

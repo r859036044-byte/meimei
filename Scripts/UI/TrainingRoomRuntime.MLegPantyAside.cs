@@ -37,6 +37,11 @@ public partial class TrainingRoomRuntime
     [Export] public bool MPantyKeepShapeAfterPull = false;   // 拔出後，內褲還撥在旁邊時維持插入時的形狀（關掉＝拔出後變回一般撥開的樣子）
     [Export] public Vector2 MPantyJunctionFadeY = new Vector2(1440f, 1525f);   // 插入時銜接處那條細內褲：從哪裡開始變透明→到哪裡完全消失（畫布 px，＝碰到插入／雞雞下面的線）
     [Export(PropertyHint.Range, "0,1,0.05")] public float MPantyJunctionFadeStr = 0f;   // 變透明的強度（0＝不變透明）
+    [Export(PropertyHint.Range, "0,150,1")] public float MPantyAnusPrePushPx = 70f;   // 雞雞對準肛門（還沒突破）時，肛門附近的內褲先往右讓開多少 px
+    [Export(PropertyHint.Range, "0,1,0.01")] public float MPantyAnusPreStartT = 0.6f;   // 雞雞升到「碰到肛門」位置的幾成才開始讓開
+    [Export] public float MPantyAnusPrePushSpeed = 120f;   // 上面那個讓開的速度（px/秒）
+    float _anusPrePush;
+    [Export(PropertyHint.Range, "0,150,1")] public float MPantyAnusPushPx = 95f;   // 插入肛門時，肛門附近的內褲往右撐開多少 px（0＝不撐）；抽插時再多撐一點
     [Export(PropertyHint.Range, "0,0.5,0.01")] public float MPantyAnusBulge = 0.3f;   // 插入肛門時，肛門附近的內褲跟著肛門往外凸的程度（0＝不凸）
     [Export] public Vector2 MPantyAnusCenter = new Vector2(1003f, 1600f);   // 肛門中心（內褲圖座標 px）
     [Export] public float MPantyAnusBulgeR = 70f;   // 凸起範圍半徑（px）
@@ -53,7 +58,7 @@ public partial class TrainingRoomRuntime
     [Export] public Vector2 MPantyInsertRotPivot = new Vector2(1020f, 1522f);        // 旋轉中心（內褲圖座標 px）
     [Export(PropertyHint.Range, "0,1,0.01")] public float MPantyInsertLeft = 1.0f;   // 插入後左邊再往右多推的比例（內褲斜線更斜）
     [Export(PropertyHint.Range, "0,1,0.01")] public float MPantyHugK = 1f;   // 插入後，入口下面右下角那一帶的內褲再往右貼著雞雞的程度（0＝不貼）
-    [Export(PropertyHint.Range, "0,1,0.01")] public float MPantyAsideSteepLine = 0.35f;     // 陡的（近垂直的）邊的黑線濃度倍率：直線的黑線少一點；斜的／平的邊一律全濃度
+    [Export(PropertyHint.Range, "0,1,0.01")] public float MPantyAsideSteepLine = 0.9f;     // 陡的（近垂直的）邊的黑線濃度倍率：直線的黑線少一點；斜的／平的邊一律全濃度
     [Export(PropertyHint.Range, "0,1,0.01")] public float MPantyThrustCut = 1f;          // 抽插時內褲整塊往上移的幅度減少多少（1＝不整塊上移；改成以小穴底部為固定點、往上的部分被拉長）
     [Export(PropertyHint.Range, "0,6,0.1")] public float MPantyThrustSpread = 0.4f;        // 抽插時，內褲每往上少移 1px 的推擠量，改成「左邊往右」多撐開幾 px
     [Export(PropertyHint.Range, "0,1,0.01")] public float MPantyThrustRightFollow = 0.1f;  // 抽插推到最大時，右邊也往右多跟著移（相對左邊被推的量）
@@ -173,11 +178,17 @@ public partial class TrainingRoomRuntime
         _mPantyMat.SetShaderParameter("jz_rise", MPantyJunctionRise);
         _mPantyMat.SetShaderParameter("jz_fall", MPantyJunctionFall);
         _mPantyMat.SetShaderParameter("anus_bulge", (_jijiAnus && _jijiPhase == 3 && _jijiStage >= 1) ? MPantyAnusBulge * _anusOpen : 0f);
+        // 雞雞對準肛門（還沒突破）時內褲就先往右讓開，不要蓋住雞雞和肛門的交接；突破後再照原本的撐開
+        float anusTouchY = JijiStage1MinY + JijiOpenLayerStartT * (JijiStage1MaxY - JijiStage1MinY) + AnusTouchExtraPx;
+        float anusNear01 = (_jijiAnus && _jijiPhase == 3) ? Mathf.SmoothStep(MPantyAnusPreStartT, 1f, Mathf.Clamp(_jijiInsertY / Mathf.Max(1f, anusTouchY), 0f, 1f)) : 0f;   // 雞雞要靠近到快碰到肛門才開始讓開
+        _anusPrePush = Mathf.MoveToward(_anusPrePush, MPantyAnusPrePushPx * anusNear01, (float)GetProcessDeltaTime() * MPantyAnusPrePushSpeed);
+        float anusInsPush = (_jijiAnus && _jijiPhase == 3 && _jijiStage >= 1) ? MPantyAnusPushPx * _anusOpen * (1f + 0.4f * thrust01) : 0f;
+        _mPantyMat.SetShaderParameter("anus_push", Mathf.Max(_anusPrePush, anusInsPush));
         _mPantyMat.SetShaderParameter("anus_c", MPantyAnusCenter);
         _mPantyMat.SetShaderParameter("anus_r", MPantyAnusBulgeR);
         _mPantyMat.SetShaderParameter("jf_y", MPantyJunctionFadeY);
         _mPantyMat.SetShaderParameter("jf_curve", MPantyCutCurvePx);
-        if (Layers.TryGetValue("插入", out var insL_) && insL_ is TextureRect insT_ && insT_.Texture != null && insT_.Visible)
+        if (Layers.TryGetValue("插入", out var insL_) && insL_ is TextureRect insT_ && insT_.Texture != null && insT_.Visible && !_pullOutAnim)
         {   // 沿插入物件下緣裁切：把插入的貼圖、位置、縮放餵給 shader
             _mPantyMat.SetShaderParameter("ins_tex", insT_.Texture);
             _mPantyMat.SetShaderParameter("ins_xf", new Vector4(insT_.Position.X - panty.Position.X, insT_.Position.Y - panty.Position.Y, insT_.Scale.X, insT_.Scale.Y));
@@ -192,7 +203,7 @@ public partial class TrainingRoomRuntime
         _mPantyMat.SetShaderParameter("stretch_center", MPantyStretchCenterY);
         _mPantyMat.SetShaderParameter("stretch_width", MPantyStretchWidth);
         _mPantyMat.SetShaderParameter("thrust_stretch", Mathf.Clamp(thrustUp * MPantyThrustStretch / 250f, 0f, 0.25f));
-        bool inserted_ = _jijiPhase == 3 && _jijiStage >= 1;
+        bool inserted_ = _jijiPhase == 3 && _jijiStage >= 1 && !_pullOutAnim;   // 拔出動畫一開始內褲就開始恢復（不等雞雞退完）
         if (inserted_) _mpKeepShape = true;
         else if (_mpA < 0.5f) _mpKeepShape = false;   // 內褲被放回去了才恢復成一般撥開的樣子
         bool hugOn_ = inserted_ || (MPantyKeepShapeAfterPull && _mpKeepShape && _mpA > 0.5f);   // 拔出後內褲還在旁邊時，維持插入時那個形狀

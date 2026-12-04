@@ -82,8 +82,13 @@ public partial class TrainingRoomRuntime
     [Export] public string[] MaleShowLines     = { "（雞雞出現1）", "（雞雞出現2）", "（雞雞出現3）" };       // 按 🍆 叫雞雞出來
     [Export] public string[] MaleInsertLines   = { "妳已經迫不及待了吧？看我的", "雜魚肉棒要進去了喔。", "雜魚雞雞裝備要把雜魚小穴填滿了哦。" };       // 按住入口開始插入
     [Export] public string[] MaleBreakLines    = { "喝啊！全部進去了……好緊！", "咕……莉奈的小穴真是太爽了！" };           // 突破進去
-    [Export] public string[] MaleAnusLines     = { "（肛門1）", "（肛門2）", "（肛門3）" };           // 點肛門準備插入
-    [Export] public string[] MaleAnusLickLines = { "（舔肛門1）", "（舔肛門2）", "（舔肛門3）" };         // 舌頭舔肛門開始
+    [Export] public string[] MaleAnusLines     = { "（肛門1）", "（肛門2）", "（肛門3）" };           // 占位，之後再想：點肛門準備插入
+    // 肛門版台詞：目標是肛門時（_jijiAnus），插入／突破／抽插中／可以射 這四組自動改用下面這組（SayMale 會換），不再說小穴的台詞
+    [Export] public string[] MaleAnusInsertLines   = { "後面也這麼緊……雜魚肉棒要進去了喔。", "放輕鬆點，要慢慢進去了。", "雜魚雞雞要把莉奈的後面填滿了哦。" };       // 按住入口開始插入（肛門）
+    [Export] public string[] MaleAnusBreakLines    = { "咕……進、進去了……裡面好緊！", "喝啊！擠進去了……莉奈後面也太緊了……" };           // 突破進去（肛門）
+    [Export] public string[] MaleAnusThrustLines   = { "呼……哈啊…後面夾得好緊啊……", "後面一直在一縮一縮的，莉奈也很爽吧？", "慢慢動的話，後面也會慢慢習慣吧？" };         // 抽插中隨機間隔說（肛門）
+    [Export] public string[] MaleAnusCanEjacLines  = { "呼……不行了，後面太緊了，快到極限了……", "莉奈……我要射了，…我快忍不住了！", "裡面一縮一縮的……感覺隨時都會射出來……" };         // 精力到 90，可以射（肛門）
+    [Export] public string[] MaleAnusLickLines = { "（舔肛門1）", "（舔肛門2）", "（舔肛門3）" };         // 占位，之後再想：舌頭舔肛門開始時男主說
     [Export] public string[] MaleThrustLines   = { "呼……哈啊…小穴…夾得真緊啊……", "被雜魚這樣狠狠地插……感覺怎麼樣？", "小穴裡面一直在一縮一縮的，莉奈也很爽吧？" };         // 抽插中隨機間隔說
     [Export] public string[] MaleFastLines     = { "（太快了，痛1）", "（太快了，痛2）", "（太快了，痛3）" };     // 又快又高、痛
     [Export] public string[] MaleCanEjacLines  = { "呼……不行了，快到極限了……", "莉奈……我要射了，…我準備射出來了！", "裡面太舒服了……感覺隨時都會射出來……", "莉奈的小穴太棒了……我快不行了……" };         // 精力到 90，可以射
@@ -132,6 +137,13 @@ public partial class TrainingRoomRuntime
     void SayMale(string[] lines)
     {
         if (AllAgesLocked) return;   // 全年齡：男主不說跟雞雞、勃起、插入有關的台詞（這組台詞全年齡一律不出現）
+        if (_jijiAnus)   // 目標是肛門：小穴的台詞換成肛門版
+        {
+            if (ReferenceEquals(lines, MaleInsertLines)) lines = MaleAnusInsertLines;
+            else if (ReferenceEquals(lines, MaleBreakLines)) lines = MaleAnusBreakLines;
+            else if (ReferenceEquals(lines, MaleThrustLines)) lines = MaleAnusThrustLines;
+            else if (ReferenceEquals(lines, MaleCanEjacLines)) lines = MaleAnusCanEjacLines;
+        }
         string t = Pick(lines);
         if (string.IsNullOrEmpty(t)) return;
         var parts = t.Split('|', System.StringSplitOptions.RemoveEmptyEntries | System.StringSplitOptions.TrimEntries);   // 太長的台詞用「|」分成幾段，先後出現
@@ -395,6 +407,8 @@ public partial class TrainingRoomRuntime
         _ejacBtn.Disabled = !ok;
         _ejacBtn.Modulate = ok ? Colors.White : new Color(1, 1, 1, 0.45f);
         UpdateTissue(dt);
+        UpdateTrueEndingButtons();
+        UpdateEyeMask();
         _endureBtn.Modulate = (_endureT > 0f) ? new Color(0.7f, 1f, 0.7f) : Colors.White;
     }
 

@@ -20,6 +20,8 @@ public partial class TrainingRoomRuntime
     [Export(PropertyHint.Range, "0,1,0.01")] public float DuvetBlueFadeU0 = 0.15f;     // 這個位置（0＝最左）以左＝左邊強度
     [Export(PropertyHint.Range, "0,1,0.01")] public float DuvetBlueFadeU1 = 0.95f;   // 這個位置（1＝最右）以右＝右邊強度（0.5＝漸層到被子一半）
     [Export] public Color DuvetBlueColorBottom = new Color(0.12f, 0.16f, 0.40f);   // 下面偏藍
+    [Export(PropertyHint.Range, "0,1,0.01")] public float DuvetKickedLift = 0.3f;   // 踢開的被子填色（黑線以外）往床單顏色提亮的程度，0＝不處理
+    [Export] public Color DuvetKickedLiftColor = new Color(0.72f, 0.72f, 0.95f);
     [Export] public Color DuvetKickedBlueColorBottom = new Color(0.14f, 0.18f, 0.42f);
     [Export(PropertyHint.Range, "0,1,0.01")] public float DuvetBlueBottomStart = 0.5f;   // 從這個高度往下加強
     [Export] public Color DuvetLeftTopBlueColor = new Color(0.20f, 0.30f, 0.90f);   // 左邊＋上面再疊一層的偏藍色彩增值（蓋著的被子＋踢開的被子）
@@ -170,6 +172,7 @@ public partial class TrainingRoomRuntime
             _duvetKicked.KickedBlueAmt = DuvetKickedBlueAmount; _duvetKicked.KickedBlueRange = DuvetKickedBlueRange;
             _duvetKicked.KickedBlueCol = DuvetKickedBlueColor; _duvetKicked.KickedBlueColBot = DuvetKickedBlueColorBottom; _duvetKicked.KickedBlueCornerAmt = DuvetKickedCornerAmount; _duvetKicked.KickedBlueCornerRange = DuvetKickedCornerRange; _duvetKicked.DgCol = DuvetDiagColor; _duvetKicked.DgAmt = DuvetKickedDiagAmount; _duvetKicked.DgPos = DuvetDiagPos; _duvetKicked.DgSoft = DuvetDiagSoft; _duvetKicked.DgShiftPx = DuvetDiagShiftPx; _duvetKicked.DgAngleDeg = DuvetDiagAngleDeg; _duvetKicked.KickedTopK = DuvetKickedTopBlueScale; _duvetKicked.LtCol = DuvetLeftTopBlueColor; _duvetKicked.LtAmt = DuvetKickedLeftTopBlueAmount; _duvetKicked.LtRange = DuvetLeftTopBlueRange;
             _duvetKicked.KickedScale = DuvetKickedScale;
+            _duvetKicked.KickedLiftAmt = DuvetKickedLift; _duvetKicked.KickedLiftCol = DuvetKickedLiftColor;
             _duvetKicked.KickedPivot = DuvetKickedPivot;
             _duvetKicked.OffsetPx = DuvetKickedOffsetPx;
             _duvetKicked.ClipPx = DuvetKickedClipPx;

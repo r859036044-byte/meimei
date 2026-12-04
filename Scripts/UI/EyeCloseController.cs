@@ -186,6 +186,7 @@ public partial class EyeCloseController : Node
     private bool  _expressionClosed2    = false;
     private bool  _expressionHalfClosed  = false;
     private bool  _expressionHalfClosed2 = false;
+    [Export] public float CornerClosedSquash = 0.3f;   // 全閉時眼角尾巴壓成原長的幾倍（保留尖角）
     private bool  _expressionClosed3     = false;   // 全閉3（眼皮翻轉，ZZZ 專用）
     private float _t = 0f;
     private bool  _blinkRunning = false;
@@ -556,6 +557,23 @@ public partial class EyeCloseController : Node
             float groupFixY = p.EyeGroup == 1 ? ClosedOffsetYGroup1 : p.EyeGroup == 2 ? ClosedOffsetYGroup2 : 0f;
             Vector2 closePos = p.OpenPos + new Vector2(p.CloseOffsetX, -p.CloseOffsetY + ClosedExtraOffsetY + groupFixY - (p.IsLowerLash ? LowerLashExtraUpY : 0f));
             p.RT.Position = p.OpenPos.Lerp(closePos, et) + breathV;
+            // 眼角（深紅小三角）的尾巴比睫毛長 25px，閉眼後會垂在睫毛線下面變成「第二條線」。
+            // 不裁切（裁切會把尖角切鈍）：用著色器以三角形頂端為錨點，把眼角「垂直壓短」，
+            // 原本的尖角形狀完整保留，只是尾巴隨閉眼程度越來越短、越來越貼著睫毛線。
+            if (p.RT.Name.ToString().Contains("眼角"))
+            {
+                if (p.RT.Material is not ShaderMaterial cm || cm.Shader == null || !cm.Shader.Code.Contains("squash"))
+                {
+                    cm = new ShaderMaterial { Shader = new Shader { Code = "shader_type canvas_item;\nuniform float anchor_px = 626.0;\nuniform float squash = 1.0;\nvoid fragment(){ float h = 1.0 / TEXTURE_PIXEL_SIZE.y; float y = UV.y * h; float sy = (y > anchor_px) ? anchor_px + (y - anchor_px) / squash : y; COLOR = texture(TEXTURE, vec2(UV.x, sy / h)); }" } };
+                    p.RT.Material = cm;
+                }
+                cm.SetShaderParameter("anchor_px", p.EyeGroup == 2 ? 641f : 626f);   // 眼角三角形頂端（貼圖 y）
+                float k = Mathf.SmoothStep(0.25f, 0.95f, et);
+                cm.SetShaderParameter("squash", Mathf.Lerp(1f, CornerClosedSquash, k));
+            }
+            // 閉眼成一條線：下睫毛在全閉時淡出，避免上睫毛下面多出第二條線（ZZZ 睡覺不受影響）。
+            if (p.IsLowerLash)
+                p.RT.Modulate = new Color(1f, 1f, 1f, _expressionClosed3 ? 1f : 1f - Mathf.SmoothStep(0.55f, 0.95f, et));
 
             // ClosedExtraRotateZ：額外的「閉眼時垂下」旋轉角度（目前只有 ZZZ 表情會用到）。
             // 群組1／群組2 用相反正負號鏡射，讓左右眼對稱地往外側下垂。

@@ -292,17 +292,41 @@ public partial class MainMenuRuntime : Control
         var btnBranch = Btn(bt, "BtnBranch", "從分支開始", Colors.Black,
             V2(0.5f, 0.5f), V2(210, MenuBtnY), MenuBtnW, MenuBtnH);
         btnBranch.Visible = false;
+        // 測試用：直接從「沙發 CG」開始（略過前面的劇情）。編輯器播放或開發者模式解鎖時才出現
+        var btnSofa = Btn(bt, "BtnSofaStart", "從沙發CG開始（測試）", Colors.Black,
+            V2(0.5f, 0.5f), V2(0, MenuBtnY - 64), 300, MenuBtnH);
+        btnSofa.Visible = false;
         panel.VisibilityChanged += () =>
         {
             if (!panel.Visible) return;
             nameInput.Text = PlayerDataManager.Instance?.PlayerName ?? "男主";
             bool hasBranch = BranchStart.Available();
+            btnSofa.Visible = OS.HasFeature("editor") || (DevModeManager.Instance?.Unlocked ?? false);
             btnBranch.Visible = hasBranch;
             ApplyPointAnchor(btnWatch,  V2(0.5f, 0.5f), V2(0.5f, 0.5f), V2(hasBranch ? -210 : -130, MenuBtnY), V2(MenuBtnW, MenuBtnH));
             ApplyPointAnchor(btnSkip,   V2(0.5f, 0.5f), V2(0.5f, 0.5f), V2(hasBranch ? 0 : 130, MenuBtnY),    V2(MenuBtnW, MenuBtnH));
             ApplyPointAnchor(btnBranch, V2(0.5f, 0.5f), V2(0.5f, 0.5f), V2(210, MenuBtnY),                    V2(MenuBtnW, MenuBtnH));
         };
         btnBranch.Pressed += () => { SavePlayerName(); BranchStart.OpenPicker(this); };
+        BtnLabel(btnSofa)?.AddThemeFontSizeOverride("font_size", 16);   // 測試按鈕字小一點
+        btnSofa.Pressed += () =>
+        {
+            SavePlayerName();
+            GameFlowManager.Instance?.SetSkipPrologue(false);
+            NewGameReset.ResetAll();
+            // 找到第一個 sofaTalk "1"（沙發 CG 開始那一行），快轉重播到那裡再正常播放
+            var pd = LoadJsonData<PrologueData>("Data/Dialogues/Prologue/prologue");
+            int idx = -1;
+            if (pd?.lines != null)
+                for (int i = 0; i < pd.lines.Length; i++)
+                    if (pd.lines[i].sofaTalk?.Trim() == "1") { idx = i; break; }
+            if (idx < 0) { GD.PrintErr("[Dev] 找不到沙發 CG 開始的那一行（sofaTalk \"1\"）"); return; }
+            if (PlayerDataManager.Instance != null && !AllAgesBuild.Enabled) PlayerDataManager.Instance.ModeBEnabled = true;   // 沙發 CG 是 R18 路線的內容（不寫入存檔設定）
+            _replayChoices.Clear();
+            _replayTo = idx;
+            SetActive(panel, false);
+            TaskLogger.Run(PlayPrologue(_lifeCts.Token), "MainMenu.PlayPrologueFromSofa");
+        };
         foreach (var btn in new[] { btnWatch, btnSkip, btnBranch })
             BtnLabel(btn)?.AddThemeFontSizeOverride("font_size", 22);
 

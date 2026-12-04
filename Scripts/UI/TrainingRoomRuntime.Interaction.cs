@@ -482,6 +482,7 @@ public partial class TrainingRoomRuntime : Node
     {
         if (_timingChallengeActive || _endingDay) return;
         ClickDragInput(@event);   // 點擊／拖曳判斷（ClickDrag.cs）
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: false } && _lickOn && IsFootTarget(_lickTarget) && _footHold && !_footPinned) StopLick();   // 舔腳：左鍵放開就停（右鍵固定的除外）
         if (TissueInput(@event)) { GetViewport().SetInputAsHandled(); return; }   // 衛生紙模式（Tissue.cs）
         if (PantyDebugKeys(@event)) return;   // Insert/Home/End：逐項關掉最近的內褲效果找出是哪個造成問題（Tissue.cs 旁的 PantyDebug）
         if (AllAgesLocked)
@@ -493,6 +494,7 @@ public partial class TrainingRoomRuntime : Node
             if (@event is InputEventMouseButton arb && arb.Pressed && arb.ButtonIndex == MouseButton.Right && HandleRightClick(arb.Position)) GetViewport().SetInputAsHandled();
             return;
         }
+        if (_dragTool && ClothOffInput(@event)) { GetViewport().SetInputAsHandled(); return; }   // 衣服長按脫掉／穿回（ClothOff.cs）
         if (_dragTool)   // 拖曳模式：只處理被子／衣服／鏡頭，其他一律無視
         {
             if (!DemoMode.Enabled && MLegPantyAsideInput(@event)) { GetViewport().SetInputAsHandled(); return; }   // M 腿內褲撥開（MLegPantyAside.cs）：排最前面，不被衣擺／被子搶走（試玩版：M 腿內褲撥開不能用）
@@ -539,9 +541,24 @@ public partial class TrainingRoomRuntime : Node
             && _mLegOpen && _jijiPhase <= 2 && !IsPointerOverUi() && IsMouseOverMLegAnus(ab.Position))
         {
             // M 腿模式：點肛門圖層＝肛門的突破流程（OnAnusClicked，Jiji.cs）；選了 👅 且雞雞沒出現 → 舔肛門（增加肛門濕潤）
-            if (_tongueTool && _jijiPhase == 0) ToggleLick("A"); else OnAnusClicked();
+            if (_tongueTool && _jijiPhase == 0) ToggleLick("A");
+            else if (_handMode != HandMode.None && _jijiPhase == 0) ToggleATouch();   // 選了手：摸肛門（AnusTouch.cs）
+            else OnAnusClicked();
             GetViewport().SetInputAsHandled();
             return;
+        }
+        if (@event is InputEventMouseButton fb && fb.Pressed && fb.ButtonIndex == MouseButton.Left
+            && _tongueTool && _jijiPhase == 0 && !IsPointerOverUi())
+        {
+            // 選了 👅：點腳 → 舔腳（再點一次同一隻停止，點另一隻換過去）
+            var fw = ScreenToWorld(fb.Position);
+            string ft = FootAt(fw);
+            if (ft != null)
+            {
+                if (_lickOn && _lickTarget == ft && _footPinned) { _footPinned = false; _footHold = true; } else StartFootLick(ft, fw);   // 已固定的再按左鍵＝解除固定、繼續拖動
+                GetViewport().SetInputAsHandled();
+                return;
+            }
         }
         if (@event is InputEventMouseButton mb && mb.Pressed && mb.ButtonIndex == MouseButton.Left)
             TryGrabElbow(ScreenToWorld(mb.Position));   // 手肘位置是場景座標，縮放後要換算
@@ -673,6 +690,12 @@ public partial class TrainingRoomRuntime : Node
     {
         FlashHotspot(idx);
         if (idx == 4 && _jijiPhase == 1) _jijiAnus = false;   // 雞雞還在靠近時改點 B：目標換回 B
+        if (idx == 4 && _jijiPhase == 2 && _jijiAnus && !_jijiAnimating)
+        {   // 雞雞停在肛門前面（最底、還沒插入）：改點 B → 目標換回 B，雞雞滑過去（不插入，要再點一次才開始）
+            _jijiAnus = false;
+            RealignJijiToHole();
+            return;
+        }
 
         switch (idx)
         {

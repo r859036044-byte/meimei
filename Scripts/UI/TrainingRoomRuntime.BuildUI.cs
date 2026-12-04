@@ -809,6 +809,10 @@ void fragment() {
         int idxTongue = UseJijiGauge ? 4 : 5;
         float W = Pad * 2f + IconBtnSize;
         float H = Pad * 2f + IconBtnSize * count + Gap * (count - 1);   // 只用來算旁邊精力條的高度
+        // 真結局版：欄尾（舌頭下面）多兩格（🧻 衛生紙、💬 和莉奈說話）（TrainingRoomRuntime.TrueEnding.cs）
+        int extraTop = TrSandbox.TrueEnding ? 2 : 0;
+        int slotTissue = count, slotTalk = count + 1;
+        if (extraTop > 0) { count += 2; if (UseJijiGauge) idxJiji = count; }
 
         // 左邊的按鈕：不再有共用的底板（BottomBar），每顆都是獨立節點（直接掛在畫面上），
         // 所以版面編輯器（F2）可以一顆一顆自由拖動、縮放（名稱見 Camera.cs 的 _uiPanelNames）。
@@ -848,6 +852,7 @@ void fragment() {
         _btnMouse.Icon = MkCursorIcon(); _btnMouse.IconAlignment = HorizontalAlignment.Center;   // 滑鼠游標箭頭
         _btnMouse.Pressed += () => SelectMouseTool();
         RefreshMouseButton();
+        if (extraTop > 0) BuildTrueEndingButtons(slotTissue, slotTalk, count);
 
         // 忍耐：放在雞雞造型按鈕旁邊（雞雞按鈕建在 BuildStaminaSemenBars，寬 96、中心在 left+PanelW/2）。
         // 跟雞雞按鈕一起「男主說硬了」才出現（HudGate.cs），也是獨立節點，版面編輯器可以單獨拖動。
@@ -961,6 +966,42 @@ void fragment() {
     /// <summary>幫底部的「左手」「右手」按鈕加上「手圖標」當圖示：右手按鈕用原圖，
     /// 左手按鈕用同一張圖水平翻轉（FlipX），不需要另外準備一張左手專用的圖示素材。</summary>
     static Texture2D _handIconRightTex, _handIconLeftTex;
+    /// <summary>幫圖示外圍描邊：四周各加 pad px，把不透明部分往外擴 pad px 的地方塗上 line 色（內容保持原樣）。</summary>
+    static Image AddIconOutline(Image src, int pad, Color line)
+    {
+        int w = src.GetWidth(), h = src.GetHeight(), W = w + pad * 2, H = h + pad * 2;
+        var dst = Image.CreateEmpty(W, H, false, Image.Format.Rgba8);
+        for (int y = 0; y < H; y++)
+            for (int x = 0; x < W; x++)
+            {
+                float best = 0f, dmin = 1e9f;
+                for (int dy = -pad; dy <= pad; dy++)
+                    for (int dx = -pad; dx <= pad; dx++)
+                    {
+                        int sx = x - pad + dx, sy = y - pad + dy;
+                        if (sx < 0 || sy < 0 || sx >= w || sy >= h) continue;
+                        float a = src.GetPixel(sx, sy).A;
+                        if (a <= 0.05f) continue;
+                        float d = Mathf.Sqrt(dx * dx + dy * dy);
+                        if (d <= pad + 0.3f && d < dmin) { dmin = d; best = a; }
+                    }
+                if (best <= 0f) continue;
+                dst.SetPixel(x, y, new Color(line.R, line.G, line.B, Mathf.Min(1f, best * 1.5f)));
+            }
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+            {
+                var c = src.GetPixel(x, y);
+                if (c.A <= 0.001f) continue;
+                var o = dst.GetPixel(x + pad, y + pad);
+                // 內容蓋在黑邊上（alpha 合成）
+                float oa = c.A + o.A * (1f - c.A);
+                var rgb = oa > 0f ? (new Vector3(c.R, c.G, c.B) * c.A + new Vector3(o.R, o.G, o.B) * o.A * (1f - c.A)) / oa : Vector3.Zero;
+                dst.SetPixel(x + pad, y + pad, new Color(rgb.X, rgb.Y, rgb.Z, oa));
+            }
+        return dst;
+    }
+
     void ApplyHandIconButtons(Button btnLeft, Button btnRight)
     {
         if (_handIconRightTex == null)
@@ -971,7 +1012,8 @@ void fragment() {
             // 原圖 1024x1024、內容框約 (100,112)-(1021,975)，裁掉透明留白再縮成按鈕圖示大小。
             var img = tex.GetImage();
             img = img.GetRegion(new Rect2I(100, 112, 1021 - 100, 975 - 112));
-            img.Resize(40, 40, Image.Interpolation.Lanczos);   // 配合 64px 圓形圖示鈕（原 32）
+            img.Resize(36, 36, Image.Interpolation.Lanczos);   // 配合 64px 圓形圖示鈕；縮小一點，周圍留 2px 給黑邊
+            img = AddIconOutline(img, 2, new Color(0.25f, 0.15f, 0.22f));   // 描黑邊（顏色和滑鼠／衣服圖示的描邊一樣）
             _handIconRightTex = ImageTexture.CreateFromImage(img);
 
             var imgL = (Image)img.Duplicate();

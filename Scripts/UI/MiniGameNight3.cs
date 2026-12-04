@@ -120,6 +120,7 @@ public partial class MiniGameNight3 : CanvasLayer
     {
         if (e is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true }) _clickEdge = true;
         else if (e is InputEventKey { Keycode: Key.Space, Pressed: true, Echo: false }) _spaceEdge = true;
+        else if (e is InputEventKey { Keycode: Key.Escape, Pressed: true, Echo: false }) ExitMiniGame();
     }
 
     // ══════════════════════════════════════════════════════════
@@ -1025,8 +1026,22 @@ void fragment() {
             };
         }
         _panel.Modulate = new Color(1, 1, 1, 0);
+
+        // 離開按鈕：右上角，一直都在（開場說明、結果畫面也能按）。Esc 也可以離開
+        var exitBtn = MakeBubble("離開");
+        AddChild(exitBtn);   // 掛在 CanvasLayer 上，蓋在開場／結果的黑幕上面
+        exitBtn.SetAnchorsPreset(Control.LayoutPreset.TopRight);
+        exitBtn.OffsetLeft = -170; exitBtn.OffsetRight = -20; exitBtn.OffsetTop = 20; exitBtn.OffsetBottom = 76;
+        exitBtn.Pressed += ExitMiniGame;
     }
     bool _cumBusy;
+
+    /// <summary>中途離開：直接結束小遊戲（視為未達成）。主選單會收到 Won=false。</summary>
+    void ExitMiniGame()
+    {
+        Engine.TimeScale = 1.0;
+        _done.TrySetResult(new MgResult { Won = false, Orgasms = 0, Rounds = 0 });
+    }
 
     /// 圓角方塊（border=0 不畫邊）；回傳 Panel 供調大小
     Panel RoundBox(Control p, float x, float y, float w, float h, Color fill, Color border, int radius, int bw = 3)

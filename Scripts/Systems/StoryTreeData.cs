@@ -121,19 +121,22 @@ public static class StoryTreeData
     //  兩個模式用同一套分類順序：真結局 → 好結局 → 普通結局 → 壞結局（每組內照原本編號順序）。
     //  想調整順序或分類：只改下面兩個陣列（數字＝內部結局編號）。
     // ═══════════════════════════════════════════════════════════
-    public enum EndKind { True, Good, Normal, Bad }
+    public enum EndKind { True, Good, Normal, Bad, Unsorted }
     public static string EndKindName(EndKind k) => k switch
     {
-        EndKind.True => "真結局", EndKind.Good => "好結局", EndKind.Normal => "普通結局", _ => "壞結局",
+        EndKind.True => "真結局", EndKind.Good => "好結局", EndKind.Normal => "普通結局", EndKind.Bad => "壞結局", _ => "未分類",
     };
 
     // R18（18 個）：真結局 = 內部 18（有兩天都插入高潮的那條）
+    // 分類依據：N 系列劇本（11～18）結尾自帶的 True／Normal／Bad End 標記；舊版劇本（1～10）依檔名判斷，
+    // 看不出來的（1 劇本待填、3 小遊戲結局、9 檔名是 true end 但名稱不符）先放「未分類」，等你自己標記後再搬。
     public static readonly (EndKind kind, int[] ids)[] R18EndingGroups =
     {
-        (EndKind.True,   new[] { 18 }),
-        (EndKind.Good,   new[] { 3, 8, 10, 11, 13, 14, 16, 17 }),
-        (EndKind.Normal, new[] { 4, 6, 7 }),
-        (EndKind.Bad,    new[] { 1, 2, 5, 9, 12, 15 }),
+        (EndKind.True,     new[] { 18 }),
+        (EndKind.Good,     new[] { 11, 14, 10, 7, 8 }),   // 11、14＝劇本標 True End；10＝good end（沙發）；7、8＝special end
+        (EndKind.Normal,   new[] { 5, 6, 13, 17 }),       // 5、6＝normal end；13、17＝Normal End
+        (EndKind.Bad,      new[] { 2, 4, 12, 15, 16 }),   // 2、4＝bad end；12、15、16＝Bad End
+        (EndKind.Unsorted, new[] { 1, 3, 9 }),
     };
 
     // 全年齡（5 個有效；內部 6、7 已拿掉不顯示）：真結局 = 內部 1
@@ -223,15 +226,13 @@ public static class StoryTreeData
         ["N001"] = new() { Id="N001", Label="第一天夜晚：選擇", Type=NodeType.Choice, Time="D1晚上", File="Prologue/Day1LinaiFirst（12）", EndingNum=0, EndingLabel=null, Preview="嗯？莉奈的房門怎麼沒關緊？\n莉奈……？妳睡著了嗎？\n（房間裡沒有任何回應）" },
         ["N002"] = new() { Id="N002", Label="路線A", Type=NodeType.Route, Time="D1晚上", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
         ["N003"] = new() { Id="N003", Label="第2天 早上（摸 · 高潮）", Type=NodeType.Story, Time="D2早上", File="Day2/N003", EndingNum=0, EndingLabel=null, Preview="早、早啊，莉奈。昨天睡得還好嗎？\n哼，還算可以啦。睡得挺香的❤" },
-        ["N004"] = new() { Id="N004", Label="第3天 早上（摸 · 沒高潮）", Type=NodeType.Story, Time="D2早上", File="Day2/N004", EndingNum=0, EndingLabel=null, Preview="（沒高潮分支的早上）" },
+        ["N004"] = new() { Id="N004", Label="第2天 早上（摸 · 沒高潮）", Type=NodeType.Story, Time="D2早上", File="Day2/N004", EndingNum=0, EndingLabel=null, Preview="（沒高潮分支的早上）" },
         ["N006"] = new() { Id="N006", Label="什麼都不做後（NothingRoute）", Type=NodeType.Story, Time="D2早上", File="Day2/N006", EndingNum=0, EndingLabel=null, Preview="（什麼都不做，進入NothingRoute）" },
         ["N007"] = new() { Id="N007", Label="什麼都不做後", Type=NodeType.Story, Time="D3早上", File="Day3/N007", EndingNum=0, EndingLabel=null, Preview="（第3天早上，Nothing路線）" },
-        ["N008"] = new() { Id="N008", Label="第1天 早上", Type=NodeType.Incomplete, Time="D1早上", File=null, EndingNum=0, EndingLabel=null, Preview="（尚未填寫）" },
+        ["N008"] = new() { Id="N008", Label="第1天 早上（序章）", Type=NodeType.Story, Time="D1早上", File="Prologue/prologue", EndingNum=0, EndingLabel=null, Preview="序章：莉奈搬來同居的第一天" },
         ["N009"] = new() { Id="N009", Label="第2天 傍晚", Type=NodeType.Story, Time="D2傍晚", File="Day2/N009", EndingNum=0, EndingLabel=null, Preview="（第2天傍晚）" },
         ["N010"] = new() { Id="N010", Label="第2天 晚上：選擇", Type=NodeType.Choice, Time="D2晚上", File="Day2/N010", EndingNum=0, EndingLabel=null, Preview="（第2天晚上，三路分歧）" },
         ["N011"] = new() { Id="N011", Label="第3天 傍晚", Type=NodeType.Story, Time="D3傍晚", File="Day3/N011", EndingNum=0, EndingLabel=null, Preview="（第3天傍晚）" },
-        ["N012"] = new() { Id="N012", Label="逃走後", Type=NodeType.Story, Time="D3晚上", File="Day3/N012", EndingNum=0, EndingLabel=null, Preview="（逃走後的劇情）" },
-        ["N013"] = new() { Id="N013", Label="雜魚結局", Type=NodeType.Ending, Time="後續", File=null, EndingNum=-1, EndingLabel="保留段落", Preview="（尚未填寫）" },
         ["N017"] = new() { Id="N017", Label="結局4 雜魚結局", Type=NodeType.Ending, Time="後續", File=null, EndingNum=4, EndingLabel="結局4", Preview="（尚未填寫）" },
         ["N018"] = new() { Id="N018", Label="教訓妹妹", Type=NodeType.Story, Time="D3晚上", File="Day3/N018", EndingNum=0, EndingLabel=null, Preview="（教訓妹妹的劇情）" },
         ["N019"] = new() { Id="N019", Label="第3天 晚上：選擇", Type=NodeType.Choice, Time="D3晚上", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
@@ -243,7 +244,7 @@ public static class StoryTreeData
         ["N025"] = new() { Id="N025", Label="插入（路由）", Type=NodeType.Route, Time="D1晚上", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
         ["N026"] = new() { Id="N026", Label="情況一高潮後", Type=NodeType.Story, Time="D2早上", File="Day2/N026", EndingNum=0, EndingLabel=null, Preview="（插入高潮後，Day2）" },
         ["N027"] = new() { Id="N027", Label="情況二沒高潮（路由）", Type=NodeType.Route, Time="D2早上", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
-        ["N028"] = new() { Id="N028", Label="情況一高潮", Type=NodeType.Incomplete, Time="D3早上", File=null, EndingNum=0, EndingLabel=null, Preview="（尚未設定後續）" },
+        ["N028"] = new() { Id="N028", Label="情況一高潮（匯入N053）", Type=NodeType.Route, Time="D3早上", File=null, EndingNum=0, EndingLabel=null, Preview="（匯流至第3天早上：插入高潮後）" },
         ["N029"] = new() { Id="N029", Label="情況二沒高潮（路由）", Type=NodeType.Route, Time="D3早上", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
         ["N030"] = new() { Id="N030", Label="傍晚（B線）", Type=NodeType.Story, Time="D2傍晚", File="Day2/N030", EndingNum=0, EndingLabel=null, Preview="（B線傍晚劇情）" },
         ["N031"] = new() { Id="N031", Label="第2天晚上：選擇（B線）", Type=NodeType.Choice, Time="D2晚上", File="Day2/N031", EndingNum=0, EndingLabel=null, Preview="（B線第2天晚上選擇）" },
@@ -253,7 +254,7 @@ public static class StoryTreeData
         ["N035"] = new() { Id="N035", Label="摸摸（路由，B線）", Type=NodeType.Route, Time="D3傍晚", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
         ["N036"] = new() { Id="N036", Label="晚上（無高潮線）", Type=NodeType.Story, Time="D3晚上", File="Day3/N036", EndingNum=0, EndingLabel=null, Preview="（晚上劇情）" },
         ["N037"] = new() { Id="N037", Label="結局5 無聲的拒絕", Type=NodeType.Ending, Time="D3", File=null, EndingNum=5, EndingLabel="結局5", Preview="（尚未填寫）" },
-        ["N038"] = new() { Id="N038", Label="第2天晚上後", Type=NodeType.Incomplete, Time="D2傍晚", File=null, EndingNum=0, EndingLabel=null, Preview="（尚未填寫）" },
+        ["N038"] = new() { Id="N038", Label="第2天 傍晚（插入高潮線）", Type=NodeType.Story, Time="D2傍晚", File="Day2/N038", EndingNum=0, EndingLabel=null, Preview="【場景：公寓樓下 —— 黃昏】買草莓蛋糕遇見金髮男" },
         ["N039"] = new() { Id="N039", Label="情況一高潮", Type=NodeType.Story, Time="D3晚上", File="Day3/N039", EndingNum=0, EndingLabel=null, Preview="（高潮後翌日）" },
         ["N040"] = new() { Id="N040", Label="情況二沒高潮", Type=NodeType.Story, Time="D3晚上", File="Day3/N040", EndingNum=0, EndingLabel=null, Preview="（情況二沒高潮後）" },
         ["N041"] = new() { Id="N041", Label="插入（路由）", Type=NodeType.Route, Time="後續", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
@@ -270,38 +271,42 @@ public static class StoryTreeData
         ["N052"] = new() { Id="N052", Label="結局8 雌小鬼的專屬早餐", Type=NodeType.Ending, Time="後續", File=null, EndingNum=8, EndingLabel="結局8", Preview="（尚未填寫）" },
         ["N053"] = new() { Id="N053", Label="B線 · 情況一高潮", Type=NodeType.Story, Time="D3早上", File="Day3/N053", EndingNum=0, EndingLabel=null, Preview="（B線高潮後）" },
         ["N054"] = new() { Id="N054", Label="B線 · 情況二沒高潮（路由）", Type=NodeType.Route, Time="D3早上", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
-        ["N055"] = new() { Id="N055", Label="B線 · 傍晚", Type=NodeType.Story, Time="D3早上", File="Day3/N055", EndingNum=0, EndingLabel=null, Preview="（B線傍晚）" },
+        ["N055"] = new() { Id="N055", Label="B線 · 傍晚", Type=NodeType.Story, Time="D3傍晚", File="Day3/N055", EndingNum=0, EndingLabel=null, Preview="（B線傍晚）" },
         ["N056"] = new() { Id="N056", Label="結局11 淪為妹妹的專屬玩具", Type=NodeType.Ending, Time="D3", File="Endings/N056", EndingNum=11, EndingLabel="結局11a", Preview="【第三日夜晚 · 莉奈房間】" },
         ["N057"] = new() { Id="N057", Label="傍晚（路線B沒高潮）", Type=NodeType.Story, Time="後續", File="Day3/N057", EndingNum=0, EndingLabel=null, Preview="（傍晚劇情）" },
         ["N058"] = new() { Id="N058", Label="結局9 最熟悉的陌生人", Type=NodeType.Ending, Time="後續", File=null, EndingNum=9, EndingLabel="結局9", Preview="（尚未填寫）" },
         ["N059"] = new() { Id="N059", Label="傍晚（進入選擇）", Type=NodeType.Choice, Time="後續", File="Day3/N059", EndingNum=0, EndingLabel=null, Preview="傍晚劇情，選擇是否進入莉奈房間" },
         ["N060"] = new() { Id="N060", Label="結局10 雌小鬼妹妹的專屬早餐2", Type=NodeType.Ending, Time="後續", File=null, EndingNum=10, EndingLabel="結局10", Preview="（尚未填寫）" },
-        ["N061"] = new() { Id="N061", Label="傍晚後", Type=NodeType.Incomplete, Time="D2傍晚", File=null, EndingNum=0, EndingLabel=null, Preview="（尚未填寫）" },
-        ["N062"] = new() { Id="N062", Label="晚上後", Type=NodeType.Incomplete, Time="D2傍晚", File=null, EndingNum=0, EndingLabel=null, Preview="（尚未填寫）" },
-        ["N063"] = new() { Id="N063", Label="結局後（前段）", Type=NodeType.Incomplete, Time="D2傍晚", File=null, EndingNum=0, EndingLabel=null, Preview="（尚未填寫）" },
-        ["N064"] = new() { Id="N064", Label="結局後（後段）", Type=NodeType.Story, Time="D2傍晚", File="Endings/N064", EndingNum=0, EndingLabel=null, Preview="第三日夜晚 · 浴室。雜魚哥哥，幫我擦背❤" },
+        ["N061"] = new() { Id="N061", Label="第2天 深夜（插入高潮線）", Type=NodeType.Story, Time="D2晚上", File="Day2/N061", EndingNum=0, EndingLabel=null, Preview="【第二天深夜：莉奈房間外】" },
+        ["N062"] = new() { Id="N062", Label="第3天 清晨（插入高潮線）", Type=NodeType.Story, Time="D3早上", File="Day3/N062", EndingNum=0, EndingLabel=null, Preview="【第三日清晨時刻】" },
+        ["N063"] = new() { Id="N063", Label="第3天 夜晚（莉奈房間）", Type=NodeType.Story, Time="D3晚上", File="Day3/N063", EndingNum=0, EndingLabel=null, Preview="【第三日夜晚 —— 莉奈房間】" },
+        ["N064"] = new() { Id="N064", Label="第3天 夜晚（浴室擦背）", Type=NodeType.Story, Time="D3晚上", File="Endings/N064", EndingNum=0, EndingLabel=null, Preview="第三日夜晚 · 浴室。雜魚哥哥，幫我擦背❤" },
         ["N065"] = new() { Id="N065", Label="傍晚劇情（蛋糕）", Type=NodeType.Story, Time="D2傍晚", File="Day2/N065", EndingNum=0, EndingLabel=null, Preview="手裡提著排隊買來的限量版草莓千層蛋糕……" },
         ["N066"] = new() { Id="N066", Label="晚上：第2次夜晚選擇", Type=NodeType.Choice, Time="D2晚上", File="Day2/N066", EndingNum=0, EndingLabel=null, Preview="準備回到自己的房間……沒鎖。這臭小鬼，今天居然又沒關門" },
         ["N067"] = new() { Id="N067", Label="摸摸（路由）", Type=NodeType.Route, Time="D2晚上", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
         ["N069"] = new() { Id="N069", Label="什麼都沒做（路由）", Type=NodeType.Route, Time="D2晚上", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
-        ["N070"] = new() { Id="N070", Label="高潮後・老鼠隱喻", Type=NodeType.Story, Time="D2晚上", File="Day2/N070", EndingNum=0, EndingLabel=null, Preview="莉奈，早安。\n早安呀，哥哥～❤" },
+        ["N070"] = new() { Id="N070", Label="高潮後・老鼠隱喻", Type=NodeType.Story, Time="D3早上", File="Day2/N070", EndingNum=0, EndingLabel=null, Preview="莉奈，早安。\n早安呀，哥哥～❤" },
         ["N071"] = new() { Id="N071", Label="沒高潮（路由）", Type=NodeType.Route, Time="D2晚上", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
-        ["N072"] = new() { Id="N072", Label="傍晚選擇", Type=NodeType.Choice, Time="D2傍晚", File="Day2/N072", EndingNum=0, EndingLabel=null, Preview="（傍晚再次選擇）" },
-        ["N073"] = new() { Id="N073", Label="結局11 錯失的時機", Type=NodeType.Ending, Time="D2", File=null, EndingNum=0, EndingLabel="結局11b", Preview="（尚未填寫）" },
-        ["N074"] = new() { Id="N074", Label="插入後", Type=NodeType.Story, Time="D2", File="Day2/N074", EndingNum=0, EndingLabel=null, Preview="（插入後）" },
+        ["N072"] = new() { Id="N072", Label="第3天 傍晚選擇", Type=NodeType.Choice, Time="D3傍晚", File="Day2/N072", EndingNum=0, EndingLabel=null, Preview="（傍晚再次選擇）" },
+        ["N073"] = new() { Id="N073", Label="結局11 錯失的時機", Type=NodeType.Ending, Time="D3晚上", File="Endings/N073", EndingNum=0, EndingLabel="結局11b", Preview="莉奈：……喂。我的腰都痠了。" },
+        ["N074"] = new() { Id="N074", Label="插入後", Type=NodeType.Story, Time="D3晚上", File="Day2/N074", EndingNum=0, EndingLabel=null, Preview="（插入後）" },
         ["N075"] = new() { Id="N075", Label="插入（路由）", Type=NodeType.Route, Time="D2晚上", File=null, EndingNum=0, EndingLabel=null, Preview="（此處不需要台詞）" },
-        ["N076"] = new() { Id="N076", Label="結局13 沉淪的課後輔導", Type=NodeType.Ending, Time="D2", File="Endings/N076", EndingNum=13, EndingLabel="結局13", Preview="莉奈：唔……嗯……好奇怪的感覺……" },
-        ["N077"] = new() { Id="N077", Label="結局12 粗暴的代價", Type=NodeType.Ending, Time="D2", File="Endings/N077", EndingNum=12, EndingLabel="結局12", Preview="莉奈：好痛！太深了……快拔出去！你這白痴，快拔出去啊！" },
-        ["N080"] = new() { Id="N080", Label="插入 · 高潮後", Type=NodeType.Story, Time="D2晚上", File="Day2/N080", EndingNum=0, EndingLabel=null, Preview="（插入高潮後早上）" },
-        ["N081"] = new() { Id="N081", Label="插入 · 沒高潮後", Type=NodeType.Story, Time="D2晚上", File="Day2/N081", EndingNum=0, EndingLabel=null, Preview="（插入沒高潮後）" },
-        ["N082"] = new() { Id="N082", Label="晚上：浴室邀請", Type=NodeType.Choice, Time="D2晚上", File="Day2/N082", EndingNum=0, EndingLabel=null, Preview="今天體育課流了好多汗，背後自己洗不到。雜魚哥哥，進來幫我洗澡❤" },
-        ["N083"] = new() { Id="N083", Label="浴室高潮後", Type=NodeType.Choice, Time="D2晚上", File="Day2/N083", EndingNum=0, EndingLabel=null, Preview="我顫抖著手拿起海綿……\n哈啊……嗯……❤" },
-        ["N084"] = new() { Id="N084", Label="結局15 笨拙的代價", Type=NodeType.Ending, Time="D2晚上", File="Endings/N084", EndingNum=15, EndingLabel="結局15", Preview="【男主獨白】笨拙的代價" },
-        ["N085"] = new() { Id="N085", Label="結局14 浴室裡的沉淪", Type=NodeType.Ending, Time="D2晚上", File="Endings/N085", EndingNum=14, EndingLabel="結局14", Preview="【男主獨白】浴室裡的沉淪" },
-        ["N086"] = new() { Id="N086", Label="結局16 笨拙的做愛", Type=NodeType.Ending, Time="D2晚上", File="Endings/N086", EndingNum=16, EndingLabel="結局16", Preview="莉奈：好痛！（笨拙的做愛）" },
-        ["N087"] = new() { Id="N087", Label="傍晚：主從分歧", Type=NodeType.Choice, Time="D2傍晚", File="Day2/N087", EndingNum=0, EndingLabel=null, Preview="（傍晚，兩個結局分歧）" },
-        ["N088"] = new() { Id="N088", Label="結局18 沉迷於主從遊戲的兄妹", Type=NodeType.Ending, Time="D2", File="Endings/N088", EndingNum=18, EndingLabel="結局18", Preview="這次在莉奈的挑釁下，男主從背後深深插入。" },
-        ["N089"] = new() { Id="N089", Label="結局17 被榨取的雜魚玩具", Type=NodeType.Ending, Time="D2", File="Endings/N089", EndingNum=17, EndingLabel="結局17", Preview="莉奈：……喂。" },
+        ["N076"] = new() { Id="N076", Label="結局13 沉淪的課後輔導", Type=NodeType.Ending, Time="D3晚上", File="Endings/N076", EndingNum=13, EndingLabel="結局13", Preview="莉奈：唔……嗯……好奇怪的感覺……" },
+        ["N077"] = new() { Id="N077", Label="結局12 粗暴的代價", Type=NodeType.Ending, Time="D3晚上", File="Endings/N077", EndingNum=12, EndingLabel="結局12", Preview="莉奈：好痛！太深了……快拔出去！你這白痴，快拔出去啊！" },
+        ["N080"] = new() { Id="N080", Label="插入 · 高潮後", Type=NodeType.Story, Time="D3早上", File="Day2/N080", EndingNum=0, EndingLabel=null, Preview="（插入高潮後早上）" },
+        ["N081"] = new() { Id="N081", Label="插入 · 沒高潮後", Type=NodeType.Story, Time="D3早上", File="Day2/N081", EndingNum=0, EndingLabel=null, Preview="（插入沒高潮後）" },
+        ["N082"] = new() { Id="N082", Label="晚上：浴室邀請", Type=NodeType.Choice, Time="D3晚上", File="Day2/N082", EndingNum=0, EndingLabel=null, Preview="今天體育課流了好多汗，背後自己洗不到。雜魚哥哥，進來幫我洗澡❤" },
+        ["N083"] = new() { Id="N083", Label="浴室高潮後", Type=NodeType.Choice, Time="D3晚上", File="Day2/N083", EndingNum=0, EndingLabel=null, Preview="我顫抖著手拿起海綿……\n哈啊……嗯……❤" },
+        ["N084"] = new() { Id="N084", Label="結局15 笨拙的代價", Type=NodeType.Ending, Time="D3晚上", File="Endings/N084", EndingNum=15, EndingLabel="結局15", Preview="【男主獨白】笨拙的代價" },
+        ["N085"] = new() { Id="N085", Label="結局14 浴室裡的沉淪", Type=NodeType.Ending, Time="D3晚上", File="Endings/N085", EndingNum=14, EndingLabel="結局14", Preview="【男主獨白】浴室裡的沉淪" },
+        ["N086"] = new() { Id="N086", Label="結局16 笨拙的做愛", Type=NodeType.Ending, Time="D3晚上", File="Endings/N086", EndingNum=16, EndingLabel="結局16", Preview="莉奈：好痛！（笨拙的做愛）" },
+        ["N087"] = new() { Id="N087", Label="傍晚：主從分歧", Type=NodeType.Choice, Time="D3傍晚", File="Day2/N087", EndingNum=0, EndingLabel=null, Preview="（傍晚，兩個結局分歧）" },
+        ["N088"] = new() { Id="N088", Label="結局18 沉迷於主從遊戲的兄妹", Type=NodeType.Ending, Time="D3晚上", File="Endings/N088", EndingNum=18, EndingLabel="結局18", Preview="這次在莉奈的挑釁下，男主從背後深深插入。" },
+        ["N089"] = new() { Id="N089", Label="結局17 被榨取的雜魚玩具", Type=NodeType.Ending, Time="D3晚上", File="Endings/N089", EndingNum=17, EndingLabel="結局17", Preview="莉奈：……喂。" },
+        ["N090"] = new() { Id="N090", Label="浴室交合（插入高潮線）", Type=NodeType.Story, Time="D3晚上", File="Endings/N090", EndingNum=0, EndingLabel=null, Preview="那妹妹也要幫助哥❤。把這兩天晚上欠我的，現在全部補給我！❤" },
+        ["N091"] = new() { Id="N091", Label="白狼娘變裝路線", Type=NodeType.Choice, Time="後續", File="Endings/N091", EndingNum=0, EndingLabel=null, Preview="【選項 2：白狼娘變裝路線】" },
+        ["N092"] = new() { Id="N092", Label="深夜小公園（白毛狼散步）", Type=NodeType.Ending, Time="後續", File="Endings/N092", EndingNum=-1, EndingLabel="延伸結局A", Preview="【深夜 —— 附近的小公園】白毛狼裝散步" },
+        ["N093"] = new() { Id="N093", Label="深夜小公園（懷孕白毛狼）", Type=NodeType.Ending, Time="後續", File="Endings/N093", EndingNum=-1, EndingLabel="延伸結局B", Preview="【深夜 —— 附近的小公園】懷孕白毛狼散步" },
     };
 
     public static readonly Dictionary<string, List<StoryEdge>> Edges = new()
@@ -316,9 +321,6 @@ public static class StoryTreeData
         ["N009"] = new() { new("繼續", "N010", false) },
         ["N010"] = new() { new("什麼都不做", "N007", false), new("插入", "N023", false), new("摸摸", "N032", true) },
         ["N011"] = new() { new("繼續", "N019", false) },
-        ["N012"] = new() { new("結局", "N013", false) },
-        ["N014"] = new() { new("繼續", "N012", true) },
-        ["N015"] = new() { new("繼續", "N014", true) },
         ["N018"] = new() { new("進入挑戰", "N020", false) },
         ["N019"] = new() { new("算了，早點睡吧", "N017", false), new("教訓妹妹", "N018", false) },
         ["N020"] = new() { new("勝利", "N021", false), new("失敗", "N022", false) },
@@ -326,6 +328,7 @@ public static class StoryTreeData
         ["N025"] = new() { new("情況二沒高潮", "N027", false), new("情況1高潮", "N026", false) },
         ["N026"] = new() { new("第二天晚上劇情", "N038", false) },
         ["N027"] = new() { new("進入結局", "N024", true) },
+        ["N028"] = new() { new("匯入D3早上", "N053", true) },
         ["N029"] = new() { new("進入結局", "N024", true) },
         ["N030"] = new() { new("第2天晚上劇情", "N031", false) },
         ["N031"] = new() { new("插入", "N033", false), new("摸摸", "N035", false), new("什麼都沒做", "N032", true) },
@@ -354,6 +357,9 @@ public static class StoryTreeData
         ["N061"] = new() { new("晚上劇情", "N062", false) },
         ["N062"] = new() { new("結局", "N063", false) },
         ["N063"] = new() { new("結局", "N064", false) },
+        ["N064"] = new() { new("繼續", "N090", false) },
+        ["N090"] = new() { new("繼續", "N091", false) },
+        ["N091"] = new() { new("白毛狼散步", "N092", false), new("懷孕白毛狼", "N093", false) },
         ["N065"] = new() { new("晚上劇情", "N066", false) },
         ["N066"] = new() { new("摸摸", "N067", false), new("什麼都沒做", "N069", false), new("插入", "N075", false) },
         ["N067"] = new() { new("高潮", "N070", false), new("沒高潮", "N071", false) },

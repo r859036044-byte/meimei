@@ -226,9 +226,109 @@ public partial class TrainingRoomRuntime
         return null;
     }
 
+    // ── 舔腳：F1＝畫面左邊那隻腳（腳1）、F2＝右邊（腳2）；M 腿時用 m腿/腳1、m腿/腳2 ──
+    [Export] public float   LickFootStrokePx = 18f;     // 舔腳每一下的距離（畫布 px）
+    [Export] public Vector2 LickFootNudge    = new Vector2(0f, 6f);   // 舔腳時舌頭位置微調（場景 px）
+    [Export] public string[] MaleFootLickLines = { "（舔腳1）", "（舔腳2）", "（舔腳3）" };
+    [Export] public float   FootLickMoodRate = 1.5f;    // 舔腳時心情每秒增加
+    [Export] public float   LickFootStrokePxM = 18f;    // M 腿時每一下的距離（畫布 px）
+    [Export] public Vector2 LickFootNudgeM    = new Vector2(0f, 6f);   // M 腿時舌頭位置微調（場景 px）
+    [Export] public float FootToeSens = 1.0f, FootSoleSens = 0.7f, FootHeelSens = 0.35f;   // 腳趾／腳底／腳跟 敏感度（影響心情增加）
+    [Export] public float FootToeEndV = 0.35f, FootSoleEndV = 0.8f;   // 腳印出來範圍由上到下：<此值＝腳趾、<此值＝腳底、其餘＝腳跟
+    [ExportGroup("舔腳：莉奈反應")]
+    [Export] public float FootEarlySec = 25f;          // 前期（害羞、期待）持續秒數；超過就算舔太久
+    [Export] public float FootLateRampSec = 15f;       // 超過前期後，扣心情的力道在這麼多秒內慢慢加滿
+    [Export] public float FootBratDownPerSec = 0.5f;   // 前期：雌小鬼值每秒下降（× (0.3+敏感度)）
+    [Export] public float FootEarlyMoodUp = 0.4f;      // 前期：心情每秒上升（× 敏感度）
+    [Export] public float FootEarlyWetPerSec = 0.3f;   // 前期：期待→濕度每秒增加（× 敏感度）
+    [Export] public float FootLateMoodDown = 2.5f;     // 舔太久：心情每秒下降（加滿時；× (0.3+敏感度)）
+    [Export] public float FootKickMood = 8f;           // 舔腳時心情掉到這個值以下 → 被踢開
+    [Export] public float FootKickCooldownSec = 60f;   // 被踢開後多久不能再舔腳
+    [Export] public float FootRestSec = 20f;           // 停舔超過這麼久，累積舔的時間歸零
+    [Export] public string[] FootStartGirlLines = { "咦…腳…？好癢…", "不、不要舔那裡啦…", "唔…怪怪的…" };          // 占位
+    [Export] public string[] FootLateGirlLines  = { "夠了啦…！", "好煩…不要再舔了…", "……" };                      // 占位
+    [Export] public string[] FootKickGirlLines  = { "夠了！！（踢）", "變態！！走開！！" };                        // 占位
+    [Export] public string[] FootRefuseGirlLines = { "哼，才不給你舔。", "…剛才踢過你了吧。" };                    // 占位
+    [Export] public string[] MaleFootKickedLines = { "（被踢開了……）" };                                          // 占位
+    float _footLickTotal, _footKickUntil; ulong _footStopMs; bool _footLateSaid;
+    string _lickFootLayer; Vector2 _lickFootLocal;
+    bool _footHold, _footPinned; float _footSens;   // 左鍵按住中／右鍵固定；目前舔的位置敏感度
+    readonly Dictionary<string, Rect2I> _footUsed = new();
+
+    /// <summary>舔腳時莉奈的反應：前期害羞（雌小鬼值↓、心情↑、有點期待＝濕度↑）；舔太久心情下降，掉到門檻就被踢開。</summary>
+    void FootReact(float dt)
+    {
+        _footLickTotal += dt;
+        float k = 0.3f + _footSens;
+        if (_footLickTotal < FootEarlySec)
+        {
+            BratValue = Mathf.Max(0f, BratValue - FootBratDownPerSec * k * dt);
+            Mood = Mathf.Min(100f, Mood + FootEarlyMoodUp * _footSens * dt);
+            AddWetness(FootEarlyWetPerSec * _footSens * dt);
+        }
+        else
+        {
+            if (!_footLateSaid) { _footLateSaid = true; BratSay(FootLateGirlLines, allowReply: false); }
+            float ramp = Mathf.Clamp((_footLickTotal - FootEarlySec) / Mathf.Max(0.1f, FootLateRampSec), 0f, 1f);
+            Mood = Mathf.Max(0f, Mood - FootLateMoodDown * ramp * k * dt);
+        }
+        _bratDirty = true;
+        if (Mood <= FootKickMood && _footLickTotal >= FootEarlySec) FootKick();
+    }
+
+    void FootKick()
+    {
+        StopLick();
+        _footKickUntil = Time.GetTicksMsec() + (ulong)(FootKickCooldownSec * 1000f);
+        _footLickTotal = 0f; _footLateSaid = false;
+        BratSay(FootKickGirlLines, allowReply: false);
+        SayMaleEv(MaleFootKickedLines, true);
+    }
+
+    float FootSensAt(string layer, Vector2 local)
+    {
+        if (!Layers.TryGetValue(layer, out var c) || c is not TextureRect tr || tr.Texture == null) return FootSoleSens;
+        if (!_footUsed.TryGetValue(layer, out var r))
+        {
+            var img = tr.Texture.GetImage();
+            if (img.IsCompressed()) img.Decompress();
+            r = img.GetUsedRect(); _footUsed[layer] = r;
+        }
+        if (r.Size.Y <= 0) return FootSoleSens;
+        float sy = tr.Texture.GetHeight() / Mathf.Max(c.Size.Y, 1f);
+        float v = Mathf.Clamp((local.Y * sy - r.Position.Y) / r.Size.Y, 0f, 1f);
+        if (!_mLegOpen) v = 1f - v;   // 普通腿腳尖朝下，M 腿腳尖朝上
+        return v < FootToeEndV ? FootToeSens : v < FootSoleEndV ? FootSoleSens : FootHeelSens;
+    }
+    static bool IsFootTarget(string t) => t == "F1" || t == "F2";
+    string FootLayerName(string t) => _mLegOpen ? "m腿/" + (t == "F1" ? "腳1" : "腳2") : "腿/" + (t == "F1" ? "足1" : "足2");   // 普通腿：腳趾在「足」圖層；M 腿：腳底在「腳」圖層
+
+    /// <summary>場景座標 w 點在哪隻腳（F1/F2），沒有回 null。</summary>
+    string FootAt(Vector2 w)
+    {
+        foreach (var t in new[] { "F1", "F2" })
+            if (IsPointOnLayer(FootLayerName(t), w)) return t;
+        return null;
+    }
+
+    void StartFootLick(string target, Vector2 w)
+    {
+        if (Time.GetTicksMsec() < _footKickUntil) { BratSay(FootRefuseGirlLines, allowReply: false); return; }   // 剛被踢過
+        if ((Time.GetTicksMsec() - _footStopMs) / 1000f > FootRestSec) { _footLickTotal = 0f; _footLateSaid = false; }
+        bool first = _footLickTotal <= 0.01f;
+        StartLick(target);
+        if (!_lickOn || _lickTarget != target) return;
+        _footHold = true; _footPinned = false;
+        _lickFootLayer = FootLayerName(target);
+        if (Layers.TryGetValue(_lickFootLayer, out var fl) && fl != null)
+            _lickFootLocal = fl.GetGlobalTransform().AffineInverse() * w;   // 記住點在腳上的哪裡，腳晃動時舌頭跟著
+        if (first) BratSay(FootStartGirlLines, allowReply: false); else SayMaleEv(MaleFootLickLines);
+    }
+
     bool IsOnLickTarget(Vector2 w)
     {
         if (!_lickOn) return false;
+        if (IsFootTarget(_lickTarget)) return IsPointOnLayer(FootLayerName(_lickTarget), w);
         if (_lickTarget == "A") return IsMouseOverMLegAnus(GetViewport().GetMousePosition());
         if (_lickTarget == "B") return IsPointOnPussy(w) || (_hotspotRTs != null && _hotspotRTs[4] != null && _hotspotRTs[4].GetGlobalRect().Grow(20f).HasPoint(w));
         int hi = _lickTarget == "L" ? 2 : 3;
@@ -245,12 +345,14 @@ public partial class TrainingRoomRuntime
     void StartLick(string target)
     {
         StopLick();
+        if (IsFootTarget(target)) { if (_tongueOn) StopTongue(); }
         if (target == "L" || target == "R" || target == "B") MarkChestHoleTouch();   // 舔胸／小穴也算摸了
         if (_tongueOn) StopTongue();
         // 同一個地方有手在弄就先拿掉手
         if (target == "L" && _touchAnimRunningLeft)  CancelHandTouchAnim(true);
         if (target == "R" && _touchAnimRunningRight) CancelHandTouchAnim(false);
         if (target == "B" && _bTouchRunning) CancelBTouch();
+        if (target == "A" && _aTouchRunning) CancelATouch();
         if (target == "L") CancelNipple("NL");
         if (target == "R") CancelNipple("NR");
 
@@ -279,11 +381,12 @@ public partial class TrainingRoomRuntime
     void StopLick()
     {
         if (!_lickOn) return;
-        _lickOn = false;
+        if (IsFootTarget(_lickTarget)) _footStopMs = Time.GetTicksMsec();
+        _lickOn = false; _footHold = false; _footPinned = false;
         if (_lickTongue != null && IsInstanceValid(_lickTongue)) _lickTongue.QueueFree();
         _lickTongue = null;
         if (_lickTarget == "B") SetPussyDeform(0f);
-        else if (_lickTarget != "A")
+        else if (_lickTarget != "A" && !IsFootTarget(_lickTarget))
         {
             TouchAnimOffset.Remove(BreastOf(_lickTarget));
             TouchAnimOffset.Remove(NippleOf(_lickTarget));
@@ -295,13 +398,13 @@ public partial class TrainingRoomRuntime
     void UpdateLick(float dt)
     {
         if (!_lickOn || _lickTongue == null || !IsInstanceValid(_lickTongue)) return;
-        if (_tongueDragOwner && Input.IsMouseButtonPressed(MouseButton.Left))
+        if (_tongueDragOwner && Input.IsMouseButtonPressed(MouseButton.Left) && !IsFootTarget(_lickTarget))
         {
             float y = GetViewport().GetMousePosition().Y;
             _tongueSpeedLv = Mathf.Clamp(_tongueSpeedLv + (_tongueLastMouseY - y) * TongueSpeedLvRate, 0f, TongueSpeedLvMax);
             _tongueLastMouseY = y;
         }
-        _lickT += dt * LickSpeed * (1f + _tongueSpeedLv * TongueSpeedPerLv);
+        _lickT += dt * LickSpeed * (IsFootTarget(_lickTarget) ? 1f : 1f + _tongueSpeedLv * TongueSpeedPerLv);   // 舔腳速度固定
         // 舔：快速往上、慢慢回來（0→1→0）
         float ph = _lickT % 1f;
         float stroke = ph < 0.35f ? Mathf.SmoothStep(0f, 1f, ph / 0.35f) : 1f - Mathf.SmoothStep(0f, 1f, (ph - 0.35f) / 0.65f);
@@ -312,6 +415,21 @@ public partial class TrainingRoomRuntime
             tip = PussyRubPoint();
             if (_mLegOpen && _jijiPhase == 0 && !_holeLeftOpen) { _holeLeftOpen = true; _holeLeftScale = 0f; }   // 舔濕 → 洞慢慢張開（Jiji.cs）
             SetPussyDeform(stroke * (_mLegOpen ? BTouchMLegPussyDeformAmount : BTouchPussyDeformAmount));
+        }
+        else if (IsFootTarget(_lickTarget))
+        {
+            if (Layers.TryGetValue(_lickFootLayer ?? "", out var fl) && fl != null && IsInstanceValid(fl))
+            {
+                if (!_footPinned)
+                {   // 左鍵按住：舌頭跟著滑鼠在腳上移動（滑鼠離開腳就停在最後的位置）
+                    Vector2 mw = ScreenToWorld(GetViewport().GetMousePosition());
+                    if (IsPointOnLayer(_lickFootLayer, mw)) _lickFootLocal = fl.GetGlobalTransform().AffineInverse() * mw;
+                }
+                tip = fl.GetGlobalTransform() * _lickFootLocal;
+                _footSens = FootSensAt(_lickFootLayer, _lickFootLocal);
+            }
+            else tip = GetViewport().GetMousePosition();
+            FootReact(dt); if (!_lickOn) return;
         }
         else if (_lickTarget == "A")
         {
@@ -325,9 +443,9 @@ public partial class TrainingRoomRuntime
             TouchAnimOffset[nip] = push;
             tip = Layers.TryGetValue(nip, out var nc) && nc != null ? nc.GetGlobalTransform() * _nippleCenter[nip] : Vector2.Zero;
         }
-        float strokeScene = stroke * LickStrokePx * CharScreenScale();
+        float strokeScene = stroke * (IsFootTarget(_lickTarget) ? (_mLegOpen ? LickFootStrokePxM : LickFootStrokePx) : LickStrokePx) * CharScreenScale();
         _lickTongue.GlobalPosition = tip - new Vector2(LickTongueSize * 0.5f, LickTongueSize * 0.85f)
-                                   + LickTongueNudge + (_lickTarget == "B" || _lickTarget == "A" ? LickTongueNudgeB : Vector2.Zero) + new Vector2(0f, -strokeScene + LickStrokePx * CharScreenScale() * 0.5f);
+                                   + LickTongueNudge + (IsFootTarget(_lickTarget) ? (_mLegOpen ? LickFootNudgeM : LickFootNudge) : Vector2.Zero) + (_lickTarget == "B" || _lickTarget == "A" ? LickTongueNudgeB : Vector2.Zero) + new Vector2(0f, -strokeScene + LickStrokePx * CharScreenScale() * 0.5f);
         _lickTongue.RotationDegrees = Mathf.Sin(_lickT * Mathf.Tau) * 4f;
         _lickTongue.Modulate = new Color(1f, 1f, 1f, LickTongueAlpha);
     }

@@ -48,6 +48,7 @@ public partial class MainMenuRuntime : Control
     {
         if (_miniGameRunning) return;
         _miniGameRunning = true;
+        if (await RunTrSandboxPicker()) { _miniGameRunning = false; return; }   // 選了調教室（重現情境）或取消：不跑第三晚小遊戲（TrSandboxPicker.cs）
         SetProcessInput(false);                 // 避免主選單 _Input 吃到小遊戲的點擊
         _mainPanel.Visible = false;
         bool wasBgmPlaying = _bgmSource != null && IsInstanceValid(_bgmSource) && _bgmSource.Playing;

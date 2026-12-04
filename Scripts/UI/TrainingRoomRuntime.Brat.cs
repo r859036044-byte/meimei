@@ -292,7 +292,7 @@ public partial class TrainingRoomRuntime
 
     void BratLayoutChoices() { }   // 選項在男主氣泡裡，位置由 LayoutBubbles 排，不用另外排
 
-    void BratHideChoices() => HidePlayerChoices();
+    void BratHideChoices() { if (_talkMenuOpen) return; HidePlayerChoices(); }   // 真結局的「和莉奈說話」選單開著時，雌小鬼系統不要每幀把它收掉
 
     void BratChooseLesson()
     {

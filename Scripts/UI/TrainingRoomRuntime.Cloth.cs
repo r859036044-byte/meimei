@@ -1210,7 +1210,7 @@ void fragment() {
     [Export] public bool ClothOnTop = true;   // 關掉＝回到舊的順序（雞雞在衣服上面，靠遮罩裁切）
     bool _clothTopApplied; bool _clothTopInit;
     static readonly string[] ClothTopGroup = { "洞", "雞雞", "精液", "開上", "開1", "插入", "男人肚子" };
-    static readonly string[] ClothTopParts = { "衣服/左帶", "衣服/右帶", "手2", "衣服", "m腿/內褲", "蝴蝶結2" };   // m腿/內褲：在衣服上面，但被 M 腿的輪廓裁切（見 SetMPantyLegClip）   // 蝴蝶結2 要一起搬到衣服上面，不然被衣服蓋住
+    static readonly string[] ClothTopParts = { "衣服/左帶", "衣服/右帶", "手2", "m腿/內褲", "衣服", "蝴蝶結2" };   // m腿/內褲：改成在衣服「下面」（衣服自己的邊線／補線蓋在內褲上，內褲往上跑時不會露在衣服上），仍被 M 腿的輪廓裁切（見 SetMPantyLegClip）   // 蝴蝶結2 要一起搬到衣服上面，不然被衣服蓋住
     static readonly string[] LegMaskLayers = { "m腿/腿1", "m腿/腿2", "m腿/腳1", "m腿/腳2", "m腿/足1", "m腿/足2" };
     [Export] public bool ClothLegClip = true;   // 衣服在最上面時，被 M 腿（腿／腳／足）裁切
     SubViewport _legMaskVP; Node2D _legMaskRoot;
@@ -1325,6 +1325,16 @@ uniform vec2 lg_y = vec2(0.0, 1.0);
 uniform vec2 lg_o = vec2(0.0);
 uniform vec2 cl_size = vec2(2000.0, 3200.0);
 uniform float lg_on = 0.0;
+uniform float top_on = 0.0;     // 上緣裁切：內褲被抽插推到比原位更高時，高過原本上緣的部分不畫，才不會跑到睡衣上面
+uniform float top_dy = 0.0;     // 內褲目前相對原位往下多少（畫布 px，往上＝負）
+uniform vec2 leg_top = vec2(1330.0, 1420.0);   // 內褲上緣往下，從這裡到這裡，跟腿的程度由 leg_top_k 漸變到 1
+uniform float leg_top_k = 0.0;            // 上緣（衣服下緣那一帶）跟腿的程度（0＝完全不跟，留在身體上；1＝跟原本一樣）
+uniform float leg_dy = 0.0;      // 腿相對身體往下多少（畫布 px，往上＝負）：內褲上緣跟身體，往下漸漸改成跟腿
+uniform vec2 leg_ramp = vec2(1326.0, 1500.0);   // 從 x 到 y 之間由「跟身體」漸變成「跟腿」
+uniform float bot_wy = 1.0e9;     // 下緣淡出（世界座標）：往下到這條線內褲漸漸消失（插入時右邊那條往下收成尖角的白布就不會拖到雞雞旁）
+uniform float bot_fade = 1.0;
+uniform float top_wy = 0.0;      // 上緣裁切線（畫布世界座標 y，固定在睡衣上緣，不跟內褲／變形走）
+uniform float top_y = 1326.0;   // 內褲原本的上緣（畫布 px）
 // ── 撥開（MLegPantyAside.cs）：抓內褲上面一點往右拉；右邊固定不動，左邊被推到右邊，布被壓向右邊變扁 ──
 uniform float aside = 0.0;                    // 左邊被推過去多遠（畫布 px），0＝沒撥開
 uniform vec2 shear_v = vec2(1370.0, 1440.0);  // 上轉折帶（畫布 px）：上面不動，過了這裡被推到全量
@@ -1355,6 +1365,7 @@ uniform vec2 ins_pv = vec2(0.0);
 uniform float ins_on = 0.0;
 uniform float jf_curve = 90.0;                 // 裁切線的弧度（左邊比右邊低多少 px）
 uniform float jf_str = 1.0;                    // 變透明的強度（0＝不變）
+uniform float anus_push = 0.0;               // 插入肛門時，肛門附近的內褲被往右撐開的 px（0＝不撐）
 uniform float anus_bulge = 0.0;             // 插入肛門時肛門附近內褲往外凸的程度（0～0.5）
 uniform vec2 anus_c = vec2(1003.0, 1600.0);   // 肛門中心（內褲圖座標）
 uniform float anus_r = 70.0;                // 凸起範圍半徑（px）
@@ -1441,7 +1452,8 @@ uniform sampler2D cc_tex : filter_linear;
 uniform float cc_on = 0.0;
 uniform float cc_k = 1.0;
 varying vec4 vc;
-void vertex() { vc = COLOR; }
+varying vec2 wp_;
+void vertex() { vc = COLOR; wp_ = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy; }
 float W_(float y) {
     float a_ = clamp((y - shear_v.x) / max(1.0, shear_v.y - shear_v.x), 0.0, 1.0);
     float b_ = clamp((y - fix_v.x) / max(1.0, fix_v.y - fix_v.x), 0.0, 1.0);
@@ -1475,6 +1487,11 @@ float insA_(vec2 p) {
 }
 void fragment() {
     vec2 px = UV * vec2(2000.0, 3200.0);
+    {   // 左右邊緣已經由下面的 leg_offr／leg_offl 完整跟著腿（含垂直），這裡只帶「中間」，不然邊緣會被位移兩次＝下面多出三角形
+        float eR0_ = smoothstep(XRY_(px.y) - 140.0, XRY_(px.y) + 10.0, px.x);
+        float eL0_ = 1.0 - smoothstep(XLY_(px.y) - 10.0, XLY_(px.y) + 140.0, px.x);
+        px.y -= leg_dy * smoothstep(leg_ramp.x, leg_ramp.y, px.y) * (1.0 - max(eR0_, eL0_));
+    }   // 上緣跟著身體不動，往下漸漸跟著腿（上下都是，所以腿往上時內褲上緣不會爬到睡衣上，也不用裁切）
     {   // 內褲和腳交接的地方跟著腳的旋轉做一點變形：靠近右緣的跟右腿轉、靠近左緣的跟左腿轉（離邊緣越遠越不動）
         float wr_ = smoothstep(XRY_(px.y) - 70.0, XRY_(px.y) + 10.0, px.x);
         float wl_ = 1.0 - smoothstep(XLY_(px.y) - 10.0, XLY_(px.y) + 70.0, px.x);
@@ -1485,7 +1502,8 @@ void fragment() {
         px -= dr2_ * wr_ + dl2_ * wl_;
         float wrT_ = smoothstep(XRY_(px.y) - 140.0, XRY_(px.y) + 10.0, px.x);
         float wlT_ = 1.0 - smoothstep(XLY_(px.y) - 10.0, XLY_(px.y) + 140.0, px.x);
-        px -= leg_offr * wrT_ + leg_offl * wlT_;   // 腿的平移也要跟（範圍比旋轉更寬，腿向上動時右上角才不露縫）
+        float topW_ = smoothstep(leg_top.x, leg_top.y, px.y);   // 上緣附近（衣服下緣）少跟著腿跑：右上角跟腿一起往外時會翹出衣服、黑線出現缺口
+        px -= (leg_offr * wrT_ + leg_offl * wlT_) * mix(leg_top_k, 1.0, topW_);   // 腿的平移也要跟（範圍比旋轉更寬，腿向上動時右上角才不露縫）
     }
     {   // 插入時彎曲的部分（斜邊轉成垂直的那個肘）逆時針旋轉：以彎曲處為中心、離中心越遠影響越小
         vec2 pv_ = px - ins_pivot;
@@ -1541,6 +1559,10 @@ void fragment() {
         float fb_ = anus_bulge * exp(-dot(dvb_, dvb_) / (anus_r * anus_r));
         xs = anus_c.x + dvb_.x * (1.0 - fb_);
         ys_ = anus_c.y + dvb_.y * (1.0 - fb_);
+        // 往右撐開：肛門附近的布整塊往右移（橫向範圍 ±2r、縱向 ±1.5r，越靠近肛門越多），像被雞雞擠開
+        vec2 dpp_ = vec2(xs, ys_) - anus_c;
+        float wpp_ = exp(-(dpp_.x * dpp_.x) / (4.0 * anus_r * anus_r) - (dpp_.y * dpp_.y) / (2.25 * anus_r * anus_r));
+        xs -= anus_push * wpp_;
     }
     float env = clamp((comp - 1.0) / 1.5, 0.0, 1.0);
     float shade = env * sin(xs * fold_freq + px.y * 0.03 + sin(px.y * 0.06) * 1.5);   // 壓縮出來的垂直褶皺
@@ -1882,6 +1904,8 @@ void fragment() {
         float wm_ = 1.0 - smoothstep(wet_core, 1.0, length(wd_) + wn_ * 0.18);
         c.rgb = mix(c.rgb, c.rgb * wet_col, clamp(wet_k * wm_, 0.0, 1.0));
     }
+    if (top_on > 0.5 && wp_.y < top_wy) c.a = 0.0;
+    c.a *= 1.0 - smoothstep(bot_wy - bot_fade, bot_wy, wp_.y);   // 下緣淡出   // 超出原本上緣的部分不畫
     COLOR = c * vc;
 }
 ";
@@ -1991,6 +2015,15 @@ void fragment() {
     // ── M 腿內褲：跟著 M 腿的呼吸／搖擺／插入推擠一起動（腿1／腿2 的位移取平均，兩腿張開角度變大時內褲左右微微撐寬）──
     [Export(PropertyHint.Range, "0,3,0.05")] public float MPantyLegFollow = 1.2f;       // 跟著兩條腿平均位移的倍率（1＝剛好一樣，再多一點更貼）
     [Export(PropertyHint.Range, "0,0.03,0.0005")] public float MPantySpreadScale = 0.006f;   // 兩腿夾角每多 1 度，內褲左右撐寬多少（比例）
+    [Export] public bool MPantyTopClip = false;       // 抽插時內褲不會往上超出原本的上緣（避免跑到睡衣上面）
+    [Export] public float MPantyTopClipY = 1338f;    // 內褲原本上緣（畫布 px）。裁切線偏高就調大、內褲上緣被多切一點就調小
+    [Export] public float MPantyTopClipFollowCloth = 1.3f;   // 切線跟著睡衣下緣被頂下去的倍率（1＝剛好一樣；內褲還是蓋到黑線就調大）
+    [Export] public float MPantyLegTopY = 1330f;          // 內褲上緣（衣服下緣）高度（畫布 px）：這條線以上，內褲少跟著腿動
+    [Export] public float MPantyLegTopRampPx = 90f;       // 從上緣往下多少 px 漸漸變成完全跟腿
+    [Export(PropertyHint.Range, "0,1,0.05")] public float MPantyLegTopFollow = 0.0f;   // 上緣跟腿的程度（0＝不跟，右上角就不會跟著腿翹出去；1＝跟原本一樣）
+    [Export] public float MPantyBottomFadeY = 0f;     // 內褲下緣淡出到這條線（畫布 px，跟著身體）；0＝不淡出
+    [Export] public float MPantyBottomFadeLen = 45f;     // 淡出的長度（畫布 px）
+    [Export] public float MPantyFollowRampPx = 170f;   // 內褲從上緣往下多少 px 內，由「跟身體」漸變成「跟腿」（越大越柔、上緣固定的範圍越大）
     void UpdateMPantyFollow()
     {
         if (!Layers.TryGetValue("m腿/內褲", out var mp) || mp == null || !mp.Visible) return;
@@ -1998,10 +2031,39 @@ void fragment() {
         if (!_layerBasePos.TryGetValue("m腿/內褲", out var bp) || !_layerBasePos.TryGetValue("m腿/腿1", out var b1) || !_layerBasePos.TryGetValue("m腿/腿2", out var b2)) return;
         Vector2 delta = ((l1.Position - b1) + (l2.Position - b2)) * 0.5f;
         Vector2 thrust = MLegThrustOffset.TryGetValue("m腿/小穴", out var to) ? to : Vector2.Zero;   // 插入推擠：跟小穴一起往上
-        mp.Position = bp + delta * MPantyLegFollow + thrust * (1f - MPantyThrustCut);   // 抽插時內褲往上的幅度減少（改成往右撐開，見 MLegPantyAside.cs）
+        Vector2 legMove = delta * MPantyLegFollow + thrust * (1f - MPantyThrustCut);   // 抽插時內褲往上的幅度減少（改成往右撐開，見 MLegPantyAside.cs）
+        // 整張內褲只跟「身體」走；腿造成的垂直位移改由 shader 從上緣往下漸漸帶入（上緣固定在身體上）
+        Vector2 bodyMove = Vector2.Zero;
+        if (Layers.TryGetValue("身體", out var bdy) && bdy != null && _layerBasePos.TryGetValue("身體", out var bb)) bodyMove = bdy.Position - bb;
+        float legDyPx = 0f;   // 不再用 shader 做「上緣跟身體」的位移（0＝關）
+        mp.Position = bp + legMove;   // 恢復原本：內褲整張跟著腿（我之前改成上緣跟身體，會讓內褲和小穴／雞雞銜接處對不齊）
         float spread = Mathf.Abs(l1.RotationDegrees - l2.RotationDegrees);
         mp.PivotOffset = mp.Size * 0.5f;
         mp.Scale = new Vector2(1f + spread * MPantySpreadScale, 1f);
+        if (_mPantyMat != null)   // 抽插把內褲往上推時，高過原本上緣的部分不畫（不會蓋到睡衣上）
+        {
+            _mPantyMat.SetShaderParameter("leg_dy", legDyPx);
+            _mPantyMat.SetShaderParameter("leg_top", new Vector2(MPantyLegTopY, MPantyLegTopY + MPantyLegTopRampPx));
+            _mPantyMat.SetShaderParameter("leg_top_k", MPantyLegTopFollow);
+            _mPantyMat.SetShaderParameter("leg_ramp", new Vector2(MPantyTopClipY, MPantyTopClipY + MPantyFollowRampPx));
+            _mPantyMat.SetShaderParameter("top_on", MPantyTopClip ? 1f : 0f);
+            _mPantyMat.SetShaderParameter("top_dy", mp.Position.Y - bp.Y);
+            _mPantyMat.SetShaderParameter("top_y", MPantyTopClipY);
+            // 裁切線跟著「身體／睡衣」走（抽插時腿動得多、身體動得少，所以不能跟腿或內褲）：
+            // 取睡衣層（沒有就身體層）目前的變換，把「上緣在畫布的 y」換成世界座標
+            Control follow = (Layers.TryGetValue("衣服", out var cl_) && cl_ != null) ? cl_ : (Layers.TryGetValue("身體", out var bd_) ? bd_ : null);
+            if (follow != null)
+            {
+                var ft_ = follow.GetGlobalTransform(); float fs_ = follow.Size.Y / 3200f;
+                float hemDy_ = (_clothMat != null && _clothMat.GetShaderParameter("mv_dy").VariantType == Variant.Type.Float ? (float)_clothMat.GetShaderParameter("mv_dy") : 0f) * 3200f * MPantyTopClipFollowCloth;   // 抽插時睡衣下緣會被往下頂（Cloth.cs UpdateClothThrust 的 mv_dy），切線要跟著下移，不然下緣的黑線會被內褲蓋住
+                _mPantyMat.SetShaderParameter("top_wy", (ft_ * new Vector2(0f, (MPantyTopClipY + hemDy_) * fs_)).Y);
+                float sc_ = ft_.Y.Length();
+                _mPantyMat.SetShaderParameter("bot_wy", (MPantyBottomFadeY > 0f && _jijiPhase >= 3 && !_jijiAnus) ? (ft_ * new Vector2(0f, MPantyBottomFadeY * fs_)).Y : 1.0e9f);
+                _mPantyMat.SetShaderParameter("bot_fade", Mathf.Max(1f, MPantyBottomFadeLen * fs_ * sc_));
+            }
+            else if (mp.GetParent() is Control pc)
+                _mPantyMat.SetShaderParameter("top_wy", (pc.GetGlobalTransform() * new Vector2(0f, bp.Y + MPantyTopClipY * mp.Size.Y / 3200f)).Y);
+        }
     }
 
     // ── 蝴蝶結（內褲／衣服各一個）：不變形，只跟著所屬衣物「蝴蝶結原本那一點」移動 ──

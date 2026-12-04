@@ -765,6 +765,7 @@
       "bgName": "bg_LivingRoom",
       "showCG1": "linai sofa phone 1",
       "showCG2": "linai sofa phone 2",
+      "sofaTalk": "1",
       "speaker": "男主",
       "text": "呼...呼... 搬、搬完了。莉奈，妳的行李箱還真重，裡面到底是裝了什麼啊..."
     },
@@ -856,6 +857,7 @@
     },
     {
       "speaker": "莉奈",
+      "sofaTalk": "2",
       "text": "我怎麼知道，那種人，死在哪裡都跟我沒關係吧，這種事別煩我",
       "_off_showCH": "fanbaiyan"
     },
@@ -1024,6 +1026,7 @@
       "branchStart": "modeB"
     },
     {
+      "sofaTalk": "3",
       "speaker": "男主（內心）",
       "text": "那是... 內褲？白色的..？"
     },
@@ -1041,6 +1044,7 @@
     },
     {
       "speaker": "莉奈",
+      "sofaTalk": "2",
       "text": "喂，雜魚哥哥",
       "_off_showCH": "biaoqing1"
     },
@@ -1072,6 +1076,7 @@
     },
     {
       "speaker": "莉奈",
+      "sofaTalk": "2",
       "text": "你過來……",
       "_off_showCH": "biaoqing1"
     },
@@ -1085,6 +1090,7 @@
       "_off_showCH": "shengqi2"
     },
     {
+      "sofaTalk": "4",
       "speaker": "",
       "text": "男主來到了莉奈的身邊",
       "_off_showCH": "biaoqing1",
@@ -1122,10 +1128,11 @@
       "chY": "100, 20",
       "bgY": "300",
       "hideCH": "1",
-      "fadeoutWhite": "24, 1"
+      "fadeoutBlack": "12, 1"
     },
     {
-      "bgName": "bg_LivingRoomSofa_day_room",
+      "sofaTalk": "0",
+      "bgName": "bg_SofaWall_blur",
       "bgScale": 1.0,
       "bgX": "0",
       "bgY": "0",
@@ -1134,7 +1141,7 @@
       "showCG2": "linai sofa phone 2, 0",
       "speaker": "",
       "text": "莉奈直接一腳把男主絆倒在地",
-      "fadein": "60",
+      "fadein": "30",
       "fadeinAsync": true
     },
     {
@@ -1386,6 +1393,7 @@
       "hideCG": "1"
     },
     {
+      "bgName": "bg_LivingRoom",
       "speaker": "莉奈",
       "text": "把腦子裡的髒精蟲都吐乾淨後，現在總算能清醒一點了吧？雜魚♥蘿莉控哥哥",
       "chOutfit": "shirt",
@@ -1463,7 +1471,8 @@
       "chHair": "twin",
       "chSocks": "none",
       "chFace": "biaoqing1",
-      "chScale": "0.88"
+      "chScale": "0.88",
+      "chY": "40"
     },
     {
       "speaker": "男主",
@@ -1519,7 +1528,6 @@
       "branchStart": "allAges"
     },
     {
-      "food": "0",
       "speaker": "莉奈",
       "text": "少在那邊擺架子了。一個雜魚哥哥有什麼資格跟我談什麼『應該不應該』？",
       "chFace": "shengqi2"
@@ -1535,6 +1543,7 @@
       "chFace": "biaoqing1"
     },
     {
+      "food": "2",
       "speaker": "莉奈",
       "text": "嘖，吃飽了。地板記得擦乾淨。我去洗澡了。",
       "chFace": "shengqi2"
@@ -1569,6 +1578,8 @@
       "bgName": "bg_LivingRoom"
     },
     {
+      "chScale": "1",
+      "chY": "0",
       "fadein": "30",
       "text": "莉奈洗完澡，換上睡衣、頂著還沒擦乾的頭髮走了出來",
       "chOutfit": "sleep",
@@ -1611,7 +1622,6 @@
       "branchStart": "modeB"
     },
     {
-      "food": "0",
       "speaker": "莉奈",
       "text": "少在那邊擺架子了。對著親妹妹的腳都能發情的變態，有什麼資格跟我談什麼『應該不應該』？我看你腦子裡除了那點噁心的處男幻想，也裝不下別的東西了吧",
       "chFace": "shengqi2"
@@ -1622,6 +1632,7 @@
       "chFace": "biaoqing1"
     },
     {
+      "food": "2",
       "speaker": "莉奈",
       "text": "嘖，吃飽了。地板記得擦乾淨，處男臭味真的讓人反胃。我去洗澡了，別想著過來偷看喔，雜魚哥哥",
       "chFace": "shengqi2"
@@ -1665,6 +1676,8 @@
       "bgName": "bg_LivingRoom"
     },
     {
+      "chScale": "1",
+      "chY": "0",
       "fadein": "30",
       "text": "莉奈穿著一件寬鬆到幾乎蓋不住大腿根部的長版 T 恤，頭髮濕漉漉地披在肩上，領口歪向一邊，露出大片白皙的鎖骨",
       "chOutfit": "sleep",

@@ -25,11 +25,11 @@ public partial class TrainingRoomRuntime
     [Export] public float GirlBubbleYOffset = 0f;    // 氣泡下緣（尾巴尖端）相對臉中心的偏移（螢幕 px，負＝往上、正＝往下）
     [Export] public float PlayerBubbleBottomPx = 10f;   // 男主氣泡：貼著畫面（房間）最下方，離底邊多遠（螢幕 px）
     [Export(PropertyHint.Range, "0.5,4,0.1")] public float BubbleScaleFar  = 1.0f;   // 鏡頭拉最遠時對話框的大小倍率
-    [Export(PropertyHint.Range, "0.5,4,0.1")] public float BubbleScaleNear = 2.6f;   // 鏡頭拉最近（CamZoomMax）時的倍率
+    [Export(PropertyHint.Range, "0.5,4,0.1")] public float BubbleScaleNear = 2.2f;   // 鏡頭拉最近（CamZoomMax）時的倍率
     [Export(PropertyHint.Range, "1,4,0.1")]   public float BubbleZoomCurve = 1.8f;   // 縮放曲線：越大，鏡頭拉遠時對話框縮得越多、而且縮得越早（1＝線性；>1 是先小後大的曲線）
     /// <summary>現在的對話框倍率：跟著鏡頭縮放（拉遠變小、拉近變大），中間走一條曲線。
     /// 背景拉遠被縮小時，對話框在視覺上會顯得特別大（視覺錯覺），所以拉遠時要縮得比線性更多。</summary>
-    [Export(PropertyHint.Range, "0.5,4,0.1")] public float BubbleScalePlayer = 1.7f;   // 男主對話框：固定大小，不跟鏡頭縮放（2.0 縮小 15%）
+    [Export(PropertyHint.Range, "0.5,4,0.1")] public float BubbleScalePlayer = 1.5f;   // 男主對話框：固定大小，不跟鏡頭縮放（2.0 縮小 15%）
     [Export(PropertyHint.Range, "0.5,4,0.1")] public float BubbleScalePlayerFar = 1.1f;   // 男主對話框：鏡頭沒拉近時的倍率（拉近到最大是 BubbleScalePlayer）
     float BubbleK(bool isPlayer = false)
     {
@@ -218,12 +218,18 @@ public partial class TrainingRoomRuntime
         FitLocalizedBubble(bubble, lbl, isPlayer);
         bubble.ResetSize();
         bubble.SetMeta("hide_t", PatTalkShowTime);
+        // 先停掉上一個彈出／淡出動畫，並讓還在跑的淡出收尾失效（不然新台詞剛出現，舊的淡出結束又把它藏起來＝閃一下）
+        if (bubble.HasMeta("pop_tw") && bubble.GetMeta("pop_tw").AsGodotObject() is Tween oldTw && oldTw.IsValid()) oldTw.Kill();
+        bubble.SetMeta("hide_gen", (bubble.HasMeta("hide_gen") ? (int)bubble.GetMeta("hide_gen") : 0) + 1);
+        bool stillShown = bubble.Visible && bubble.Modulate.A > 0.5f;   // 氣泡本來就在畫面上（同一句分段、或連續幾句）：只換字，不重播彈出動畫，不然會一跳一跳
         bubble.Visible = true;
+        if (stillShown) { bubble.Modulate = Colors.White; bubble.Scale = Vector2.One; return; }
         bubble.Modulate = new Color(1, 1, 1, 0);
         bubble.Scale = new Vector2(0.85f, 0.85f);
         var tw = bubble.CreateTween().SetParallel(true);
         tw.TweenProperty(bubble, "modulate:a", 1f, 0.18);
         tw.TweenProperty(bubble, "scale", Vector2.One, 0.25).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        bubble.SetMeta("pop_tw", tw);
     }
 
     void AutoHide(Control b, float dt)
@@ -237,9 +243,12 @@ public partial class TrainingRoomRuntime
     void HideBubble(Control b)
     {
         if (b == null || !IsInstanceValid(b) || !b.Visible) return;
+        if (b.HasMeta("pop_tw") && b.GetMeta("pop_tw").AsGodotObject() is Tween oldTw && oldTw.IsValid()) oldTw.Kill();
+        int gen = b.HasMeta("hide_gen") ? (int)b.GetMeta("hide_gen") : 0;
         var tw = b.CreateTween();
         tw.TweenProperty(b, "modulate:a", 0f, 0.2);
-        tw.TweenCallback(Callable.From(() => { if (IsInstanceValid(b)) b.Visible = false; }));
+        tw.TweenCallback(Callable.From(() => { if (IsInstanceValid(b) && (b.HasMeta("hide_gen") ? (int)b.GetMeta("hide_gen") : 0) == gen) b.Visible = false; }));
+        b.SetMeta("pop_tw", tw);
     }
 
     /// <summary>對話氣泡：圓角矩形＋∠ 形尾巴合成同一個外形（BubbleShape.cs），尾巴和氣泡銜接處沒有縫。

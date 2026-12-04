@@ -86,6 +86,7 @@ public partial class BedDuvetOverlay : TextureRect
     public Vector2 Drag;                            // 拖曳位移（UV；1＝整張背景寬／高）
     public bool DragSnap;                           // true＝直接跟手；false＝平滑回到 Drag
     public Vector2 DragCur { get; private set; }    // 目前實際顯示的位移
+    public Color KickedLiftCol = new Color(0.72f, 0.72f, 0.95f); public float KickedLiftAmt = 0f;   // 踢掉的被子填色往床單顏色提亮（黑線不受影響）
     public float KickedScale = 0.7f;                // 踢掉的被子縮放（1＝原圖大小）
     public Vector2 KickedPivot = new Vector2(0.33f, 1.0f);    // 縮放中心（UV）：y＝1 是被子底邊，縮放時底邊不動
     public Color KickedBlueCol = new Color(0.35f, 0.42f, 0.75f);   // 踢掉的被子左邊／下面的深藍色（色彩增值）
@@ -349,6 +350,8 @@ uniform float dg_soft = 0.04;
 uniform vec2 dg_n = vec2(1.0, 1.0);
 uniform float dg_shift_px = 0.0;
 uniform float kblue_top_k = 0.4;
+uniform vec3 klift_col = vec3(0.72, 0.72, 0.95);   // 提亮時混入的顏色（接近床單）
+uniform float klift_amt = 0.0;                  // 提亮強度（黑線以外）
 uniform float kblue_amt = 0.0;                  // 強度（最邊緣）
 uniform float kblue_range = 0.45;               // 從邊緣往內漸層的範圍（佔被子寬／高的比例）
 uniform float kblue_corner_amt = 0.0;           // 左上角額外加強的強度
@@ -430,6 +433,7 @@ void fragment() {
     float dgm = 1.0 - smoothstep(dg_pos - dg_soft, dg_pos + dg_soft, dot(qc + vec2(dg_shift_px / (bsz.x * tex_px.x), 0.0), dg_n));   // 左上角斜切：斜線左上＝變暗
     float dg_lum = dot(dg_col, vec3(0.299, 0.587, 0.114));
     base = mix(base, base * mix(vec3(dg_lum), dg_col, 0.25), dg_amt * dgm);   // 單純變暗（只帶一點顏色），不是染色
+    base = mix(base, klift_col, klift_amt * (1.0 - line));   // 把填色（黑線以外）往床單的顏色提亮
     vec3 rgb = mix(base, outline_color.rgb, line * outline_color.a);
     COLOR = vec4(rgb, a * ca * fade) * vc;
 }
@@ -675,6 +679,8 @@ void fragment() {
             _mat.SetShaderParameter("kblue_corner_range", KickedBlueCornerRange);
             _mat.SetShaderParameter("drag_uv", DragCur + BaseOffsetUV);
             _mat.SetShaderParameter("kscale", KickedScale);
+            _mat.SetShaderParameter("klift_col", new Vector3(KickedLiftCol.R, KickedLiftCol.G, KickedLiftCol.B));
+            _mat.SetShaderParameter("klift_amt", KickedLiftAmt);
             _mat.SetShaderParameter("kpivot", KickedPivot);
             _mat.SetShaderParameter("clip_px", ClipPx);
             _mat.SetShaderParameter("clip_irreg", ClipIrregular);

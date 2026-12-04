@@ -30,18 +30,21 @@ public partial class TrainingRoomRuntime
     void StepAnusWet(float dt, bool thrust, float sTongue)
     {
         if (_lickOn && _lickTarget == "A" && (!_mLegOpen || _jijiPhase != 0)) StopLick();
+        if (_aTouchRunning && (!_mLegOpen || _jijiPhase != 0)) CancelATouch();
         bool lickA = _lickOn && _lickTarget == "A";
-        if (lickA && !_prevLickA) SayMaleEv(MaleAnusLickLines);
+        if (lickA && !_prevLickA) { SayMaleEv(MaleAnusLickLines); BratSay(AnusLickGirlLines, allowReply: false); }
         _prevLickA = lickA;
         float d = 0f;
         if (lickA) d += AnusWetGainLick * (1f + sTongue);
+        if (_aTouchRunning) d += AnusWetGainHand;
         bool anusThrust = thrust && _jijiAnus;
         if (anusThrust)
         {
             if (SemenStock <= AnusSemenNoDropPct) d -= AnusWetDrainThrust;   // 精液量超過 30：不掉濕潤
         }
-        else if (!lickA) d -= AnusWetDecay;
+        else if (!lickA && !_aTouchRunning) d -= AnusWetDecay;
         _anusWet = Mathf.Clamp(_anusWet + d * dt, 0f, 100f);
+        if (_aTouchRunning) ComfortButt = Mathf.Min(100f, ComfortButt + AnusTouchComfortRate * dt);
         if (lickA) ComfortButt = Mathf.Min(100f, ComfortButt + TongueComfortRate * 0.5f * dt);
 
         _anusComfort = anusThrust && _anusWet >= AnusWetNeed;

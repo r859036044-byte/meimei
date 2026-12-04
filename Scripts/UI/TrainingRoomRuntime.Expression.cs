@@ -17,6 +17,13 @@ using Godot;
 public partial class TrainingRoomRuntime : Node
 {
     // 眼白+眼球的裁切遮罩容器（各眼一個），供 BuildEyeCloseController() 的 MaskParts 使用。
+    readonly System.Collections.Generic.List<(Control white, Control ball, ShaderMaterial mat)> _eyeMaskPairs = new();
+    /// <summary>每幀把眼球相對眼白的位移餵給遮罩著色器（眼球追蹤會移動眼球）。</summary>
+    void UpdateEyeMask()
+    {
+        foreach (var (w, b, m) in _eyeMaskPairs)
+            if (b != null && w != null && IsInstanceValid(b)) m.SetShaderParameter("off", b.Position / b.Size);
+    }
     Control _eyeClipMask1;
     Control _eyeClipMask2;
 
@@ -58,7 +65,7 @@ public partial class TrainingRoomRuntime : Node
             // 使用者指定：進入房間時預設要顯示 ZZZ（睡覺）表情，而不是原本的無表情狀態。
             // DefaultExpression 是在 InitAsync() 完成初始化後，若非空字串就會自動 SetExpression()
             // 套用的表情（見 FaceExpressionController.cs InitAsync() 尾端邏輯）。
-            FaceController.DefaultExpression = "ZZZ";
+            FaceController.DefaultExpression = TrSandbox.TrueEnding ? TrueEndingExpression : "ZZZ";   // 真結局：睜著眼（不是睡著）
             FaceController.Configure(this, EyeCloseCtrl);
             AddChild(FaceController);
             // PartGroups / Expressions 留空，交給 FaceExpressionController 內建的
@@ -134,8 +141,8 @@ public partial class TrainingRoomRuntime : Node
             new EyeCloseController.SlidePart { RT = Get("表情/眼皮2"),  CloseOffsetY = -30f, EyeGroup = 2 },
             new EyeCloseController.SlidePart { RT = Get("表情/睫毛1"),  CloseOffsetY = -25f, EyeGroup = 1 },
             new EyeCloseController.SlidePart { RT = Get("表情/睫毛2"),  CloseOffsetY = -25f, EyeGroup = 2 },
-            new EyeCloseController.SlidePart { RT = Get("眼角1"),       CloseOffsetY = -20f, EyeGroup = 1 },
-            new EyeCloseController.SlidePart { RT = Get("眼角2"),       CloseOffsetY = -20f, EyeGroup = 2 },
+            new EyeCloseController.SlidePart { RT = Get("眼角1"),       CloseOffsetY = -26f, EyeGroup = 1 },
+            new EyeCloseController.SlidePart { RT = Get("眼角2"),       CloseOffsetY = -26f, EyeGroup = 2 },
             new EyeCloseController.SlidePart { RT = Get("表情/下睫毛1"), CloseOffsetY =  20f, EyeGroup = 1, IsLowerLash = true },
             new EyeCloseController.SlidePart { RT = Get("表情/下睫毛2"), CloseOffsetY =  20f, EyeGroup = 2, IsLowerLash = true },
         };
@@ -147,8 +154,8 @@ public partial class TrainingRoomRuntime : Node
         // 是同一種效果，眼白/眼球本身的貼圖完全不會被拉伸變形，不會再有壓扁穿模的問題。
         ctrl.MaskParts = new EyeCloseController.MaskPart[]
         {
-            new EyeCloseController.MaskPart { RT = _eyeClipMask1, CloseHeight = 3f, EyeGroup = 1 },
-            new EyeCloseController.MaskPart { RT = _eyeClipMask2, CloseHeight = 3f, EyeGroup = 2 },
+            new EyeCloseController.MaskPart { RT = _eyeClipMask1, CloseHeight = 0.5f, EyeGroup = 1 },
+            new EyeCloseController.MaskPart { RT = _eyeClipMask2, CloseHeight = 0.5f, EyeGroup = 2 },
         };
 
         // 使用者反應眼淚圖層的高度要整體往下移 3px，這裡統一對 4 個眼淚圖層都加上
@@ -265,7 +272,13 @@ public partial class TrainingRoomRuntime : Node
         if (whiteCtrl != null && eyeballCtrl != null)
         {
             // 讓眼白成為眼球的遮色片（ClipChildrenMode.AndDraw）：眼球超出眼白不透明範圍的部分會被自動裁掉
-            whiteCtrl.ClipChildren = CanvasItem.ClipChildrenMode.AndDraw;
+            // 引擎內建的 AndDraw 遮罩裁出來的位置不對（眼球露出的區域偏上/偏下），改用自己的著色器：
+            // 眼球每個像素的透明度 ×「眼白同一個位置」的透明度，所以眼球絕不會超出眼白。
+            var sh = new Shader { Code = "shader_type canvas_item;\nuniform sampler2D wmask : repeat_disable, filter_linear;\nuniform vec2 off;\nvoid fragment(){ vec4 c = texture(TEXTURE, UV); c.a *= texture(wmask, UV + off).a; COLOR = c; }" };
+            var mat = new ShaderMaterial { Shader = sh };
+            mat.SetShaderParameter("wmask", (whiteCtrl as TextureRect)?.Texture);
+            eyeballCtrl.Material = mat;
+            _eyeMaskPairs.Add((whiteCtrl, eyeballCtrl, mat));
 
             Vector2 whiteLocalPos = whiteCtrl.Position - rect.Position;
             Vector2 eyeballRelPos = eyeballCtrl.Position - whiteCtrl.Position;

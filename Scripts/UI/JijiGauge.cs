@@ -31,7 +31,7 @@ public partial class JijiGauge : Control
     public float ShaftSplit = 0.30f;    // 最寬的位置（從莖頂往下佔莖長的幾成；0.30＝離頂端 30%，也就是從底往上 70% 高；越大越往下）
     public float CapWidthScale = 0.90f;       // 蘑菇頭的寬度倍率（0.90＝頭窄 10%）；只影響頭，不影響莖
     public float ShaftNeck  = 0.60f;    // 跟蘑菇頭接合處的寬度，佔最寬處的幾成（越小，上面鼓出來的弧度越明顯；1＝沒有弧度）
-    public float ShaftBottomKeep = 0.45f;   // 莖最底端的寬度，佔最寬處的幾成（越小下面越瘦；1＝不收細）
+    public float ShaftBottomKeep = 0.60f;   // 莖最底端的寬度，佔最寬處的幾成（越小下面越瘦；1＝不收細）
 
     bool _hover, _down;
     float _scaleCur = 1f, _rotCur = 0f, _time;

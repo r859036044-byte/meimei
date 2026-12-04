@@ -663,7 +663,9 @@ public partial class TrainingRoomRuntime : Node
                     Vector2 tgtC = wave == 0
                         ? pussyC + new Vector2(Rf(-15, 15), Rf(-10, 10))
                         : RandomUpTarget(tipC, EjacCloseMaxDist * Mathf.Lerp(0.6f, 1f, k), EjacSpreadX);
-                    var task = ShootSemenAsync(tipC, tgtC, EjacCloseSegCount, Mathf.Lerp(0.85f, 1.25f, k), 1f);
+                    // 最後一發近射原本 1.25 倍速，飛行時間跟近距離的遠射幾乎一樣快 → 這一發放慢（其他發速度不變）
+                    float closeMul = (wave == waveN - 1 && waveN > 1) ? 0.95f : Mathf.Lerp(0.85f, 1.25f, k);
+                    var task = ShootSemenAsync(tipC, tgtC, EjacCloseSegCount, closeMul, 1f);
                     if (sh == simul - 1) await task;
                 }
                 await Wait(Rf(EjacGapNormal.X, EjacGapNormal.Y) * Mathf.Lerp(1.2f, 0.85f, k));   // 越射越密一點
@@ -675,12 +677,11 @@ public partial class TrainingRoomRuntime : Node
                 Vector2 c1 = LayerCanvasCenter("胸1"), c2 = LayerCanvasCenter("胸2");
                 var mids = new System.Collections.Generic.List<Vector2> { c1, c2, (c1 + c2) * 0.5f };
                 for (int i = mids.Count - 1; i > 0; i--) { int j = (int)GD.RandRange(0, i); (mids[i], mids[j]) = (mids[j], mids[i]); }
-                for (int m = 0; m < 2; m++)
-                {
-                    Vector2 tipC = JijiTipCanvas();
-                    await ShootSemenAsync(tipC, mids[m] + new Vector2(Rf(-10, 10), Rf(-10, 10)), EjacMidSegCount, m == 0 ? 1.35f : 1.55f, 1.1f);
-                    await Wait(Rf(EjacGapNormal.X, EjacGapNormal.Y) * (m == 0 ? 1f : 1.25f));
-                }
+                // 中射改成胸部 2 發「一起射」：兩發同時出去，等後面那發飛完再接下一段
+                Vector2 tipC0 = JijiTipCanvas();
+                _ = ShootSemenAsync(tipC0, mids[0] + new Vector2(Rf(-10, 10), Rf(-10, 10)), EjacMidSegCount, 1.35f, 1.1f);
+                await ShootSemenAsync(tipC0, mids[1] + new Vector2(Rf(-10, 10), Rf(-10, 10)), EjacMidSegCount, 1.55f, 1.1f);
+                await Wait(Rf(EjacGapNormal.X, EjacGapNormal.Y) * 1.25f);
             }
             if (_ejacStop || _ejacMul < 0.5f) goto EjacEnd;
 
@@ -697,6 +698,8 @@ public partial class TrainingRoomRuntime : Node
                 float baseX = Rf(60f, 100f);
                 Vector2 bang = PushOutOfNoShootZone(LayerCanvasCenter("前髮") + new Vector2(baseX + Rf(-15, 15), -Rf(80f, 120f)));
                 Vector2 face = PushOutOfNoShootZone(LayerCanvasCenter("臉")   + new Vector2(baseX + Rf(-15, 15),  Rf(100f, 140f)));
+                if (GD.Randf() < EjacEyeHitChance)   // 有機率直接射到眼睛上（那隻眼睛會被糊住閉起來）
+                    face = LayerCanvasCenter(GD.Randf() < 0.5f ? "表情/眼白" : "表情/眼白2") + new Vector2(Rf(-10, 10), Rf(-8, 8));
                 _ = ShootSemenAsync(tipC, bang, EjacFarSegCount, 2.1f, EjacFarBlobScale);
                 await ShootSemenAsync(tipC, face, EjacFarSegCount, 1.9f, EjacFarBlobScale);
                 await Wait(Rf(EjacGapStrong.X, EjacGapStrong.Y) * 1.1f);
@@ -725,9 +728,10 @@ public partial class TrainingRoomRuntime : Node
                 }
             }
 
-        EjacEnd:
+        EjacEnd: ;   // 標籤後面要有一個語句
             // ── Phase 5：雞雞頂端精液團擴張 ──────────────────────────────────
-            SpawnLandingBlob(CanvasToScreen(JijiTipCanvas()), large: true);
+            // （已移除）雞雞頂端的程式精液團——使用者要求去掉，雞雞上只留原本的精液圖層
+            // SpawnLandingBlob(CanvasToScreen(JijiTipCanvas()), large: true);
         }
         finally
         {
@@ -962,13 +966,24 @@ public partial class TrainingRoomRuntime : Node
     //     頭一落地就以 40% 大小出現，後面每段抵達就「吸收」讓 blob 長大一點，最後停在最終大小。
     //   • 飛行時間依距離調整：EjacFlightTime × clamp(距離/600, 0.6, 2.2) / 速度倍率。
     // fromC / toC 都是角色畫布座標，內部每幀換算成螢幕座標（角色呼吸時起點/落點也會跟著走）。
+    [ExportGroup("射精：大小／力道")]
+    [Export] public float EjacSizeRefScale = 0.45f;   // 人物縮放到這個比例時，精液大小是 1 倍；人物縮得越小（鏡頭拉遠）精液跟著變小，不會顯得特別大
+    [Export] public float EjacHeadDiam = 14f;         // 射出去的精液，頭那顆的直徑（螢幕 px，1 倍時）
+    [Export] public float EjacTailDiam = 4f;          // 尾巴那顆的直徑
+    [Export(PropertyHint.Range, "0.5,4,0.1")] public float EjacSpeedBoost = 1.7f;   // 射出速度倍率（越大越快、越有力道）
+    [Export(PropertyHint.Range, "1,5,0.1")] public float EjacBurstEase = 3f;         // 出膛的爆發感：1＝一般減速，越大一出去越快、後面越慢
+    [Export] public float EjacDripFallPx = 26f;       // 滴落／流下的精液只往下滑這麼遠就停住（1 倍時，螢幕 px），不會一直往畫面下面掉
+    float EjacSizeK() => Mathf.Clamp(CharScreenScale() / Mathf.Max(0.05f, EjacSizeRefScale), 0.4f, 1.6f);
+
     async System.Threading.Tasks.Task ShootSemenAsync(Vector2 fromC, Vector2 toC, int segCount,
         float flightSpeedMul, float blobScaleMul, bool addDrip = false)
     {
         if (_canvas == null) return;
         segCount = Mathf.Max(3, segCount);
-        const float headDiam = 18f;
-        const float tailDiam = 5f;
+        flightSpeedMul *= EjacSpeedBoost;
+        float sizeK = EjacSizeK();
+        float headDiam = EjacHeadDiam * sizeK;
+        float tailDiam = EjacTailDiam * sizeK;
 
         // Unity 目標點再加 ±5 的極小偏移
         toC += new Vector2(Rf(-5, 5), Rf(-5, 5));
@@ -986,7 +1001,7 @@ public partial class TrainingRoomRuntime : Node
         var segState = new int[segCount];   // 0=還沒出發 1=飛行中 2=已落地
         for (int i = 0; i < segCount; i++)
         {
-            var tr = MkCircleTR(Diam(i), new Color(col.R, col.G, col.B, Mathf.Lerp(0.92f, 0.50f, i / (float)(segCount - 1))));
+            var tr = MkCircleTR(Diam(i), new Color(col.R, col.G, col.B, Mathf.Lerp(0.78f, 0.40f, i / (float)(segCount - 1))));
             tr.Visible = false;               // 輪到才出現
             _canvas.AddChild(tr);
             _ejacDebris.Add(tr);
@@ -997,7 +1012,7 @@ public partial class TrainingRoomRuntime : Node
         var conns = new TextureRect[connCount, 3];
         for (int i = 0; i < connCount; i++)
         {
-            float a2 = Mathf.Lerp(0.85f, 0.40f, i / (float)Mathf.Max(1, connCount - 1));
+            float a2 = Mathf.Lerp(0.70f, 0.32f, i / (float)Mathf.Max(1, connCount - 1));
             for (int k = 0; k < 3; k++)
             {
                 var c = MkConnTR(new Color(col.R, col.G, col.B, a2));
@@ -1051,7 +1066,7 @@ public partial class TrainingRoomRuntime : Node
                 }
 
                 segState[i] = 1;
-                float ease = 1f - (1f - t) * (1f - t);      // ease-out：出發最快
+                float ease = 1f - Mathf.Pow(1f - t, EjacBurstEase);      // ease-out：出發最快（EjacBurstEase 越大越有爆發感）
                 segPos[i] = fromS.Lerp(toS, ease);
                 float d = Diam(i);
                 sg.Size = new Vector2(d, d);
@@ -1088,13 +1103,91 @@ public partial class TrainingRoomRuntime : Node
 
         if (blob != null && IsInstanceValid(blob)) blob.Scale = new Vector2(finalS, finalS);
         if (addDrip)
-            TaskLogger.Run(SpawnDripAsync(CanvasToScreen(toC)), "TrainingRoom.EjacDrip");
+            { var dp = CanvasToScreen(toC); TaskLogger.Run(SpawnDripAsync(dp, FindSemenHost(dp)), "TrainingRoom.EjacDrip"); }
+    }
+
+    // ─── 落地的精液：黏在被射到的圖層上（跟著呼吸／抽動一起動），而且排在雞雞下面 ───────────
+    static readonly string[] SemenHostNames =
+    {
+        "前髮", "衣服", "m腿/內褲", "內褲", "臉", "胸1", "胸2", "奶頭1", "奶頭2", "手1", "手2", "身體",
+        "腿/腿1", "腿/腿2", "腿/足1", "腿/足2", "腿/腳1", "腿/腳2",
+        "m腿/腿1", "m腿/腿2", "m腿/腳1", "m腿/腳2", "m腿/小穴", "腿/小穴", "m腿/腿底",
+    };
+
+    /// <summary>落點（螢幕／畫布層座標）下面是哪個人物圖層：由上往下找第一個有畫到的。
+    /// 衣服、內褲可以直接黏（不然射在衣服上看不到）；其他圖層只認排在雞雞下面的，所以落地的精液一定在雞雞下面。找不到就黏在身體上。</summary>
+    Control FindSemenHost(Vector2 globalPos)
+    {
+        if (_charRoot == null) return null;
+        int jijiIdx = (Layers.TryGetValue("雞雞", out var jj) && jj != null && jj.GetParent() == _charRoot) ? jj.GetIndex() : int.MaxValue;
+        bool onJiji = jijiIdx != int.MaxValue && jj.Visible && IsPointOnLayer("雞雞", globalPos);
+        Control best = null; int bestIdx = -1;
+        foreach (var n in SemenHostNames)
+        {
+            if (!Layers.TryGetValue(n, out var l) || l == null || l.GetParent() != _charRoot) continue;
+            // 落點在雞雞身上時，不能黏在畫在雞雞上面的衣服／前髮／內褲，不然精液會蓋在雞雞上面、看得很明顯 → 只認排在雞雞下面的圖層
+            bool cloth = !onJiji && (n == "衣服" || n == "前髮" || n.EndsWith("內褲"));   // 這幾層畫在雞雞上面，精液直接黏上去（不然看不到）
+            int idx = l.GetIndex();
+            if (!cloth && idx >= jijiIdx) continue;
+            if (idx <= bestIdx) continue;
+            if (!IsPointOnLayer(n, globalPos)) continue;
+            best = l; bestIdx = idx;
+        }
+        if (best == null && Layers.TryGetValue("身體", out var body) && body != null && body.GetParent() == _charRoot) best = body;
+        return best;
+    }
+
+    // ─── 精液落在眼睛上：那隻眼睛閉起來，擦乾淨才能睜開 ───────────────────────
+    [ExportGroup("射精：眼睛")]
+    [Export] public float EjacEyeHitChance = 0.3f;     // 遠射打臉那發，瞄準眼睛的機率
+    [Export] public float EyeSemenRadiusPx = 60f;      // 離眼睛中心多近（人物畫布 px）算落在眼睛上
+    readonly System.Collections.Generic.List<Control> _eyeSemenL = new(), _eyeSemenR = new();
+
+    /// <summary>落點在哪隻眼睛上：0＝不在眼睛、1＝左眼（眼白1）、2＝右眼（眼白2）。</summary>
+    int EyeSemenSide(Vector2 globalPos)
+    {
+        float r = EyeSemenRadiusPx * CharScreenScale();
+        for (int side = 1; side <= 2; side++)
+        {
+            string n = side == 1 ? "表情/眼白" : "表情/眼白2";
+            if (!Layers.TryGetValue(n, out var l) || l == null || !l.IsVisibleInTree()) continue;
+            if (CanvasToScreen(LayerCanvasCenter(n)).DistanceTo(globalPos) <= r) return side;
+        }
+        return 0;
+    }
+
+    /// <summary>每幀：眼睛上還有沒擦掉的精液就保持閉眼，擦乾淨（精液消失）才睜開。</summary>
+    void UpdateEyeSemen()
+    {
+        if (EyeCloseCtrl == null) return;
+        bool Alive(System.Collections.Generic.List<Control> l)
+        {
+            l.RemoveAll(d => !DebrisAlive(d) || d.Modulate.A <= 0.05f);
+            return l.Count > 0;
+        }
+        if (Alive(_eyeSemenL)) EyeCloseCtrl.SemenCloseLeft(); else EyeCloseCtrl.SemenOpenLeft();
+        if (Alive(_eyeSemenR)) EyeCloseCtrl.SemenCloseRight(); else EyeCloseCtrl.SemenOpenRight();
+    }
+
+    /// <summary>把精液（TextureRect）掛到 host 底下：位置、大小、轉角都換算成 host 的本地座標，這樣 host 呼吸、位移、縮放時精液跟著走。</summary>
+    void AttachSemenTo(Control host, TextureRect blob, Vector2 globalCenter, Vector2 screenSize)
+    {
+        if (host == null || !IsInstanceValid(host)) { _canvas.AddChild(blob); return; }
+        var gt = host.GetGlobalTransform();
+        float ks = Mathf.Max(0.01f, (Mathf.Abs(gt.Scale.X) + Mathf.Abs(gt.Scale.Y)) * 0.5f);
+        Vector2 size = screenSize / ks;
+        blob.Size = size;
+        blob.PivotOffset = size * 0.5f;
+        blob.Position = gt.AffineInverse() * globalCenter - size * 0.5f;
+        blob.Rotation = -gt.Rotation;
+        blob.SetMeta("ks", ks);
+        host.AddChild(blob);
     }
 
     /// <summary>飛行彈落地時的精液團（不播放膨脹動畫，由 ShootSemenAsync 依吸收段數控制大小）。</summary>
     TextureRect MakeLandingBlob(Vector2 pos, float scaleMul, out Vector2 fullSize)
     {
-        float w = 40f * EjacBlobMaxScale * scaleMul;
+        float w = 40f * EjacBlobMaxScale * scaleMul * EjacSizeK();
         float h = w * Rf(0.75f, 1.10f);
         fullSize = new Vector2(w, h);
         float s0 = 0.4f * Mathf.Clamp(EjacBlobFinalScale, 0.05f, 2f);
@@ -1110,8 +1203,11 @@ public partial class TrainingRoomRuntime : Node
             Scale       = new Vector2(s0, s0),
             SelfModulate = new Color(1f, 1f, 1f, 0.88f),
         };
-        _canvas.AddChild(blob);
+        int eyeSide = EyeSemenSide(pos);
+        Control host = eyeSide > 0 && Layers.TryGetValue(eyeSide == 1 ? "表情/睫毛1" : "表情/睫毛2", out var lash) && lash != null ? lash : FindSemenHost(pos);   // 眼睛上的黏在睫毛層（畫在眼睛最上面）
+        AttachSemenTo(host, blob, pos, fullSize);   // 黏在被射到的圖層上，一起呼吸／移動
         _ejacDebris.Add(blob);
+        if (eyeSide == 1) _eyeSemenL.Add(blob); else if (eyeSide == 2) _eyeSemenR.Add(blob);
         return blob;
     }
 
@@ -1119,7 +1215,7 @@ public partial class TrainingRoomRuntime : Node
     void SpawnLandingBlob(Vector2 pos, bool large = false)
     {
         if (_canvas == null) return;
-        float baseW = 40f * EjacBlobMaxScale * (large ? 1.6f : 1f);
+        float baseW = 40f * EjacBlobMaxScale * (large ? 1.6f : 1f) * EjacSizeK();
         float baseH = baseW * (float)GD.RandRange(0.75, 1.10);  // 輕微橢圓
 
         var tex = CreateSemenBlobTex();
@@ -1134,7 +1230,8 @@ public partial class TrainingRoomRuntime : Node
             PivotOffset  = new Vector2(baseW * 0.5f, baseH * 0.5f),
             Position     = pos - new Vector2(baseW * 0.5f, baseH * 0.5f),
         };
-        _canvas.AddChild(blob);
+        Control tipHost = (Layers.TryGetValue("雞雞", out var jj_) && jj_ != null && jj_.GetParent() == _charRoot && jj_.Visible) ? jj_ : null;   // 雞雞頂端的精液團：黏在雞雞上
+        AttachSemenTo(tipHost, blob, pos, new Vector2(baseW, baseH));
         _ejacDebris.Add(blob);
 
         TaskLogger.Run(AnimateBlobAsync(blob), "TrainingRoom.EjacBlob");
@@ -1174,14 +1271,14 @@ public partial class TrainingRoomRuntime : Node
     }
 
     // ─── 滴落效果（TextureRect + 軟圓形）────────────────────────────────────
-    async System.Threading.Tasks.Task SpawnDripAsync(Vector2 startPos)
+    async System.Threading.Tasks.Task SpawnDripAsync(Vector2 startPos, Control host = null)
     {
         for (int i = 0; i < 3; i++)
         {
             if (i > 0)
                 await ToSignal(GetTree().CreateTimer(i * 0.14f), SceneTreeTimer.SignalName.Timeout);
 
-            float diam = (float)GD.RandRange(5.0, 9.0);
+            float diam = (float)GD.RandRange(5.0, 9.0) * EjacSizeK();
             var drip = new TextureRect
             {
                 Texture      = GetEjacCircleTex(),
@@ -1192,7 +1289,8 @@ public partial class TrainingRoomRuntime : Node
                 MouseFilter  = Control.MouseFilterEnum.Ignore,
                 Position     = startPos + new Vector2((float)GD.RandRange(-8, 8), 0),
             };
-            _canvas.AddChild(drip);
+            if (host != null && IsInstanceValid(host)) AttachSemenTo(host, drip, startPos + new Vector2(0f, drip.Size.Y * 0.5f) + new Vector2(drip.Position.X - startPos.X, 0f), drip.Size);   // 滴落也黏在同一個圖層上
+            else _canvas.AddChild(drip);
             _ejacDebris.Add(drip);
 
             TaskLogger.Run(AnimateDripAsync(drip), "TrainingRoom.EjacDripDrop");
@@ -1202,18 +1300,19 @@ public partial class TrainingRoomRuntime : Node
     async System.Threading.Tasks.Task AnimateDripAsync(TextureRect drip)
     {
         if (drip == null) return;
-        const float life = 3.5f;
-        float vy      = (float)GD.RandRange(35f, 70f);
+        // 黏稠的精液：往下慢慢滑一小段就停住（一開始稍快、越來越慢），然後淡掉；不像水一樣一直掉下去。
+        float life = (float)GD.RandRange(1.6, 2.4);
+        float fall = EjacDripFallPx * EjacSizeK() * Rf(0.6f, 1.3f) / (drip.HasMeta("ks") ? (float)drip.GetMeta("ks") : 1f);   // 掛在圖層上時換算成本地像素
+        float y0 = drip.Position.Y;
         float elapsed = 0f;
-
         while (elapsed < life && IsInstanceValid(drip))
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-            float dt = (float)GetProcessDeltaTime();
-            elapsed += dt;
-            vy      += 55f * dt;
-            drip.Position += new Vector2(0, vy * dt);
-            drip.Modulate  = new Color(1f, 1f, 1f, Mathf.Clamp(1f - elapsed / life, 0f, 1f));
+            elapsed += (float)GetProcessDeltaTime();
+            float t = Mathf.Clamp(elapsed / life, 0f, 1f);
+            float ease = 1f - Mathf.Pow(1f - Mathf.Min(1f, t * 1.6f), 2.5f);   // 前 60% 滑完，之後停住
+            drip.Position = new Vector2(drip.Position.X, y0 + fall * ease);
+            drip.Modulate = new Color(1f, 1f, 1f, t < 0.6f ? 1f : Mathf.Clamp(1f - (t - 0.6f) / 0.4f, 0f, 1f));
         }
         if (IsInstanceValid(drip))
         {

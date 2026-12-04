@@ -213,15 +213,18 @@ void vertex() { vcol = COLOR; }
 void fragment() {
     vec4 c = texture(TEXTURE, UV);
     if (blur > 0.05) {
+        // 高斯權重的環狀取樣（sigma ≒ blur/2.2），中心最重、越外越輕
         vec2 px = TEXTURE_PIXEL_SIZE * blur;
         vec4 sum = c;
         float w = 1.0;
-        for (int i = 0; i < 12; i++) {
-            float a = 6.2831853 * float(i) / 12.0;
-            vec2 o = vec2(cos(a), sin(a)) * px;
-            sum += texture(TEXTURE, UV + o * 0.5);
-            sum += texture(TEXTURE, UV + o);
-            w += 2.0;
+        for (int r = 1; r <= 4; r++) {
+            float rr = float(r) / 4.0;
+            float gw = exp(-(rr * rr) / (2.0 * 0.45 * 0.45));
+            for (int i = 0; i < 12; i++) {
+                float a = 6.2831853 * float(i) / 12.0;
+                sum += texture(TEXTURE, UV + vec2(cos(a), sin(a)) * px * rr) * gw;
+                w += gw;
+            }
         }
         c = sum / w;
     }
@@ -232,8 +235,12 @@ void fragment() {
 
         // ── 2. CG 圖層（BG 之上、對話框之下）── 多層 ────────────
         // 全部 CG 層放進同一個容器，呼吸晃動只動這個容器，不影響各層自己的位移/縮放
+        // 鏡頭根節點（沙發聊天運鏡用，見 MainMenuRuntime.SofaTalk.cs）：平常是原樣，不影響 CG 的呼吸晃動
+        _camRoot = new Control { Name = "CamRoot", MouseFilter = MouseFilterEnum.Ignore };
+        pt.AddChild(_camRoot);
+        ApplyStretchAnchor(_camRoot, Vector2.Zero, Vector2.One, Vector2.Zero, Vector2.Zero);
         _cgBreathRoot = new Control { Name = "CG_BreathRoot", MouseFilter = MouseFilterEnum.Ignore };
-        pt.AddChild(_cgBreathRoot);
+        _camRoot.AddChild(_cgBreathRoot);
         ApplyStretchAnchor(_cgBreathRoot, Vector2.Zero, Vector2.One, Vector2.Zero, Vector2.Zero);
         for (int _ci = 0; _ci < DialogueSystem.CG_LAYER_COUNT; _ci++)
         {
@@ -526,6 +533,7 @@ void fragment() {
         PlayerDataManager.Instance?.ClearDialogueVar();
         _choiceHistory.Clear();
         _prologueRunning = true;
+        SofaTalkStop(true);   // 上一輪殘留的運鏡／牆背景先清掉
 
         bool isModeB = PlayerDataManager.Instance?.ModeBEnabled ?? false;
         int activeChoice = -1; // 最近一次選擇框的結果（0 起算）
@@ -639,6 +647,8 @@ void fragment() {
                     _foEarlyDone = true;
                 }
             }
+
+            SofaTalkStep(line);   // 沙發聊天運鏡：sofaTalk "1"/"0" 開關，開著時依說話者自動換鏡頭
 
             // 浴室霧氣：steam "1" 開（淡入）／"0" 關（淡出）；換背景時沒有再要求 steam 就自動清掉
             {

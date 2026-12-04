@@ -7,7 +7,7 @@ using System.Collections.Generic;
 /// 劇本只看 day1_blanket／day1_noBlanket、day2_blanket／day2_noBlanket 這四個劇情變數，
 /// 所以「選路線」＝把對應變數設好，再進第 2 天早上（第 1 晚的路線）或第 3 天早上（第 2 晚的路線）。
 /// 路線的顯示名稱：全年齡在 StoryTreeData.AABranchDefs，R18 在 GalleryScreen.BranchDefs。
-/// R18 的分支是 night1／night2 ×（什麼都不做／摸了／高潮）：摸了＝碰到胸或小穴，高潮＝今晚高潮值滿過（解鎖在 TrainingRoomRuntime.Dialogue.cs UnlockModeBBranch）。
+/// R18 的分支是 night1／night2 ×（什麼都不做／摸了／高潮／插入／插入高潮）：摸了＝碰到胸或小穴，高潮＝今晚高潮值滿過（解鎖在 TrainingRoomRuntime.Dialogue.cs UnlockModeBBranch）。
 /// </summary>
 public static class BranchStart
 {
@@ -55,7 +55,7 @@ public static class BranchStart
         host.GetTree().ChangeSceneToFile("res://Scenes/LivingRoom.tscn");
     }
 
-    /// <summary>R18 從分支開始。k1／k2：0＝什麼都不做、1＝摸了、2＝高潮（k2＝-1 表示只選第 1 晚，從第 2 天早上開始）；cover1／cover2＝當晚被子是否蓋著。</summary>
+    /// <summary>R18 從分支開始。k1／k2：0＝什麼都不做、1＝摸了、2＝高潮、3＝插入、4＝插入高潮（k2＝-1 表示只選第 1 晚，從第 2 天早上開始）；cover1／cover2＝當晚被子是否蓋著。</summary>
     public static void GoModeB(Node host, int k1, bool cover1, int k2, bool cover2)
     {
         NewGameReset.ResetAll();
@@ -75,8 +75,10 @@ public static class BranchStart
             if (two)
             {
                 pdm.TodayDidNothing = k2 == 0;
-                pdm.TodayTouchedOrgasm = k2 == 2;
+                pdm.TodayTouchedOrgasm = k2 == 2 || k2 == 4;
                 pdm.TodayTouchedChestHole = k2 >= 1;
+                pdm.TodayInserted = k2 >= 3;
+                pdm.TodayInsertOrgasm = k2 == 4;
             }
         }
         TrainingRoomRuntime.HadBreastTouch = k1 >= 1 || (two && k2 >= 1);   // 有摸過胸／小穴（第 3 天早上選「摸胸版」劇情用）
@@ -112,7 +114,7 @@ public static class BranchStart
         root.AddChild(centerBox);
         centerBox.SetAnchorsAndOffsetsPreset(Control.LayoutPreset.FullRect);
         centerBox.AddChild(card);
-        card.CustomMinimumSize = new Vector2(760, 0);
+        card.CustomMinimumSize = new Vector2(900, 0);
 
         var vb = new VBoxContainer();
         vb.AddThemeConstantOverride("separation", 14);
@@ -165,7 +167,7 @@ public static class BranchStart
         vb.AddChild(close);
     }
 
-    static readonly string[] ModeBKinds = { "idle", "touch", "orgasm" };
+    static readonly string[] ModeBKinds = { "idle", "touch", "orgasm", "insert", "insertOrgasm" };   // 順序同 GalleryScreen.BranchDefs
 
     static void BuildModeBPicker(Control host, Control root, VBoxContainer vb, System.Func<string, bool> U, System.Func<string, int, string, Label> L)
     {
@@ -183,7 +185,7 @@ public static class BranchStart
             vb.AddChild(L($"第{night}晚做了什麼", 20, "a66d88"));
             var row = new HBoxContainer(); row.AddThemeConstantOverride("separation", 14); vb.AddChild(row);
             var grp = new ButtonGroup();
-            for (int k = 0; k < 3; k++)
+            for (int k = 0; k < ModeBKinds.Length; k++)
             {
                 int kk = k; string id = $"night{night}_{ModeBKinds[k]}";
                 bool on = U(id);
@@ -192,7 +194,7 @@ public static class BranchStart
                     Text = on ? Name(id) : "？  ？  ？", Disabled = !on, ToggleMode = true, ButtonGroup = grp,
                     CustomMinimumSize = new Vector2(0, 56), FocusMode = Control.FocusModeEnum.None, SizeFlagsHorizontal = Control.SizeFlags.ExpandFill,
                 };
-                b.AddThemeFontSizeOverride("font_size", 22);
+                b.AddThemeFontSizeOverride("font_size", 18);   // 一列 5 顆，字小一點
                 b.Toggled += pressed => { if (pressed) { sel[ni] = kk; Refresh(); } };
                 row.AddChild(b);
             }
